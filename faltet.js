@@ -22,7 +22,7 @@ const Falt = (() => {
 const Faltet = ctx => {
   const { ID } = Rivaler, { fmt } = G, NB = '\u00a0', m1 = x => x.toFixed(1).replace('.', ','), pc = x => Math.round(x * 100), och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || '', U = () => ctx.tur(), K = () => ctx.K(), pb = id => ctx.s.fpb[id] || 0;
   // Det de säger när du kastar längre än de har gjort. Påhittat, som allt annat de säger
-  const RAD = { dady: 'Långt är bra. Rakt är bättre.', lars: 'Den hann längre än röken. Snyggt.', tommy: 'Hoppsan! Då får jag öppna en burk till!', theo: 'Vänta bara tills jag har vuxit klart.', tobias: 'Jag mätte tre gånger. Det stämmer.', patrik: 'Jag såg inte ens var den landade.', robin: 'Kasta om det där med forehand så snackar vi.', hoch: 'Snyggt. Nu gör du om det upp och ner.', discking: 'Då får jag väl ta ut Shryken i morgon.', sebbe: 'Okej. Det där kände jag ända hit.', jonssons: 'Då vet jag vad jag gör i kväll. Grattis!' };
+  const RAD = { liam: 'WOW! Kan du lära mig det där? Nu? Kan vi göra det nu?', dady: 'Långt är bra. Rakt är bättre.', lars: 'Den hann längre än röken. Snyggt.', tommy: 'Hoppsan! Då får jag öppna en burk till!', theo: 'Vänta bara tills jag har vuxit klart.', tobias: 'Jag mätte tre gånger. Det stämmer.', patrik: 'Jag såg inte ens var den landade.', robin: 'Kasta om det där med forehand så snackar vi.', hoch: 'Snyggt. Nu gör du om det upp och ner.', discking: 'Då får jag väl ta ut Shryken i morgon.', sebbe: 'Okej. Det där kände jag ända hit.', jonssons: 'Då vet jag vad jag gör i kväll. Grattis!' };
   const heter = x => x.van ? x.van.name : ID[x.id].short, esc = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), ansikte = x => x.van ? ctx.van().ansikte(x.van) : U().face(x.id);
   let kasse = 0, senast = null, flik = 'disc', vald = ''; // kasse: kedjorna från det här besöket, senast: det förra kastet
 
@@ -47,7 +47,7 @@ const Faltet = ctx => {
   };
   const vy = { // det som skiljer sig från en runda. runda.js frågar när något ska ritas och säger till när discen har landat
     falt: 1, plats: 'Öppna fältet', ut: 'Lämna fältet', fraga: 'Alla PB och all träning sparas efter varje kast.', pottord: 'Kedjor från det här besöket',
-    skylt: d => { vald = d.id; return `<b class="ft-pb">PB</b><span><i>${d.name}</i><strong>${pb(d.id) ? m1(pb(d.id)) + NB + 'm' : 'inget än'}</strong></span>`; },
+    skylt: d => { vald = d.id; return `<b class="ft-pb">PB</b><span><i>${d.kn || d.name}</i><strong>${pb(d.id) ? m1(pb(d.id)) + NB + 'm' : 'inget än'}</strong></span>`; },
     skyltord: d => `${d.name}, ${pb(d.id) ? `PB ${m1(pb(d.id))} meter` : 'inget PB än'}. Visa alla discar`,
     stall: (_, d) => { const a = arm(), w = slitage(d.id), v = G.vana(ctx.s, d.id); return `<span class="ft-r"><b>Arm ${a.l}</b>${stapel(a.p)}<strong>+${pc(G.armMul(ctx.s) - 1)}${NB}%</strong></span><span class="ft-r"><b>Disc ${w.l}</b>${stapel(w.p)}<strong>+${pc(v)}${NB}%</strong></span>`; },
     stallord: 'Kastarmen och discen. Visa vad träningen ger',

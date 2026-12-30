@@ -92,11 +92,16 @@ const Kast = (() => {
   const TRIX = { tomahawk: { k: .68, h: .2, b: .14, d: ['x29', 'x19'] }, thumber: { k: .68, h: .2, b: -.14, d: ['x29', 'x19'] }, grenade: { k: .5, h: .46, b: .03, d: ['x16', 'x11'] }, rullare: { k: 1.15, h: 0, b: .16, rull: 1, d: ['x22'] } }, STAM = [2, 1, 1, 0, 1, 0, 0, 0, 0, 0]; // STAM: banor där hindren är träd som en rullare tar sig förbi, 2: bara de stora
   const RUFF = [1, .9, .8], FHR = .9, unit = (C, to) => { const x = to[0] - C.pos[0], y = to[1] - C.pos[1], d = Math.max(.01, hyp(x, y)); return { d, x: x / d, y: y / d }; };
   const blow = (C, v) => ({ y: C.wind[0] * v.x + C.wind[1] * v.y, x: C.wind[0] * v.y - C.wind[1] * v.x }); // vinden i kastets riktning och åt höger
-  const full = (C, q, v = unit(C, q.to)) => reach(q.d) * (1 + .013 * blow(C, v).y) * C.g * (1 - .1 * C.h.up) * (q.tx ? TRIX[q.tx].k : q.fh ? FHR : 1) * (q.tx ? 1 : q.an < 0 ? .94 : q.an ? .97 : 1) * RUFF[C.ruff] * C.mul * (q.kraft || 1);
+  // Hur mycket discen vill vända i farten och falla tillbaka på slutet. fart: 1 är ungefär full fart, slow: så mycket som saknas. vy: medvinden
+  const vander = ([, , T], vy, fart = 1.1) => (T > 0 ? -T : -T * fart) - .1 * vy, faller = ([S, , , F], vy, slow = 0) => Math.max(0, F * (1 + .55 * slow) + .06 * slow * S + .04 * vy);
+  // Vinkeln gör olika mycket för olika discar. På hyzer dyker en överstabil disc tidigt, men en understabil reser sig och glider. På anhyzer är det tvärtom: den överstabila rätar upp sig och går långt, och den understabila vänder ner i marken. Rakt är bäst för allt däremellan
+  // Procenten är spelets egna. Bara riktningen är hämtad från verkligheten. [vid en neutral disc, per steg understabil, minst, mest]
+  const VINKEL = { '-1': [.955, .03, .8, 1.06], 1: [.965, -.03, .82, 1.06] }, vinkel = (d, an, vy = 0) => { const V = VINKEL[an]; return V ? clamp(V[0] + V[1] * (vander(d.fl, vy) - faller(d.fl, vy)), V[2], V[3]) : 1; };
+  const full = (C, q, v = unit(C, q.to), vy = blow(C, v).y) => reach(q.d) * (1 + .013 * vy) * C.g * (1 - .1 * C.h.up) * (q.tx ? TRIX[q.tx].k : (q.fh ? FHR : 1) * vinkel(q.d, q.an, vy)) * RUFF[C.ruff] * C.mul * (q.kraft || 1);
   const glide = (C, d) => C.h.is && d > 45 ? 10 : 0; // isen
   // Hur mycket discen har flyttat sig i sidled, i meter per meter framåt, när andelen u av flykten har gått. Plus är åt höger.
   // Mycket fart ger turn, lite fart ger tidig fade. Motvind vänder mer, medvind mindre. Hyzer och anhyzer lutar hela flykten
-  const curve = (C, q, p, w) => { const [S, , T, F] = q.d.fl, slow = 1 - Math.min(1, p), fart = clamp((p - .45) / .5, 0, 1.25), tu = (T > 0 ? -T : -T * fart) - .1 * w.y, fa = Math.max(0, F * (1 + .55 * slow) + .06 * slow * S + .04 * w.y), A = q.an < 0 ? -.3 + .02 * Math.max(0, tu) : q.an ? .21 - .012 * fa : 0, s = q.fh ? -1 : 1; return u => s * (.045 * tu * u * u * (1.6 - .6 * u) - .035 * fa * u ** 4 + A * u * u) + .0045 * w.x * u * u; };
+  const curve = (C, q, p, w) => { const tu = vander(q.d.fl, w.y, clamp((p - .45) / .5, 0, 1.25)), fa = faller(q.d.fl, w.y, 1 - Math.min(1, p)), A = q.an < 0 ? -.3 + .04 * Math.max(0, tu) : q.an ? .21 - .012 * fa : 0, s = q.fh ? -1 : 1; return u => s * (.045 * tu * u * u * (1.6 - .6 * u) - .035 * fa * u ** 4 + A * u * u) + .0045 * w.x * u * u; };
   const STEP = 40, QUICK = 14, MARKEN = .94; // punkter i en flykt: många när den ska ritas, få när caddien och motståndarna räknar
   // Ett kast punkt för punkt. p: kraften (1 = full), e: felet i släppet i radianer (plus åt höger), p0: kraften man siktade med. Discen tar mark vid MARKEN och hasar resten
   const fly = (C, q, p, e = 0, p0 = p, N = STEP) => {
@@ -242,6 +247,6 @@ const Kast = (() => {
     return { n: R.strokes, shots: out };
   };
 
-  return { layout, spot, near, ctx, left, putting, langputt, wind, reach, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
+  return { layout, spot, near, ctx, left, putting, langputt, wind, reach, vinkel, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
 })();
 if (typeof module !== 'undefined') module.exports = Kast;

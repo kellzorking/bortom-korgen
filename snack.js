@@ -386,6 +386,24 @@ const SNACK = {
       [['robin', 'Studsar den tillbaka också? Då slipper man gå och hämta den.'], ['tobias', 'Den studsar framåt, Robin.'], ['robin', 'Typiskt.']],
     ],
   },
+  // Du har spelat en match mot Liam. Han är inte med i ligan, men han lånar gärna Robins telefon. s: du slog honom, f: han slog dig, l: lika. Varje samtal kommer en gång
+  liam: {
+    s: [
+      [['liam', 'HEJ ALLA! DET ÄR LIAM! Jag har Robins telefon!'], ['liam', 'Jag förlorade men det var JÄTTEKUL!'], ['robin', 'Jag vände ryggen till i tre sekunder.']],
+      [['liam', 'Jag gjorde nästan en birdie i dag!'], ['tobias', 'Bra! Vad blev det?'], ['liam', 'Sju!']],
+      [['robin', 'Liam har berättat om matchen sedan vi satte oss i bilen.'], ['dady', 'Hur långt har han kommit?'], ['robin', 'Hål ett.']],
+      [['discking', 'Vem skrev TREX TREX TREX i chatten?'], ['liam', 'INTE JAG'], ['robin', 'Det var Liam.']],
+    ],
+    f: [
+      [['liam', 'JAG VANN! JAG VANN! DET ÄR LIAM! JAG VANN!'], ['theo', 'Grattis. Men vänta tills du möter MIG.'], ['liam', 'OKEJ! NÄR? NU?']],
+      [['robin', 'Det där är min bonusson. Och min forehand.'], ['patrik', 'Då var det väl tur, då.'], ['liam', 'Vad är tur?']],
+      [['liam', 'Jag vann och sen fick jag glass!'], ['dady', 'Så ska en runda sluta.'], ['robin', 'Han var pigg hela vägen hem. Hela vägen.']],
+    ],
+    l: [
+      [['liam', 'Vi vann båda två!'], ['tobias', 'Det kallas oavgjort.'], ['liam', 'NEJ! DET HETER ATT BÅDA VANN!']],
+      [['robin', 'Liam undrar om ni kan spela lika i morgon också.'], ['hoch', 'Det är svårare än det ser ut. Men jag kan visa honom ett kortknep.']],
+    ],
+  },
   // Till den som missade slutspelet, och frågan inför en final utan dig. {x} och {y} är finalisterna
   trost: [['dady', 'Du var nära! Kom och titta på slutspelet, jag har fika.'], ['tobias', 'Nästa serie. Samma gata.'], ['hoch', 'Ditt namn stod på kortet. Bara inte på det översta.'], ['discking', 'Vila en serie. Muskler växer när man vilar.'], ['jonssons', 'Kom och heja! Jag har med högtalaren!'], ['lars', 'Det ordnar sig. Stå här hos mig en stund. Lite till vänster, för röken.'], ['tommy', 'Ta en burk! Nästa serie är ju snart!']],
   heja: [['dady', '{x} mot {y}. Vem hejar du på?'], ['tobias', '{x} eller {y} i finalen. Vem håller du på?'], ['jonssons', '{x} MOT {y}! Vem hejar du på? HÖGT!'], ['hoch', 'Jag vet redan vem som vinner. Vem hejar du på, {x} eller {y}?'], ['robin', '{x} mot {y}. Heja du, så sitter jag här.'], ['patrik', '{x} mot {y}. Vem av dem hejar du på? Och vilken av dem är {x}?'], ['theo', 'Heja {x}! Nej, {y}! Vem hejar DU på?'], ['discking', '{x} mot {y}. Välj ett hörn.'], ['sebbe', '{x} mot {y}. Du får heja på en av dem, om du måste.'], ['lars', '{x} mot {y}. Vem hejar du på? Jag hinner röka medan du tänker.'], ['tommy', '{x} MOT {y}! Vem hejar du på? Jag hejar på båda, jag har energi till det!']],

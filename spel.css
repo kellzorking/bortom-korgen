@@ -58,7 +58,7 @@
 .sp-rop.on>div{animation:sp-in .26s cubic-bezier(.2,1.5,.5,1)}@keyframes sp-in{from{transform:scale(.7)}}
 .sp-rop .hans{display:flex;align-items:center;gap:8px;font-size:16px;padding:5px 12px 5px 6px}.hans img{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.2)}.sp-rop.aj .hans{font-size:20px;color:var(--yel)}
 .sp-rop.facit{top:54%}.sp-rop.fest b{color:var(--yel);font-size:50px}.sp-rop.aj b{color:#ffb3a6}
-.sp-rop .hum{font-size:15px}.sp-rop .h1{color:#ffe9a8}.sp-rop .h2{color:#ffb36b}.sp-rop .h3{color:#ff8a7a}.sp-fac{display:flex;gap:7px;background:var(--mork);border-radius:14px;padding:7px 9px}
+.sp-rop .hum{font-size:15px}.sp-rop .h1{color:#ffe9a8}.sp-rop .h2{color:#ffb36b}.sp-rop .h3{color:#ff8a7a}.sp-rop .gl{color:#a6ecb4}.sp-sa{font-size:17px;font-weight:600;color:#a6ecb4}.sp-fac{display:flex;gap:7px;background:var(--mork);border-radius:14px;padding:7px 9px}
 .sp-fac span{display:grid;justify-items:center;gap:4px}
 .sp-fac img,.sp-fac s{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;text-decoration:none;font:400 18px/1 "Lilita One",system-ui,sans-serif}
 .sp-fac span:first-child img{background:var(--pink)}
@@ -112,6 +112,9 @@
 .sp-seg>div:last-child{grid-template-columns:1fr .9fr 1.12fr}
 .sp-seg button{height:46px;border-radius:11px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;line-height:1.1;font-weight:700}
 .sp-seg .ico{width:22px;height:22px;color:var(--yel)}
+.sp-seg [data-an]{grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:3px}.sp-seg [data-an] .ico{width:19px;height:19px}.sp-seg [data-an] span{grid-column:1/-1}.sp-seg em{font-style:normal;font-size:12px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}.sp-seg em.mest{opacity:1;color:var(--yel)}.sp-seg [aria-pressed=true] em{opacity:.85}.sp-seg [aria-pressed=true] em.mest{opacity:1;color:#b3125a}
+.vin{display:grid;gap:5px;margin-top:8px;width:100%;text-align:left}.vin div{display:grid;grid-template-columns:58px minmax(0,1fr) 50px;gap:8px;align-items:center;font-size:14px;color:var(--soft)}.vin i{height:9px;border-radius:5px;background:rgba(0,0,0,.27);overflow:hidden}.vin u{display:block;height:100%;border-radius:5px;background:#8fd4ff}.vin b{text-align:right;color:#fff;font-variant-numeric:tabular-nums}.vin .mest u{background:var(--yel)}.vin .mest b{color:var(--yel)}
+.vin-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}.vin-ex>div{background:rgba(0,0,0,.24);box-shadow:var(--fals);border-radius:14px;padding:10px;display:grid;justify-items:center;gap:3px;align-content:start}.vin-ex>div>svg{width:62px;height:62px}.vin-ex small{font-size:13px;color:var(--soft)}.vin-ex .vin div{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;font-size:13px}.vin-ex .vin i{grid-row:2;grid-column:1/-1}.vin-ex .vin b{grid-row:1;grid-column:2}
 .sp-seg [aria-pressed=true]{background:var(--vit);box-shadow:var(--vitkant);color:#1b2333}.sp-seg [aria-pressed=true] .ico{color:#b3125a}
 
 /* putten ersätter discarna och valen på samma plats */
@@ -153,7 +156,7 @@
 .sp-fot{position:sticky;bottom:-22px;display:grid;gap:8px;width:calc(100% + 40px);margin:-6px -20px -22px;padding:18px 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),var(--p) 17px);grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-auto-flow:row}.sp-fot.en{grid-template-columns:minmax(0,1fr)}
 
 @media (max-height:680px){.sp-rop{top:56%}.sp-rop b{font-size:28px}.sp-yta{grid-template-rows:54px minmax(0,1fr)}#sp-m{height:54px}.sp-seg{margin-top:6px}.sp-seg button{height:44px}.sp-yta{margin-top:6px}.sp-duo{height:140px}.sp-duo img{width:140px;height:140px}.sp-ord b{font-size:19px}}
-@media (max-width:374px){.sp-seg{gap:6px}.sp-seg .ico{width:19px;height:19px}.sp-ord span b{font-size:17px}}
+@media (max-width:374px){.sp-seg{gap:6px}.sp-seg .ico{width:19px;height:19px}.sp-seg [data-an]{column-gap:1px}.sp-seg [data-an] .ico{width:15px;height:15px}.sp-seg em{font-size:11px;letter-spacing:-.2px}.sp-ord span b{font-size:17px}}
 @media (min-width:700px) and (max-height:520px){.sp{max-width:none;flex-direction:row}.sp-vy{margin:0 -20px 0 0}.sp-hl,.mir .sp-vl{right:30px}.sp-pan{width:380px;border-radius:22px 0 0 22px;display:grid;align-content:center;padding-top:24px}.sp-yta{height:110px}}
 @media (prefers-reduced-motion:reduce){.sp-vy.byt #sp-cv{opacity:1}.sp-yta[data-f=nasta] .sp-ord::before{animation:none;opacity:0}}
 

@@ -116,7 +116,7 @@ const G = (() => {
     { name: 'Vanlig', pct: 15, w: 60 }, { name: 'Ovanlig', pct: 35, w: 27 },
     { name: 'Sällsynt', pct: 80, w: 10 }, { name: 'Legendarisk', pct: 200, w: 3 },
   ];
-  const BRANDS = { K: 'Kastaplast', L: 'Latitude 64', I: 'Innova', D: 'Discraft', M: 'Discmania', A: 'Axiom och MVP', T: 'Dynamic och Westside', N: 'Nykomlingar' }; // N: nykomlingarna, från alla märken
+  const BRANDS = { K: 'Kastaplast', L: 'Latitude 64', I: 'Innova', D: 'Discraft', M: 'Discmania', A: 'Axiom och MVP', T: 'Dynamic och Westside', N: 'Nykomlingar', O: 'Nykomlingar 2027' }; // N och O: nykomlingarna, från alla märken
   const DISCS = [
     ['Wraith', 'I', 'd', 0, 11, 5, -1, 3, 18, 'Går långt för alla, även för den som inte orkade värma upp.'],
     ['Grace', 'L', 'd', 0, 11, 6, -1, 2, 205, 'Glider så länge att du hinner ångra kastet.'],
@@ -168,6 +168,7 @@ const G = (() => {
     ['Harp', 'T', 'p', 2, 4, 3, 0, 3, 285, 'Spelar en lugn melodi som slutar i kedjorna.'],
   ].map(([name, brand, slot, rar, speed, glide, turn, fade, hue, text], i) => ({ id: 'x' + i, i, name, brand, slot, rar, fl: [speed, glide, turn, fade], hue, text }));
   // Vinsterna: tre discar i varje motståndares bag, en för varje nivå. De går bara att vinna, eller få av en kompis. Lägg nya sist
+  const vinsten = (av, hue, a) => a.forEach(([name, brand, slot, speed, glide, turn, fade, text, kn], n) => DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name, brand, slot, rar: n + 1, fl: [speed, glide, turn, fade], hue: (hue + [0, 14, 346][n]) % 360, text, av, niv: n + 1, ...(kn ? { kn } : 0), ...({ dady: { matt: .58 }, discking: { matt: .1, djup: 29 } }[av]) }));
   for (const [av, hue, ...a] of [
     ['patrik', 200, ['Focus', 'D', 'p', 2, 2, -1, 2, 'Kräver att du siktar ordentligt. Monokel ingår inte.'], ['Method', 'M', 'm', 5, 5, 0, 3, 'Har en plan för varje kast och håller sig till den.'], ['Dagger', 'L', 'p', 2, 5, 0, 1, 'Vass på nära håll. Göms bäst i en promenadkäpp.']],
     ['robin', 22, ['Raptor', 'D', 'f', 9, 4, 0, 3, 'Rovfågel som trivs bäst i en forehand.'], ['Toro', 'I', 'm', 4, 2, 1, 3, 'Tjuren. Ser rött så fort någon säger anhyzer.'], ['Flick', 'D', 'd', 12, 3, 1, 5, 'Flick är engelska för forehand. Resten förstår man när den svänger.']],
@@ -180,7 +181,7 @@ const G = (() => {
     ['theo', 48, ['Genius', 'M', 'f', 7, 5, -4, 1, 'Lättkastad som få. Geniet får man stå för själv.'], ['Fury', 'L', 'f', 9, 6, -2, 2, 'Räkna till tio innan du kastar.'], ['Prince', 'T', 'd', 13, 5, 0, 3, 'Väntar på att få ärva tronen.']],
     ['lars', 214, ['Meteor', 'D', 'm', 5, 5, -3, 1, 'Glöder hela vägen ner.'], ['Heat', 'D', 'f', 9, 6, -3, 1, 'Varm redan när du tar upp den ur bagen.'], ['Scorch', 'D', 'd', 11, 6, -2, 2, 'Luktar lite bränt. Det är nog inte discen.']],
     ['tommy', 96, ['Hatchet', 'T', 'f', 9, 6, -2, 1, 'Betyder handyxa. Kastas helst som en tomahawk.'], ['Beast', 'I', 'd', 10, 5, -2, 2, 'Odjuret. Vaknar när du öppnar en burk.'], ['Monster', 'I', 'd', 10, 3, 0, 5, 'Den andra handens favorit.']],
-  ]) a.forEach(([name, brand, slot, speed, glide, turn, fade, text], n) => DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name, brand, slot, rar: n + 1, fl: [speed, glide, turn, fade], hue: (hue + [0, 14, 346][n]) % 360, text, av, niv: n + 1, ...({ dady: { matt: .58 }, discking: { matt: .1, djup: 29 } }[av]) }));
+  ]) vinsten(av, hue, a);
   // Nykomlingarna: riktiga discar som kom till i version 19. De hittas och köps som vanligt men är en egen serie (nk), så att den som redan har allt från en tillverkare behåller sin bonus. Lägg nya sist
   for (const [name, brand, slot, rar, speed, glide, turn, fade, hue, text] of [
     ['Sync', 'I', 'p', 1, 3, 3, 0, 1, 198, 'Puttern och kedjorna är äntligen i takt.'],
@@ -194,8 +195,23 @@ const G = (() => {
   ]) DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name, brand, slot, rar, fl: [speed, glide, turn, fade], hue, text, nk: 1 });
   // Discen som bara finns hos ett proffs, se mötena längre ner. pro: vem man får den av. studs: den studsar vidare från träd, se Kast.studs
   DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name: 'Rickoschett', brand: '', slot: 'd', rar: 3, fl: [11, 5, -3, 4], hue: 268, text: 'Svänger åt ena hållet, ångrar sig och svänger åt det andra. Andra discar dör när de träffar ett träd. Den här blir glad.', pro: 'wysocki', studs: 1 });
+  // Nykomlingarna i version 23: en egen serie till. kn: kort namn, där det långa inte får plats
+  for (const [name, brand, slot, rar, speed, glide, turn, fade, hue, text, kn] of [
+    ['PA-3', '', 'p', 0, 3, 3, 0, 1, 232, 'Låter som en hiss i ett kontorshus. Går rakare än hissen.'],
+    ['Sockibomb Slammer', 'T', 'p', 2, 3, 1, .5, 4, 352, 'Dunsar i backen och ligger still. Studs är för andra.', 'Slammer'],
+    ['Zombee', 'D', 'm', 1, 6, 4, -1, 1, 88, 'Halvt bi, halvt zombie. Surrar ända fram till korgen.'],
+    ['Paradox', 'A', 'm', 1, 5, 4, -4, 0, 306, 'Kasta åt vänster så går den rakt. Tänk inte för länge på det.'],
+    ['Bokeh', 'A', 'f', 1, 7, 6, 0, 1, 168, 'Fotografens ord för suddig bakgrund. Korgen är skarp.'],
+    ['Älva', 'K', 'd', 0, 11, 6, -2, 2, 128, 'Dansar över ängen och landar utan att väcka någon.'],
+    ['Vass', 'K', 'd', 1, 12, 5, -1.5, 2, 24, 'Skär genom vinden, och ibland genom vassen.'],
+    ['Rask', 'K', 'd', 2, 14, 3, 0, 4, 206, 'Bråttom ut, bråttom hem.'],
+    ['Guld', 'K', 'd', 2, 13, 5, -.5, 3, 46, 'Äntligen guld, även de dagar du kommer sist.'],
+    ['Sockibomb General', 'T', 'd', 3, 12, 4, 0, 4, 6, 'Ger order till vinden. Vinden lyder.', 'General'],
+  ]) DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name, brand, slot, rar, fl: [speed, glide, turn, fade], hue, text, nk: 2, ...(kn ? { kn } : 0) });
+  // Liams tre, från ett märke som gör lätta discar till barn
+  vinsten('liam', 100, [['Triceratops', '', 'p', 3, 3, -3, 1, 'Tre horn och tre i speed. Äter gräs när den missar.'], ['Diplodocus', '', 'f', 8, 5, -2, 1, 'Lång hals, långt glid.'], ['Tyrannosaurus', '', 'd', 14, 5, -3, 2, 'Jättesnabb, men har lite svårt att plocka upp sig själv.', 'T-Rex']]);
   const DISC = Object.fromEntries(DISCS.map(d => [d.id, d])), VANL = DISCS.filter(d => !d.av && !d.pro), VINST = id => DISCS.filter(d => d.av === id); // VANL: discarna som går att hitta och köpa. VINST: motståndarens tre, i nivåordning
-  const MAKARE = { Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
+  const MAKARE = { 'PA-3': 'Prodigy', Triceratops: 'Dino Discs', Diplodocus: 'Dino Discs', Tyrannosaurus: 'Dino Discs', Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
   const COPIES = [1, 2, 4, 8, 16, 32]; // exemplar som krävs för nivå 1..6
   const PLAST = ['basplast', 'premiumplast', 'genomskinlig plast', 'virvlad plast', 'glitterplast', 'en signatur']; // vad discen får på nivå 1..6
   const SLOTS = ['d', 'f', 'm', 'p'];
@@ -220,7 +236,7 @@ const G = (() => {
   // ---------- Märken: vart och ett ger +2 % på allt ----------
   const sum = a => a.reduce((x, y) => x + y, 0);
   const vunSum = s => sum(Object.values(s.vun)); // discar man har vunnit av motståndarna
-  const motW = (s, id) => (s.mot[id] || {}).w || 0, motSum = s => sum(Object.values(s.mot).map(x => x.n || 0)), sumW = s => sum(Object.values(s.mot).map(x => x.w || 0)), sumL = s => sum(Object.values(s.mot).map(x => x.l || 0)); // vinster mot en motståndare, och slagna nivåer sammanlagt
+  const motM = (s, id) => { const x = s.mot[id] || {}; return (x.w || 0) + (x.l || 0) + (x.t || 0); }, motW = (s, id) => (s.mot[id] || {}).w || 0, motSum = s => sum(Object.values(s.mot).map(x => x.n || 0)), sumW = s => sum(Object.values(s.mot).map(x => x.w || 0)), sumL = s => sum(Object.values(s.mot).map(x => x.l || 0)); // vinster mot en motståndare, och slagna nivåer sammanlagt
   const BADGES = [
     ['I kedjorna', 'Ditt första perfekta kast', s => s.perf >= 1],
     ['Metkrok', '100 perfekta kast', s => s.perf >= 100],
@@ -297,7 +313,7 @@ const G = (() => {
     ['Längst räcker inte', 'Slå Jonssonsdiscgolf', s => motW(s, 'jonssons') >= 1],
     ['Jämnare än jämnast', 'Slå Tobias Söderqvist', s => motW(s, 'tobias') >= 1],
     ['Sista bossen', 'Slå Sebbe', s => motW(s, 'sebbe') >= 1],
-    ['Hela gänget', 'Slå alla elva på nivå 3', s => motSum(s) >= 33],
+    ['Hela gänget', 'Slå alla elva på nivå 3', s => motSum(s) - ((s.mot.liam || {}).n || 0) >= 33],
     ['Prispall', 'Bli topp tre i miniturneringen', s => s.turb >= 1 && s.turb <= 3],
     ['Mästare', 'Vinn miniturneringen', s => s.turw >= 1],
     ['Dynasti', 'Vinn miniturneringen fem gånger', s => s.turw >= 5],
@@ -309,9 +325,9 @@ const G = (() => {
     // tillagda i version 12
     ['Hem med bytet', 'Vinn en disc av en motståndare', s => vunSum(s) >= 1],
     ['Tom bag', 'Vinn alla tre discarna av en motståndare', s => Object.values(s.vun).some(n => n >= 3)],
-    ['Hela gängets bagar', 'Vinn alla 33 discar från gänget', s => vunSum(s) >= 33],
+    ['Hela gängets bagar', 'Vinn alla 33 discar från gänget', s => vunSum(s) - (s.vun.liam || 0) >= 33],
     ['Potten är din', 'Vinn Acepotten', s => s.apw >= 1],
-    ['Fullt förråd', 'Samla alla 89 discar', s => nDiscs(s) >= allaDiscar(s)],
+    ['Fullt förråd', `Samla alla ${DISCS.length - 1} discar`, s => nDiscs(s) >= allaDiscar(s)],
     // tillagd i version 13
     ['Räkna till tio', 'Slå Theo', s => motW(s, 'theo') >= 1],
     // tillagda i version 14
@@ -337,6 +353,8 @@ const G = (() => {
     ['Utrikes', 'Få en stämpel på Världstouren', s => vtStamps(s) >= 1],
     ['Globetrotter', 'Få tre stämplar i passet', s => vtStamps(s) >= 3],
     ['Bortaguld', 'Ta guld på en bana på Världstouren', s => Object.values(s.vm).some(x => x >= 3)],
+    // tillagt i version 23
+    ['Lekkamrat', 'Spela tre matcher mot Liam', s => motM(s, 'liam') >= 3],
   ].map(([name, text, ok], i) => ({ id: 'b' + i, name, text, ok }));
 
   // ---------- Garderoben: varje plagg är belöningen för en prestation ----------
@@ -383,6 +401,7 @@ const G = (() => {
     ['korghatt', 'h', 'Korghatt', 'Vinn Puttkungen tre gånger', s => s.puw, 3, 'Alla siktar på dig nu.'],
     ['vast', 't', 'Jeansväst', 'Slå Lars i en match', s => motW(s, 'lars'), 1, 'Luktar som Lars. Den går inte att vädra.'], ['burk', 'x', 'Energidryck', 'Slå Tommy i en match', s => motW(s, 'tommy'), 1, 'I vänster hand. Discen håller du i den andra.'],
     ['mattband', 'x', 'Måttband', 'Sätt PB med 10 olika discar på öppna fältet', s => Object.keys(s.fpb).length, 10, 'Om någon tvivlar.'],
+    ['dino', 't', 'Dinotröja', 'Spela en match mot Liam', s => motM(s, 'liam'), 1, 'Taggar på ryggen. Liam valde, och Liam har alltid rätt om dinosaurier.'],
   ].map(([id, slot, name, how, have, goal, text, tier], i) => ({ id, i, slot, name, how, have, goal, text, tier: tier || (how ? .5 : 0), shop: tier ? tier - 1 : -1 }));
   const CLOTH = Object.fromEntries(CLOTHES.map(p => [p.id, p])), BARE = { h: '', t: 't0', b: 'b0', s: 's0', x: '' };
   const owns = (s, id) => !!s.own[id] || CLOTH[id].tier === 0, nOwn = s => Object.keys(s.own).length, extras = s => CLOTHES.filter(p => p.tier === .5 && s.own[p.id]).length;
@@ -506,7 +525,7 @@ const G = (() => {
     R.card.forEach((x, i) => { if (x < R.holes[i].par) s.birds++; if (x === 1) s.races++; if (x > s.worst) s.worst = x; if (R.holes[i].sig && !R.vt && x < R.holes[i].par) s.sig[R.k] = 1; }); s.obs += R.obs || 0; s.hot = Math.max(s.hot, R.top || 0); s.fhn += R.fhn || 0; s.fhb += R.fhb || 0; s.rents += R.rents || 0; if (n === 18) s.r18n++; if (R.v !== 1 && R.card.every((x, i) => x <= R.holes[i].par)) s.clean++;
     if (R.foe) { s.chal++; if (rel < roundRel(R.foe.card, R.holes)) s.chalW++; } let pots = 0; const day = dayKey(); if (s.roundDay !== day) { s.roundDay = day; pots = 2; }
     const place = R.mates && R.mates.length && !R.rv ? standing(R, n).find(x => x.me).pl : 0, win = place === 1 && !R.tur; if (win) s.tw++;
-    let match = null; if (R.rv && !R.tur && R.mates[0]) { const m = R.mates[0], his = roundRel(m.card, R.holes), x = s.mot[m.id] = { w: 0, l: 0, n: 0, ...s.mot[m.id] }, w = rel < his, up = w && m.lvl > x.n; match = { id: m.id, lvl: m.lvl, me: rel, his, win: w, tie: rel === his, first: w && !x.w, up }; if (w) x.w++; else if (rel > his) x.l++; if (up) { x.n = Math.min(3, m.lvl); pots += 2 + m.lvl; } match.pots = up ? 2 + m.lvl : 0; match.pris = up ? taVinst(s, m.id).pop() || null : w && x.n > 2 && m.lvl > 2 ? giveDisc(s, spelarOm(s, m.id)) : null; }
+    let match = null; if (R.rv && !R.tur && R.mates[0]) { const m = R.mates[0], his = roundRel(m.card, R.holes), x = s.mot[m.id] = { w: 0, l: 0, n: 0, ...s.mot[m.id] }, w = rel < his, up = w && m.lvl > x.n; match = { id: m.id, lvl: m.lvl, me: rel, his, win: w, tie: rel === his, first: w && !x.w, up }; if (w) x.w++; else if (rel > his) x.l++; else x.t = (x.t || 0) + 1; if (up) { x.n = Math.min(3, m.lvl); pots += 2 + m.lvl; } match.pots = up ? 2 + m.lvl : 0; match.pris = up ? taVinst(s, m.id).pop() || null : w && x.n > 2 && m.lvl > 2 ? giveDisc(s, spelarOm(s, m.id)) : null; }
     if (R.vt) { // stämpeln när alla arton hålen är spelade, medaljen bara när de spelas i samma runda
       const id = R.vt, had = vtStamp(s, id), a = s.vh[id] ? [...s.vh[id]] : Array(18).fill(0), battre = []; R.card.forEach((x, i) => { const j = R.holes[i].i; if (!a[j] || x < a[j]) { if (a[j]) battre.push(j + 1); a[j] = x; } }); s.vh[id] = a; resa = { stamp: !had && vtStamp(s, id), battre, kvar: 18 - vtSpel(s, id), pots: 0, disc: null }; if (resa.stamp) { resa.pots = VTPOTS[0]; s.pots += VTPOTS[0]; resa.disc = giveDisc(s, rollDisc(s)); }
       if (!R.dl) { const m0 = vtMed(s, id); for (let m = m0 + 1; m <= 4 && rel <= Varld.ID[id].mal[m - 1]; m++) { won.push(m); pots += VTPOTS[m]; const rar = m === 4 ? 2 : m === 2 ? 1 : 0; if (rar) { const a = VANL.filter(d => d.rar >= rar && (d.rar < 3 || Math.random() < .3)); discs.push(giveDisc(s, a[Math.floor(Math.random() * a.length)])); } } if (won.length) s.vm[id] = won[won.length - 1]; }
@@ -600,7 +619,7 @@ const G = (() => {
   // Kastarmen tränas på öppna fältet. Varje nivå ger en procent längre kast, och räknas i samma rundor som inkastade discar
   const ARM = [20, 60, 130, 240, 400, 620, 920, 1300], armNiva = s => ARM.filter(x => s.fap >= x).length, armMul = s => 1 + .01 * armNiva(s); // poäng som krävs per nivå
   // Gängets längsta kast på fältet: [meter, disc]. Räknade på hur långt var och en kastar i rivaler.js
-  const FALTREK = { dady: [88.4, 'x25'], lars: [94.6, 'x0'], tommy: [104.2, 'x5'], theo: [109.7, 'x5'], tobias: [115.2, 'x0'], patrik: [120.6, 'x5'], robin: [123.9, 'x5'], hoch: [125.8, 'x5'], discking: [133.7, 'x5'], sebbe: [138.5, 'x5'], jonssons: [149.3, 'x18'] }, faltBest = s => Math.max(0, ...Object.values(s.fpb));
+  const FALTREK = { liam: [80.9, 'x26'], dady: [88.4, 'x25'], lars: [94.6, 'x0'], tommy: [104.2, 'x5'], theo: [109.7, 'x5'], tobias: [115.2, 'x0'], patrik: [120.6, 'x5'], robin: [123.9, 'x5'], hoch: [125.8, 'x5'], discking: [133.7, 'x5'], sebbe: [138.5, 'x5'], jonssons: [149.3, 'x18'] }, faltBest = s => Math.max(0, ...Object.values(s.fpb));
   const slit = (s, id, rent) => { if (s.discs[id]) s.wear[id] = (s.wear[id] || 0) + (rent ? 5 : 2); }; // ett släpp i det gula på banan kastar in discen
   const DYE_COST = 3;
   const dyeFree = s => !s.dyes;
@@ -608,7 +627,7 @@ const G = (() => {
 
   // ---------- Discbutiken: tre discar per dag, samma för alla ----------
   const PRICE = [3, 5, 10, 20]; // färgburkar per sällsynthet
-  const shopOf = day => { let h = 11; for (const ch of day) h = (h * 33 + ch.charCodeAt(0)) % 2147483647; const nx = () => (h = h * 16807 % 2147483647) / 2147483647; nx(); nx(); const out = []; for (const r of [0, 1, nx() < .2 ? 3 : 2]) { const pool = VANL.filter(d => d.rar === r && (d.i < 40 || day >= '2026-12-30') && (!d.nk || day >= '2026-12-31') && !out.some(o => o.slot === d.slot)); out.push(pool[Math.floor(nx() * pool.length)]); } return out; };
+  const shopOf = day => { let h = 11; for (const ch of day) h = (h * 33 + ch.charCodeAt(0)) % 2147483647; const nx = () => (h = h * 16807 % 2147483647) / 2147483647; nx(); nx(); const out = []; for (const r of [0, 1, nx() < .2 ? 3 : 2]) { const pool = VANL.filter(d => d.rar === r && (d.i < 40 || day >= '2026-12-30') && (!d.nk || day >= (d.nk > 1 ? '2027-01-02' : '2026-12-31')) && !out.some(o => o.slot === d.slot)); out.push(pool[Math.floor(nx() * pool.length)]); } return out; };
   const shopSold = (s, id) => s.shop.day === dayKey() && !!s.shop[id];
   const buyDisc = (s, id) => { const day = dayKey(), d = shopOf(day).find(x => x.id === id); if (!d || shopSold(s, id) || s.pots < PRICE[d.rar]) return null; if (s.shop.day !== day) s.shop = { day }; s.shop[id] = 1; s.pots -= PRICE[d.rar]; s.steps++; return giveDisc(s, d); };
 
@@ -658,7 +677,7 @@ const G = (() => {
     v: 1, chains: 0, run: 0, total: 0, kast: 0, maxKast: 0, crew: CREW.map(() => 0), ups: {},
     discs: {}, bag: { d: [], f: [], m: [], p: [] }, hand: '', wear: {}, dyed: {}, pok: 0, spent: 0, perks: {}, badges: {},
     taps: 0, perf: 0, aces: 0, streak: 0, bestStreak: 0, finds: 0, seasons: 0, time: 0, seasonTime: 0,
-    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
+    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
     steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {},
     rec: {}, rounds: 0, chal: 0, chalW: 0, roundDay: '', nick: '', shop: {}, mix: 0, back: 0, gave: 0, got: {},
     own: {}, fit: { ...BARE }, pin: {}, me: { ...ME0 }, birds: 0, races: 0, worst: 0, obs: 0, longOff: 0, rank: 0,
@@ -681,6 +700,7 @@ const G = (() => {
     s.crew = CREW.map((_, i) => Math.max(0, Math.floor(+(raw.crew || [])[i] || 0)));
     for (const k of ['chains', 'run', 'total', 'pok', 'spent']) if (!isFinite(s[k]) || s[k] < 0) s[k] = 0;
     for (const k of ['ups', 'discs', 'wear', 'dyed', 'perks', 'badges', 'seen', 'stars', 'q', 'secrets', 'dusts', 'rec', 'shop', 'got', 'own', 'fit', 'pin', 'me', 'r9', 'r18', 'm9', 'm18', 'sig', 'rund', 'mot', 'vun', 'tur', 'turf', 'liga', 'fpb', 'vkort', 'vnat', 'pro', 'nytt', 'vr', 'vh', 'vm']) s[k] = { ...s[k] }; if (!(raw.vutg >= 2)) { for (const id in s.vh) if (Array.isArray(s.vh[id]) && s.vh[id].length === 18) s.vh[id] = Varld.halom(id, s.vh[id]); s.rund = rundom(s.rund); if (s.seen.v20) s.seen.vflytt = 1; } s.vutg = Varld.UTG; for (const id in s.vh) if (!Array.isArray(s.vh[id]) || s.vh[id].length !== 18) delete s.vh[id]; else s.vh[id] = s.vh[id].map(x => x >= 1 && x <= 12 ? Math.floor(x) : 0); for (const id in s.vun) if (!VINST(id).length || !(s.vun[id] >= 1)) delete s.vun[id]; else s.vun[id] = Math.min(3, Math.floor(s.vun[id])); s.ap = s.ap >= POTT[0] ? Math.min(POTT[2], Math.round(s.ap)) : POTT[0];
+    if (s.seen.xd && typeof s.seen.xd === 'object') for (const id in s.seen.xd) if (DISC[id] && DISC[id].i >= XD) s.discs[id] = Math.max(+s.discs[id] || 0, Math.floor(+s.seen.xd[id]) || 0); // se minnsNya
     for (const id in s.discs) if (!DISC[id] || !(s.discs[id] >= 1)) delete s.discs[id];
     for (const id in s.pro) { const p = s.pro[id], n = p && Math.floor(+p.n) || 0; if (!PRO[id] || !p || !(n > 0 && n < 1e6)) delete s.pro[id]; else s.pro[id] = { n, ...(p.b ? { b: 1 } : 0), ...(p.sg && typeof p.sg === 'object' ? { sg: Object.fromEntries(Object.keys(p.sg).filter(d => DISC[d]).map(d => [d, 1])) } : 0) }; }
     for (const k of ['kst', 'slp', 'flyt']) s[k] = fresh()[k].map((_, i) => { const x = +(Array.isArray(raw[k]) ? raw[k] : [])[i]; return isFinite(x) && x > 0 ? x : 0; }); if (![0, 1, 2].includes(s.sikt)) s.sikt = 1; if (!(s.lag >= 8 && s.lag <= 70)) s.lag = 28;
@@ -690,7 +710,8 @@ const G = (() => {
       if (raw.dye && raw.dye.base) s.dyed[s.hand] = { ...raw.dye };
     }
     if (!s.discs[s.hand]) s.hand = Object.keys(s.discs)[0] || '';
-    for (const id in s.own) if (!CLOTH[id]) delete s.own[id]; for (const k of PARTS) { const p = CLOTH[s.fit[k]]; if (!p || p.slot !== k || !owns(s, p.id)) s.fit[k] = BARE[k]; } s.me = cleanMe(s.me); if (!SHOPS[s.q.dress]) delete s.q.dress; if (!runOk(s.rund)) s.rund = {}; for (const id in s.mot) { const x = s.mot[id] || {}; s.mot[id] = { w: +x.w || 0, l: +x.l || 0, n: Math.min(3, +x.n || 0) }; }
+    for (const id in s.own) if (!CLOTH[id]) delete s.own[id]; for (const k of PARTS) { const p = CLOTH[s.fit[k]]; if (!p || p.slot !== k || !owns(s, p.id)) s.fit[k] = BARE[k]; } s.me = cleanMe(s.me); if (!SHOPS[s.q.dress]) delete s.q.dress; if (!runOk(s.rund)) s.rund = {}; for (const id in s.mot) { const x = s.mot[id] || {}; s.mot[id] = { w: +x.w || 0, l: +x.l || 0, n: Math.min(3, +x.n || 0), ...(x.t > 0 ? { t: Math.floor(+x.t) } : 0) }; }
+    { const n = (s.mot.liam || {}).n || 0; let k = s.vun.liam || 0; while (k < n && s.discs[VINST('liam')[k].id]) k++; if (k) s.vun.liam = k; } // en telefon med en äldre utgåva känner inte Liam och glömmer hur många discar man har vunnit av honom
     if (raw.boss === undefined && ['patrik', 'robin', 'jonssons', 'tobias'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // den som redan hade öppnat sista bossen har honom kvar
     if (!s.seen.theo && ['patrik', 'robin', 'jonssons', 'tobias', 'dady', 'hoch', 'discking'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // samma sak för den som hade slagit alla innan Theo kom i version 13
     if (!s.seen.lars && ['patrik', 'robin', 'jonssons', 'tobias', 'dady', 'hoch', 'discking', 'theo'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // och innan Lars och Tommy kom i version 18
@@ -730,6 +751,8 @@ const G = (() => {
   const finast = (s, d) => Math.max(1, ...Object.keys(s.discs).map(id => DISC[id].slot === d.slot ? discLevel(s.discs[id]) : 0)); // discen från ett proffs finns bara i ett exemplar, så den är alltid lika fin som spelarens finaste av samma sort
   const discPct = (s, id) => pctAt(s, DISC[id], DISC[id].pro && s.discs[id] ? finast(s, DISC[id]) : discLevel(s.discs[id] || 0));
   const nDiscs = s => Object.keys(s.discs).length;
+  // En äldre utgåva slänger discar den inte känner till, men behåller allt i seen. Därför ligger en kopia av de nyare discarna där, så att den som spelar på två enheter inte tappar dem innan båda har uppdaterat
+  const XD = 90, minnsNya = s => { const f = s.seen.xd && typeof s.seen.xd === 'object' ? s.seen.xd : {}, x = Object.fromEntries(Object.entries(f).filter(([id]) => !DISC[id])); for (const id in s.discs) if (DISC[id] && DISC[id].i >= XD) x[id] = s.discs[id]; if (Object.keys(x).length) s.seen.xd = x; else delete s.seen.xd; };
   const bagTier = s => { const n = nDiscs(s); return BAGS.filter(b => n >= b.at).pop(); };
   const bagNext = s => BAGS[BAGS.indexOf(bagTier(s)) + 1];
   const slotSum = (s, sl) => sum(s.bag[sl].map(id => discPct(s, id)));
@@ -743,7 +766,7 @@ const G = (() => {
   const bestIds = (s, sl) => DISCS.filter(d => d.slot === sl && s.discs[d.id]).sort((a, b) => discPct(s, b.id) - discPct(s, a.id) || b.fl[0] - a.fl[0]).slice(0, bagTier(s).per).map(d => d.id);
   const packBest = s => { for (const sl of SLOTS) s.bag[sl] = bestIds(s, sl); };
   const isBest = s => SLOTS.every(sl => slotSum(s, sl) + .5 >= sum(bestIds(s, sl).map(id => discPct(s, id))));
-  const brandDiscs = b => VANL.filter(d => d.nk ? b === 'N' : d.brand === b), brandHave = (s, b) => brandDiscs(b).filter(d => s.discs[d.id]).length;
+  const brandDiscs = b => VANL.filter(d => d.nk ? b === ' NO'[d.nk] : d.brand === b), brandHave = (s, b) => brandDiscs(b).filter(d => s.discs[d.id]).length;
   const setCount = s => Object.keys(BRANDS).filter(b => brandHave(s, b) === brandDiscs(b).length).length;
 
   const globalMul = s => {
@@ -869,7 +892,7 @@ const G = (() => {
 
   for (const list of [LOCS, CREW, UPS, PERKS, DUST, BADGES, SHOPS, CLOTHES, RIVALS, SECRETS, FIKA]) for (const o of list) for (const k of ['text', 'how', 'perk']) if (typeof o[k] === 'string') o[k] = o[k].replace(/(\d) (?=[\d%×])/g, '$1' + NB); // 5 % hålls ihop även i texterna
 
-  return { LOCS, CREW, UPS, UP, RAR, DISCS, DISC, VANL, VINST, vunSum, spelarOm, taVinst, taAlla, POTT, aceVinst, maker, BRANDS, SLOTS, SLOT, COPIES, PLAST, BAGS, PRICE, PERKS, PERK, BADGES, PER_LOC, GOOD, SUF, SUFN,
+  return { minnsNya, LOCS, CREW, UPS, UP, RAR, DISCS, DISC, VANL, VINST, vunSum, spelarOm, taVinst, taAlla, POTT, aceVinst, maker, BRANDS, SLOTS, SLOT, COPIES, PLAST, BAGS, PRICE, PERKS, PERK, BADGES, PER_LOC, GOOD, SUF, SUFN,
     fresh, load, perk, locOf, lengthAt, kastCost, kastN, nextGoal, crewCost, crewMax, crewOpen, nextMile, mileCount, crewEach, crewCps, cps, globalMul, crewMul,
     tapBase, rushMul, earn, zone, perfMul, streakMul, aceP, offRate, offHours, doThrow, buyCrew, buyKast, upOpen, upCost, buyUp,
     findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, checkBadges, tick, offline,
