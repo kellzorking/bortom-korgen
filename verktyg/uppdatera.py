@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kör efter varje ändring: python3 verktyg/uppdatera.py
 Ger varje fil en kontrollsumma i index.html och skapar sw.js, så att spelarna får den nya versionen hel."""
-import base64, datetime, hashlib, json, pathlib, re
+import base64, datetime, hashlib, json, pathlib, re, subprocess
 
 ADRESS = 'https://kellzorking.github.io/bortom-korgen'
 ROT = pathlib.Path(__file__).resolve().parent.parent
@@ -21,8 +21,19 @@ filer = [m for m in re.findall(r'(?:src|href)="([\w./-]+\.(?:js|css)\?v=\w+)"', 
 filer += ['f/' + m for m in re.findall(r'url\((\S+?\.woff2\?v=\w+)\)', t)]
 filer += ['app.webmanifest', 'ikon/ikon-192.png', 'ikon/ikon-180.png', 'ikon/ikon-512.png']
 summa = sha((i + ''.join(kort(f.split('?')[0]) for f in filer)).encode()).hex()[:6]
-forr = re.search(r'<meta name="version" content="([^"]*)', (ROT / 'index.html').read_text())[1]
-version = forr if forr.endswith(summa) else f'{datetime.date.today():%y%m%d}-{summa}'
+
+def lagd():
+    """Versionen som senast lades in i git. Utan git räknas den som står i filen."""
+    try:
+        html = subprocess.run(['git', 'show', 'HEAD:index.html'], cwd=ROT, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        html = (ROT / 'index.html').read_text()
+    return re.search(r'<meta name="version" content="([^"]*)', html)[1]
+
+
+forr = lagd()  # nummer-datum-kontrollsumma. Numret ökar med ett för varje ny version i git
+nummer = int(forr.split('-')[0]) if forr.count('-') == 2 else 1
+version = forr if forr.endswith(summa) else f'{nummer + 1}-{datetime.date.today():%y%m%d}-{summa}'
 i = i.replace('<meta name="version" content="', f'<meta name="version" content="{version}', 1)
 (ROT / 'index.html').write_text(i)
 
