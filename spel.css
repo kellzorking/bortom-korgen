@@ -73,6 +73,10 @@
 .sp-cad p::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#7be08a}
 .sp-cad .sa::before{background:var(--yel);border-radius:3px;transform:rotate(45deg) scale(.9)}.sp-cad .ajs::before{background:#ff5a4a;border-radius:2px}.sp-cad .mot::before,.sp-cad .lu::before{display:none}
 .sp-cad svg{flex:none;width:46px;height:19px;margin:0 1px 0 -3px} /* visaren i miniatyr: hur bred luckan är */
+.sp-lp{position:absolute;left:0;right:0;bottom:30px;width:max-content;margin:0 auto;display:none;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--mork);box-shadow:var(--glas);transition:opacity .16s}.lang .sp-lp{display:grid} /* mellan tio och tjugo meter: kasta eller putta */
+.sp-lp button{min-width:118px;height:46px;padding:0 12px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:1px}.sp-lp b{font-size:16px;line-height:1.15}.sp-lp small{font-size:12.5px;line-height:1.15;font-weight:600;color:var(--soft)}
+.sp-lp [aria-pressed=true]{background:var(--vit);box-shadow:var(--vitkant);color:#1b2333}.sp-lp [aria-pressed=true] small{color:#4a5468}.sp-lp .av{opacity:.55}
+#spel:not([data-fas=sikta]) .sp-lp{opacity:0;pointer-events:none}#spel.lang[data-fas=sikta] .sp-cad{bottom:90px}#spel.lang[data-fas=sikta] .sp-cad p.bra{visibility:hidden}
 .sp-cad img{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);margin-left:-4px}
 #sp-ater{position:absolute;right:0;bottom:0;width:44px;height:44px;border-radius:13px;background:var(--mork);box-shadow:var(--glas);display:grid;place-items:center;pointer-events:auto}
 
@@ -148,7 +152,7 @@
 .sp-res h2{font-size:29px}
 .sp-fot{position:sticky;bottom:-22px;display:grid;gap:8px;width:calc(100% + 40px);margin:-6px -20px -22px;padding:18px 20px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),var(--p) 17px);grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-auto-flow:row}.sp-fot.en{grid-template-columns:minmax(0,1fr)}
 
-@media (max-height:680px){.sp-yta{grid-template-rows:54px minmax(0,1fr)}#sp-m{height:54px}.sp-seg{margin-top:6px}.sp-seg button{height:44px}.sp-yta{margin-top:6px}.sp-duo{height:140px}.sp-duo img{width:140px;height:140px}.sp-ord b{font-size:19px}}
+@media (max-height:680px){.sp-rop{top:56%}.sp-rop b{font-size:28px}.sp-yta{grid-template-rows:54px minmax(0,1fr)}#sp-m{height:54px}.sp-seg{margin-top:6px}.sp-seg button{height:44px}.sp-yta{margin-top:6px}.sp-duo{height:140px}.sp-duo img{width:140px;height:140px}.sp-ord b{font-size:19px}}
 @media (max-width:374px){.sp-seg{gap:6px}.sp-seg .ico{width:19px;height:19px}.sp-ord span b{font-size:17px}}
 @media (min-width:700px) and (max-height:520px){.sp{max-width:none;flex-direction:row}.sp-vy{margin:0 -20px 0 0}.sp-hl,.mir .sp-vl{right:30px}.sp-pan{width:380px;border-radius:22px 0 0 22px;display:grid;align-content:center;padding-top:24px}.sp-yta{height:110px}}
 @media (prefers-reduced-motion:reduce){.sp-vy.byt #sp-cv{opacity:1}.sp-yta[data-f=nasta] .sp-ord::before{animation:none;opacity:0}}

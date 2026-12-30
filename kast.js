@@ -80,7 +80,9 @@ const Kast = (() => {
   const pk = (R, id) => !!R.pk && R.pk.id === id;
   const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
   const left = C => hyp(C.pos[0], C.pos[1] - C.L.D); // meter kvar till korgen
-  const PUTT = 10, putting = C => left(C) <= PUTT * C.g; // innanför tiometerscirkeln puttar man stillastående, utanför är det ett kast
+  const PUTT = 10, LANG = 20, putting = C => left(C) <= PUTT * C.g; // innanför tiometerscirkeln puttar man stillastående, utanför är det ett kast
+  // Mellan tio och tjugo meter får man välja. 0: går inte, 1: putta om man vill, -1: ett träd, en port eller ett mando står i vägen
+  const langputt = C => { const d = left(C); if (d <= PUTT * C.g || d > LANG * C.g + .5) return 0; const v = unit(C, [0, C.L.D]), i = C.L.trees.some(t => { const x = t.x - C.pos[0], y = t.y - C.pos[1], a = x * v.x + y * v.y; return a > 0 && a < d && Math.abs(x * v.y - y * v.x) < t.r * .82 + .15 * C.g; }), p = C.L.plan && C.L.plan.length && brott(C.L, [[...C.pos, 1.3], [0, C.L.D, 1.3]]); return i || p ? -1 : 1; };
 
   // ---------- Discens flykt ----------
   // d: disc, fh: 1 för forehand, an: -1 hyzer, 0 rakt, 1 anhyzer, to: siktet (där discen ska stanna)
@@ -116,10 +118,10 @@ const Kast = (() => {
   const brott = (L, pts) => { for (let i = 1; i < pts.length; i++) for (const [a, b, c, d, H = 0] of L.plan) { const [x, y, z] = pts[i - 1], X = pts[i][0] - x, Y = pts[i][1] - y, vx = c - a, vy = d - b, D = X * vy - Y * vx; if (Math.abs(D) < 1e-9) continue; const t = ((a - x) * vy - (b - y) * vx) / D, u = ((a - x) * Y - (b - y) * X) / D; if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && z + (pts[i][2] - z) * t >= H) return i; } return 0; };
   // Samma sak som lands() här nedanför, men på ett kartlagt hål. Discen läggs alltid torrt, innanför linjen och utanför träden
   const landar = (C, r) => {
-    const L = C.L, [x, y] = r.end, B = L.plan.length ? brott(L, r.pts) : 0, z = r.hit < 0 && !B ? inHaz(L, x, y) : null, r2 = { ...r, haz: z, ob: false, ruff: 0, pos: r.end }, bra = (x, y) => torr(L, x, y, .8) && !L.trees.some(t => hyp(x - t.x, y - t.y) < t.r + .9);
+    const L = C.L, [x, y] = r.end, B = L.plan.length ? brott(L, r.pts) : 0, z = B ? null : inHaz(L, x, y), r2 = { ...r, haz: z, ob: false, ruff: 0, pos: r.end }, bra = (x, y) => torr(L, x, y, .8) && !L.trees.some(t => hyp(x - t.x, y - t.y) < t.r + .9);
     if (B) { r2.inn = false; r2.miss = L.port ? 'port' : 'mando'; } else if (r.inn) return { ...r2, pos: [0, L.D] };
     const finn = P => { if (bra(...P)) return P; let b = null; for (const R of [1.2, 2.2, 3.4, 5, 7, 10, 14, 19]) { let d = 1e9; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, X = P[0] + Math.sin(a) * R, Y = P[1] + Math.cos(a) * R; if (!bra(X, Y)) continue; const q = near(L, X, Y).d; if (q < d) { d = q; b = [X, Y]; } } if (b) return b; } return null; };
-    if (B || z || r.hit < 0 && ute(L, r.n)) { r2.ob = true; let q = null; if (!B) for (const P of r.pts) if (torr(L, P[0], P[1], 1)) q = [P[0], P[1]]; if (!q && L.dz && (B || hyp(L.dz[0], L.dz[1] - L.D) < left(C) - 3)) { q = [...L.dz]; r2.dz = 1; } r2.pos = q || [...C.pos]; if (q && !r2.dz) r2.pos = finn(q) || [...C.pos]; }
+    if (B || z || ute(L, r.n)) { r2.ob = true; /* också när ett träd utanför linjen stoppade discen: den ligger ute */ let q = null; if (!B) for (const P of r.pts) if (torr(L, P[0], P[1], 1)) q = [P[0], P[1]]; if (!q && L.dz && (B || hyp(L.dz[0], L.dz[1] - L.D) < left(C) - 3)) { q = [...L.dz]; r2.dz = 1; } r2.pos = q || [...C.pos]; if (q && !r2.dz) r2.pos = finn(q) || [...C.pos]; }
     else if (r.hit >= 0) { const T = L.trees[r.hit], a = near(L, T.x, T.y), s = a.off < 0 ? -1 : 1, m = Math.max(0, a.m - .8), b = bred(L, m, s), o = Math.abs(a.off) - T.r - 1.7, P = Object.values(xy(L, m, s * (o > b * .95 ? Math.max(b * .95, o - 2.5) : o))); r2.pos = finn(hyp(P[0] - x, P[1] - y) < 9 ? P : [x, y]) || [...C.pos]; } // discen studsar ut på gatan
     else r2.pos = finn(r.end) || [...C.pos];
     if (C.h.tr && utkant(L, near(L, ...r2.pos)) > 1.2) r2.ruff = 1; r2.m = hyp(r2.pos[0], r2.pos[1] - L.D); return r2;
@@ -142,7 +144,7 @@ const Kast = (() => {
   // Rickoschett, discen från Ricky Wysocki, studsar vidare när den tar i ett träd. Caddien och siktet räknar med ett vanligt stopp, så studsen är en bonus. Finns det ingen torr och fri plats att studsa till stannar den som andra discar
   // Ger samma sak som lands(), med stu: numret på punkten där den studsade
   const studs = (C, r, q) => {
-    if (r.hit < 0 || !q.d.studs) return r; const L = C.L, g = C.g, T = L.trees[r.hit], [hx, hy, hz] = r.pts[r.pts.length - 1], n = near(L, hx, hy), rest = r.s * (1 - r.us), s = n.off > 0 ? 1 : -1, c = spot(L, n.m), ut = T.r + .9 * g, W = [T.x - c.nx * s * ut, T.y - c.ny * s * ut]; // W: runt trädet på sidan mot gatan
+    if (r.hit < 0 || r.ob || !q.d.studs) return r; const L = C.L, g = C.g, T = L.trees[r.hit], [hx, hy, hz] = r.pts[r.pts.length - 1], n = near(L, hx, hy), rest = r.s * (1 - r.us), s = n.off > 0 ? 1 : -1, c = spot(L, n.m), ut = T.r + .9 * g, W = [T.x - c.nx * s * ut, T.y - c.ny * s * ut]; // W: runt trädet på sidan mot gatan
     for (const k of [.5, .36, .24, .14]) {
       const m = n.m + clamp(rest * k, 5 * g, 26 * g); if (m > L.len - 4 * g) continue; const o = Math.sign(n.off) * Math.min(Math.abs(n.off) * .45, bred(L, m, s) * .6), P = Object.values(xy(L, m, o)), z = 1.6 + Math.min(3, rest * k * .1), B = Array.from({ length: 11 }, (_, i) => { const t = (i + 1) / 11, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), d = t * t; return [a * hx + b * W[0] + d * P[0], a * hy + b * W[1] + d * P[1], (1 - t) * hz + 4 * z * t * (1 - t)]; });
       if (B.some(([x, y, h]) => L.trees.some(t => t !== T && h < t.ho && hyp(x - t.x, y - t.y) < t.r * .9 + .3 * g)) || L.trees.some(t => hyp(P[0] - t.x, P[1] - t.y) < t.r + .9 * g)) continue;
@@ -169,7 +171,7 @@ const Kast = (() => {
 
   // Luckan: åt vilka håll discen går fri om kraften är rätt. fel: vinklarna där den tar i något (1) eller hamnar i vattnet eller utanför (2), [från, till, vad] i radianer. fri: så stor del av det gula som går fritt, v och h: hur långt det är fritt åt vänster och höger från mitten
   const zoner = (C, P, n = 23) => {
-    const U = P.ut * 1.08, vad = e => { const r = shoot(C, P, 0, e, 24); return r.hit >= 0 ? 1 : r.ob || r.haz ? 2 : 0; }, fel = []; let e0 = -U, b0 = vad(-U), a = b0 ? -U : null;
+    const U = P.ut * 1.08, vad = e => { const r = shoot(C, P, 0, e, 24); return r.ob ? 2 : r.hit >= 0 ? 1 : r.haz ? 2 : 0; }, fel = []; let e0 = -U, b0 = vad(-U), a = b0 ? -U : null;
     for (let i = 1 - n; i <= n; i++) { const e1 = U * i / n, b1 = vad(e1); if (!b1 !== !b0) { let x = e0, y = e1; for (let j = 0; j < 4; j++) { const m = (x + y) / 2; if (!vad(m) === !b0) x = m; else y = m; } const g = (x + y) / 2; if (b1) a = g; else { fel.push([a, g]); a = null; } } e0 = e1; b0 = b1; } if (a !== null) fel.push([a, U]);
     const M = TID.lev * 1.1, ut = []; for (const [x, y] of fel) { const z = [x - M, y + M, vad(x > 0 ? Math.min(y, x + M) : y < 0 ? Math.max(x, y - M) : 0) || 1], l = ut[ut.length - 1]; if (l && z[0] <= l[1]) { l[1] = z[1]; if (l[1] < 0) l[2] = z[2]; } else ut.push(z); }
     let b = 0, v = P.gul, h = P.gul; for (const [x, y] of ut) { b += Math.max(0, Math.min(P.gul, y) - Math.max(-P.gul, x)); if (x < 0) v = Math.min(v, Math.max(0, -y)); if (y > 0) h = Math.min(h, Math.max(0, x)); } return { fel: ut, fri: 1 - b / (2 * P.gul), v: v / P.gul, h: h / P.gul }; };
@@ -183,13 +185,14 @@ const Kast = (() => {
 
   // ---------- Putten ----------
   // Innanför cirkeln står man stilla och siktar på kedjorna. Allt räknas i korghöjder från kedjornas mitt: a åt höger, b uppåt. Balansen gör att siktet svajar, mer ju längre bort man står och ju mer det blåser
-  const RX = .3, RY = .21, KANT = 1.3; // kedjornas halva bredd och höjd, och hur långt utanför discen fortfarande tar i korgen
-  const putt = C => { const m = left(C) / C.g, v = Math.min(10, C.h.wind); return { m, ut: .0335 * Math.pow(m, 1.02) * TID.putt * (1 + .028 * v) * (C.ruff ? 1.15 : 1) * C.lugn, rx: RX * C.tol, ry: RY * C.tol, tempo: FART[C.k] * C.tempo }; };
+  const LSV = [1.7, .02, 1.1], RX = .3, RY = .21, KANT = 1.3; // kedjornas halva bredd och höjd, och hur långt utanför discen fortfarande tar i korgen
+  // lang: en putt utifrån cirkeln. Då får man inte ta sats, så siktet svajar mycket mer och fortare
+  const putt = (C, lang) => { const m = left(C) / C.g, v = Math.min(10, C.h.wind); return { m, lang: lang ? 1 : 0, ut: (lang ? LSV[0] + LSV[1] * (m - PUTT) : 1) * .0335 * Math.pow(m, 1.02) * TID.putt * (1 + .028 * v) * (C.ruff ? 1.15 : 1) * C.lugn, rx: RX * C.tol, ry: RY * C.tol, tempo: FART[C.k] * C.tempo * (lang ? LSV[2] : 1) }; };
   // Hur siktet svajar när man har hållit i t sekunder: först lägger sig svajet, efter tre sekunder börjar armen tröttna. fi: tre slumpade vinklar, så att ingen putt är den andra lik
   const oro = t => 1 + .7 * Math.exp(-t * 2.6) + Math.max(0, t - 3.2) * .3, balans = (P, t, fi) => { const u = t * P.tempo, a = P.ut * oro(t); return [a * (.74 * Math.sin(u * 2.7 + fi[0]) + .34 * Math.sin(u * 5.9 + fi[1])), a * .72 * (.7 * Math.sin(u * 3.5 + fi[2]) + .36 * Math.sin(u * 6.7 + fi[0] * 2))]; };
   // Var putten tar: i kedjorna, i kanten av korgen eller förbi
   const sink = (C, a, b, P = putt(C)) => { const r = hyp(a / P.rx, b / P.ry); if (r <= 1) return { inn: true, core: r <= .42, a, b }; const kant = r <= KANT, lag = b < 0 && Math.abs(a) < .55 && Math.abs(b) * 1.1 > Math.abs(a) * .6; if (kant || lag) return { tap: true, kort: lag && !kant, var: Math.abs(a) / P.rx > Math.abs(b) / P.ry ? 'sidan' : b > 0 ? 'band' : 'korg', long: b > 0, a, b };
-    const v = unit(C, [0, C.L.D]), d = (1.5 + P.m * .32 * (1 + clamp(b, 0, 1))) * C.g, s = clamp(a, -1.6, 1.6) * (.9 + P.m * .08) * C.g, pos = [v.x * d + v.y * s, C.L.D + v.y * d - v.x * s]; if (C.L.karta) for (let i = 0; i < 9 && !torr(C.L, pos[0], pos[1], .5); i++) { pos[0] *= .8; pos[1] = C.L.D + (pos[1] - C.L.D) * .8; } return hyp(pos[0], pos[1] - C.L.D) <= TID.gimme * C.g ? { tap: true, var: 'nara', long: true, a, b } : { long: true, var: b > .3 ? 'over' : 'sidan', pos, a, b }; };
+    const v = unit(C, [0, C.L.D]), d = (1.5 + P.m * .32 * (1 + clamp(b, 0, 1))) * C.g, s = clamp(a, -1.6, 1.6) * (.9 + P.m * .08) * C.g, pos = [v.x * d + v.y * s, C.L.D + v.y * d - v.x * s], ut = [...pos], ob = C.L.karta && (inHaz(C.L, ...pos) || ute(C.L, near(C.L, ...pos))) ? 1 : 0; if (C.L.karta) for (let i = 0; i < 9 && !torr(C.L, pos[0], pos[1], .5); i++) { pos[0] *= .8; pos[1] = C.L.D + (pos[1] - C.L.D) * .8; } const P2 = ob ? { ob, ut } : 0; return hyp(pos[0], pos[1] - C.L.D) <= TID.gimme * C.g ? { tap: true, var: 'nara', long: true, a, b, ...P2 } : { long: true, var: b > .3 ? 'over' : 'sidan', pos, a, b, ...P2 }; }; // ob: putten for förbi och ut, ut: där den stannade
 
   // ---------- Caddien och motståndarna: vilket kast är bäst härifrån? ----------
   const V = (C, r) => { // ungefär hur många kast som är kvar
@@ -221,7 +224,7 @@ const Kast = (() => {
   const book = (R, r, fh) => { // r från shoot. Ger { done, drop, ace, ob, tree, text }
     const h = R.holes[R.h], g = h.g || 1; if ((r.ob || r.hit >= 0) && R.mull) { R.mull = 0; return { redo: true, text: 'Omkast!' }; } R.n++; R.strokes++; if (fh) { R.fhn = (R.fhn || 0) + 1; R.fhu = 1; } if (r.inn) return { done: true, inn: true, ace: R.strokes === 1 };
     if (r.ob) { R.strokes++; R.obs = (R.obs || 0) + 1; } R.pos = r.pos; R.ruff = r.ruff; R.left = r.m; const m = r.m / g; if (m <= TID.gimme && r.ruff < 2) { R.strokes++; return { done: true, drop: true, ob: r.ob }; } R.lie = m <= PUTT ? 'putt' : 'app'; if (R.strokes >= 9) { R.strokes = 10; return { done: true, tap: true, ob: r.ob }; } return { done: false, ob: r.ob, tree: r.hit >= 0, ruff: r.ruff, m }; };
-  const bookPutt = (R, r) => { R.n++; R.strokes++; if (r.inn) return { done: true, inn: true }; if (r.tap || R.strokes >= 9) { R.strokes = Math.min(10, R.strokes + 1); return { done: true, tap: true, long: r.long }; } R.pos = r.pos; R.ruff = 0; const C = ctx(R); R.left = left(C); return { done: false, long: r.long, m: R.left / C.g }; };
+  const bookPutt = (R, r) => { R.n++; R.strokes++; if (r.inn) return { done: true, inn: true }; if (r.ob) { R.strokes++; R.obs = (R.obs || 0) + 1; } if (r.tap || R.strokes >= 9) { R.strokes = Math.min(10, R.strokes + 1); return { done: true, tap: true, long: r.long, ob: r.ob }; } R.pos = r.pos; R.ruff = 0; const C = ctx(R); R.left = left(C); return { done: false, long: r.long, ob: r.ob, m: R.left / C.g }; };
 
   // ---------- En motståndare spelar ett hål ----------
   // who: { rack: [disc], hands, kraft, sp, sa, pu, heat, trix }. sp: spridning i kraft, sa: i släppet i sekunder, pu: i puttarna, i korghöjder per meter. Samma frö ger samma kast
@@ -233,11 +236,11 @@ const Kast = (() => {
     if (!bp || bv >= P.v - .012 + (who.trix > 2 && z < .75 ? .14 : 0)) return null; if (alla) { const lika = vag.filter(a => a[0] < Math.min(bv + LIKA, P.v)); bp = lika[Math.min(lika.length - 1, Math.floor(z * lika.length))][1]; } return plan(C, bp.q); };
   const rival = (h, k, who, seed, press = 0) => {
     const f = slump(seed), R = { holes: [h], h: 0, k, pk: null }, out = []; let C = tee(R); const q = 1 - press * (who.heat || 0);
-    for (let i = 0; i < 12; i++) { C = ctx(R); if (putting(C)) { const P = putt(C), z = who.pu * P.m * q * (1 + .02 * C.h.wind), r = sink(C, gauss(f) * z, gauss(f) * z * .72, P), from = [...R.pos], b = bookPutt(R, r); out.push({ putt: 1, from, to: b.done ? [0, C.L.D] : [...R.pos], inn: !!r.inn, m: P.m, a: r.a, b: r.b, var: r.var || '', kort: !!r.kort, ...(who.trix && who.trix < 3 && P.m > 5.5 && (i + Math.round(P.m * 10)) % 2 ? { tx: 'turboputt' } : {}) }); if (b.done) return { n: R.strokes, shots: out, tap: !!b.tap }; continue; }
+    for (let i = 0; i < 12; i++) { C = ctx(R); if (putting(C)) { const P = putt(C), z = who.pu * P.m * q * (1 + .02 * C.h.wind), r = sink(C, gauss(f) * z, gauss(f) * z * .72, P), from = [...R.pos], b = bookPutt(R, r); out.push({ putt: 1, from, to: b.done ? [0, C.L.D] : [...R.pos], inn: !!r.inn, ob: !!r.ob, m: P.m, a: r.a, b: r.b, var: r.var || '', kort: !!r.kort, ...(who.trix && who.trix < 3 && P.m > 5.5 && (i + Math.round(P.m * 10)) % 2 ? { tx: 'turboputt' } : {}) }); if (b.done) return { n: R.strokes, shots: out, tap: !!b.tap }; continue; }
       const P0 = !i && who.tee || best(C, who.rack, { hands: who.hands, kraft: who.kraft, sp: who.sp, sa: who.sa, n: 6 }), P = who.trix && knep(C, who, P0, slump(seed + 57 + i * 13)()) || P0; if (!i) who.tee = P0; const r = shoot(C, P, gauss(f) * who.sp * q, gauss(f) * who.sa * q * P.fart, STEP, f), from = [...R.pos], tx = P.q.tx || (who.trix && who.trix < 3 && left(C) < 17 * C.g ? 'hopputt' : ''), b = book(R, r, P.q.fh); out.push({ from, pts: r.pts, to: r.end, pos: r.pos, d: P.q.d.id, fh: P.q.fh, an: P.q.an, ob: r.ob, tree: r.hit >= 0, inn: !!r.inn, drop: !!b.drop, ...(tx ? { tx } : {}) }); if (b.done) return { n: R.strokes, shots: out, ace: !!b.ace }; }
     return { n: R.strokes, shots: out };
   };
 
-  return { layout, spot, near, ctx, left, putting, wind, reach, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
+  return { layout, spot, near, ctx, left, putting, langputt, wind, reach, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
 })();
 if (typeof module !== 'undefined') module.exports = Kast;
