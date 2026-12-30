@@ -29,6 +29,10 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas i 
 
 Nycklarna i sparningen och ordningen i listorna får inte ändras, för då tappar spelarna sina framsteg. Lägg till nytt sist.
 
+## Versionen på Claude
+
+Spelet finns också som sida på Claude. Där används samma filer, men mappen `claude/` ersätter `index.html`, `webb.js` och `webb.css`. `flytt.js` visar spelarna vägen till appen.
+
 ## Namn
 
 Banor, discar, tillverkare och butiker i spelet finns på riktigt, men spelet hör inte ihop med någon av dem.

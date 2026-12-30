@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Bortom korgen</title>
+<meta name="claude:search" content="Ett idle-spel på svenska om discgolf. Man trycker i rätt ögonblick för att kasta, köper kastkraft och ett lag som kastar av sig självt, och tar sig från Uddetorp via Månen till Ale Vita i Vintergatans mitt. Incremental och clicker med riktiga svenska bannamn och 89 riktiga discar. Världstouren med riktiga banor som Maple Hill, Brewster Ridge och Krokhol, ritade hål för hål, med stämplar i passet. Rundor på 9 eller 18 hål i perspektiv: välj disc, hand och vinkel, dra discen bakåt och släpp, och putta på kedjorna. Möt elva motståndare, bland dem sista bossen och hans son, vinn deras discar och miniturneringen på två banor, spela Gängligan med tabell, klasser och gruppchatt, bli dagens puttkung, sätt PB med varje disc på öppna fältet, jämför dig med dina vänner på topplistan, ta medaljer och utmana kompisar. Dueller, dagliga uppdrag, egenfärgade discar och en gubbe som får kläder. Gjort för telefon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="spel.css">
+<link rel="stylesheet" href="tavla.css">
+<link rel="stylesheet" href="flytt.css">
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="Banan">
+    <canvas id="scene" role="img" aria-label="Kastaren, korgen och mätaren. Tryck när discen är i det gula fältet."></canvas>
+    <div id="hud">
+      <div id="bank"><b id="chains">0</b><span id="rate">kedjor</span></div>
+      <button id="menuBtn" type="button" aria-label="Meny"></button>
+    </div>
+    <p id="hint">Tryck när discen är i det gula</p>
+    <p id="streak" hidden></p>
+    <button id="find" type="button" aria-label="Plocka upp den borttappade discen" hidden></button>
+    <div id="toasts" aria-live="polite"></div>
+  </section>
+  <section id="goal">
+    <div><b id="locName">Uddetorp</b><span id="goalTxt"></span></div>
+    <div id="pips" aria-hidden="true"></div>
+  </section>
+  <section id="duelbar" aria-live="polite"></section>
+  <main id="panel">
+    <div class="tab" id="tab-team"></div>
+    <div class="tab" id="tab-gear" hidden></div>
+    <div class="tab" id="tab-bag" hidden></div>
+    <div class="tab" id="tab-me" hidden></div>
+    <div class="tab" id="tab-duel" hidden></div>
+    <div class="tab" id="tab-season" hidden></div>
+    <div id="live"></div>
+  </main>
+  <nav id="tabs"></nav>
+  <section id="spel" aria-label="Rundan" hidden></section>
+</div>
+<dialog id="dlg"></dialog>
+<script src="banor.js"></script>
+<script src="logic.js"></script>
+<script src="sprites.js"></script>
+<script src="cast.js"></script>
+<script src="dye.js"></script>
+<script src="figur.js"></script>
+<script src="scene.js"></script>
+<script src="kast.js"></script>
+<script src="rivaler.js"></script>
+<script src="terrang.js"></script>
+<script src="rek.js"></script>
+<script src="banvy.js"></script>
+<script src="runda.js"></script>
+<script src="turnering.js"></script>
+<script src="snack.js"></script>
+<script src="liga.js"></script>
+<script src="skap.js"></script>
+<script src="puttkung.js"></script>
+<script src="faltet.js"></script>
+<script src="vanner.js"></script>
+<script src="varlden.js"></script>
+<script src="tavla.js"></script>
+<script src="verkstad.js"></script>
+<script src="bagen.js"></script>
+<script src="spelaren.js"></script>
+<script src="flytt.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

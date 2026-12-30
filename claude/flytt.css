@@ -1,0 +1,13 @@
+/* Claude-versionen: rutan om spelet som app. Stegen ser ut som i webb.css */
+.webb-ikon{border-radius:15px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.webb-steg{width:100%}
+.webb-steg ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.webb-steg li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.webb-steg li::before{content:counter(n);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1b2333;font-weight:800;font-size:15px}
+.webb-steg li span{padding-top:2px}
+.webb-steg li>div{display:grid;gap:4px}
+.webb-steg li:has(.go){align-items:center}
+.webb-steg li:has(small)::before{margin-bottom:24px}
+.webb-steg a.go{display:grid;place-items:center;text-align:center;text-decoration:none}
+.webb-steg small{font-size:13px;text-align:center;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.webb-steg textarea{width:100%;height:64px}
