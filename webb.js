@@ -7,7 +7,7 @@ const Webb = (() => {
   const DELA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M7.500 10.500H6a1.500 1.500 0 0 0-1.500 1.500v7A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500h-1.500"/></svg>', PRICKAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg>';
   const kan = () => !app && (ios || android || !!fraga);
   const steg = () => inuti ? `<p>Du har öppnat länken inne i en annan app. Öppna den i ${ios ? 'Safari' : 'Chrome'} i stället, så går det att lägga till spelet.</p>` : fraga ? '<button class="go wide" type="button" data-inst>Installera spelet</button>'
-    : ios ? `<ol><li><span>Tryck på Dela ${DELA} i Safari. På nyare iPhone finns den bakom de tre prickarna.</span></li><li><span>Välj <b>Lägg till på hemskärmen</b>.</span></li><li><span>Öppna spelet från den nya ikonen.</span></li></ol>`
+    : ios ? `<ol><li><span>Tryck på Dela ${DELA} längst ner i Safari. Syns den inte ligger den bakom de tre prickarna.</span></li><li><span>Välj <b>Lägg till på hemskärmen</b>.</span></li><li><span>Öppna spelet från den nya ikonen.</span></li></ol>`
     : `<ol><li><span>Tryck på de tre prickarna ${PRICKAR} i webbläsaren.</span></li><li><span>Välj <b>Lägg till på startskärmen</b> och sedan <b>Installera</b>.</span></li><li><span>Öppna spelet från den nya ikonen.</span></li></ol>`;
   const rita = () => document.querySelectorAll('.webb-steg').forEach(e => { e.innerHTML = kan() ? steg() : ''; });
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); fraga = e; rita(); });
