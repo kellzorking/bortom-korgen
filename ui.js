@@ -218,7 +218,7 @@
     if (started) return; started = true; let raw = null; try { const j = localStorage.getItem(KEY); raw = JSON.parse(j); if (raw && !localStorage.getItem(KEY + '-reserv')) localStorage.setItem(KEY + '-reserv', j); } catch { } // reserv: omgången orörd, så som den var före uppdateringen med inkastade discar
     s = G.load(raw); if (d && d.s) { const h = G.load(d.s); if (newer(h, s)) s = h; }
     const sec = s.last ? (Date.now() - s.last) / 1000 : 0; prev = Date.now(); if (sec > 60) away(sec);
-    G.newDay(s); Scene.start(beat, sfx); rebuild(); if (typeof Webb !== 'undefined') Webb.start({ show, toast, spara: keep, ledig }); Promise.race([cloud(), new Promise(r => setTimeout(r, 2500))]).then(news); // vänta in molnet, så att en gammal spelare inte hälsas välkommen som ny
+    G.newDay(s); try { Scene.start(beat, sfx); rebuild(); } catch (e) { setTimeout(() => { throw e; }); } /* går något sönder i bilden ska resten ändå starta, annars kommer inga uppdateringar */ if (typeof Webb !== 'undefined') Webb.start({ show, toast, spara: keep, ledig }); Promise.race([cloud(), new Promise(r => setTimeout(r, 2500))]).then(news); // vänta in molnet, så att en gammal spelare inte hälsas välkommen som ny
     setTimeout(() => { if (!pushed && !(KONTO && KONTO.inne()) && s.time > 3600 && Date.now() - s.kop > 7 * 864e5) toast('Säkerhetskopiera spelet: öppna menyn'); }, 25000); // bara för den som inte sparar i ett konto
   };
   const news8 = () => { // rundorna, motståndarna och miniturneringen i version 8
