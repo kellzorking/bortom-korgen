@@ -34,6 +34,10 @@ Nycklarna i sparningen och ordningen i listorna får inte ändras, för då tapp
 
 Spelaren loggar in med e-post och lösenord, som Firebase tar hand om. Databasen innehåller bara spelet: `nu`, en kopia per veckodag och `innan`, spelet som senast fick ge plats åt ett annat. Reglerna i `moln/firestore.rules` klistras in i Firebase under Firestore, Rules. Nyckeln i `konto.js` pekar ut projektet och är inte hemlig. Är den tom finns ingen inloggning i spelet.
 
+## Topplistan
+
+Den som har konto kan gå med på topplistan under Tävla, Gänget. Då läggs en rad i `topplista/<konto>`: samma kort som man annars skickar i en chatt (se `vanner.js`) och rekorden på Världstouren. Raden skrivs när resultaten ändras, och listan hämtas när man öppnar den, när spelet öppnas och en gång i kvarten. Vännerna ligger i sparningen som `vkort` och `vnat`. Bara de som själva är med kan läsa listan, och var och en ändrar bara sin egen rad. Lämnar man listan eller tar bort kontot raderas raden.
+
 ## Versionen på Claude
 
 Spelet finns också som sida på Claude. Där används samma filer, men mappen `claude/` ersätter `index.html`, `webb.js` och `webb.css`. `flytt.js` visar spelarna vägen till appen.

@@ -149,7 +149,7 @@
     // flikar
     const open = gearList(); if (!s.seen.gear && open.length) { s.seen.gear = 1; }
     const vis = TABS.filter(x => x[3]()); once('tabs', vis.map(x => x[0]).join() + tab, () => { $('tabs').hidden = vis.length < 2; $('tabs').innerHTML = vis.map(([id, n, i]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === tab}">${SPR.icon(i)}${n}</button>`).join(''); });
-    const dots = { gear: open.some(u => G.upCost(s, u) <= s.chains), duel: (!s.rounds && s.maxKast >= 5) || s.rund.k !== undefined || U.on || Lig.prick, me: !!s.seen.new_me || (s.q.dress >= 0 && !G.dressed(s) && s.seen.dress !== s.q.day), bag: !!s.seen.new_bag || (G.dyeFree(s) && !s.seen.shop && s.maxKast >= 12), season: s.pok - s.spent > 0 ? G.PERKS.some(p => G.perk(s, p.id) < p.max && p.cost(G.perk(s, p.id)) <= s.pok - s.spent) : G.pokGain(s) >= 3 && !s.seasons };
+    const dots = { gear: open.some(u => G.upCost(s, u) <= s.chains), duel: (!s.rounds && s.maxKast >= 5) || s.rund.k !== undefined || U.on || Lig.prick || Vn.prick, me: !!s.seen.new_me || (s.q.dress >= 0 && !G.dressed(s) && s.seen.dress !== s.q.day), bag: !!s.seen.new_bag || (G.dyeFree(s) && !s.seen.shop && s.maxKast >= 12), season: s.pok - s.spent > 0 ? G.PERKS.some(p => G.perk(s, p.id) < p.max && p.cost(G.perk(s, p.id)) <= s.pok - s.spent) : G.pokGain(s) >= 3 && !s.seasons };
     for (const b of $('tabs').children) b.classList.toggle('dot', !!dots[b.dataset.tab] && b.dataset.tab !== tab);
     // innehåll i vald flik
     if (tab === 'team') {

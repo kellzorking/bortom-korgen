@@ -14,5 +14,18 @@ service cloud.firestore {
         && request.resource.data.enhet.size() < 40
         && request.resource.data.ver is int;
     }
+    // Topplistan: bara de som själva är med kan se den, och var och en ändrar bara sin egen rad
+    match /topplista/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if request.auth != null
+        && exists(/databases/$(database)/documents/topplista/$(request.auth.uid));
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kort', 'vt', 'tid'])
+        && request.resource.data.kort is string
+        && request.resource.data.kort.matches('BT-[0-9A-Z]{8,200}')
+        && request.resource.data.vt is string
+        && request.resource.data.vt.size() < 400
+        && request.resource.data.tid is int;
+    }
   }
 }

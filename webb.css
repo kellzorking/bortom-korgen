@@ -41,6 +41,7 @@ dialog{max-height:min(88%,calc(100% - 24px - var(--topp)*2))}
 .konto .svar:empty{display:none}
 .konto .tyst{font-size:14px;line-height:1.4;color:var(--soft)}
 .konto .tyst:empty,.konto [hidden]{display:none}
+.vkl .lank{justify-self:center}
 .lank{min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:15px;color:var(--soft)}
 .val{width:100%;display:grid;gap:3px;padding:14px;border-radius:16px;text-align:left;background:var(--yta) var(--r);box-shadow:var(--lyft);font-size:15px;line-height:1.35}
 .val em{font-style:normal;font-weight:800;color:var(--yel)}
