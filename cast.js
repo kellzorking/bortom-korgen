@@ -46,5 +46,11 @@ const CAST = (() => {
     // Trädgårdstomten
     '<path d="M22 44 h20 l3 14 h-26z" fill="#3b6fe0"/><path d="M22 44 h6 l-2 14 h-7z" fill="#2547a0"/><path d="M21 58 h9 M34 58 h9" stroke="#3a2416" stroke-width="5" stroke-linecap="round"/><path d="M20 48 h24" stroke="#2a1c10" stroke-width="3"/><rect x="29" y="46" width="6" height="4.500" rx="1" fill="#ffd33d"/><path d="M20 30 q-4 18 12 21 q16-3 12-21z" fill="#fff"/><path d="M20 30 q-4 18 9 20.500 q-6-9-3-20.500z" fill="#d3dbe6"/><circle cx="32" cy="30" r="7.500" fill="#f3c39b"/><circle cx="32" cy="32.500" r="2.600" fill="#e8926a"/><circle cx="28.500" cy="29" r="1.200" fill="#1c140c"/><circle cx="35.500" cy="29" r="1.200" fill="#1c140c"/><path d="M20 27 q8-6 24 0 q-2-15-13-25 q-9 9-11 25z" fill="#e2362c"/><path d="M20 27 q3-2 7-2.500 q-1-13 4-22.500 q-9 9-11 25z" fill="#a81f18"/><circle cx="32" cy="25" r="22" fill="#bfe6ff" opacity=".2"/><circle cx="32" cy="25" r="22" fill="none" stroke="#fff" stroke-width="2"/><path d="M17 15 q4-7 11-9" stroke="#fff" stroke-width="2.600" fill="none" stroke-linecap="round"/>',
   ].map(x => wrap(x));
-  return { rivals, visitors };
+  // Kompisarna, motståndare 10–12. De ritas som gubbarna i figur.js. sak: det de håller i mellan kasten, ph: tiden på dygnet
+  const kompis = {
+    10: { sak: 'ol', ph: 'dusk', look: { sk: 1, hs: 7, hc: 1, bd: 1, mage: 1, ros: .25, hand: 'ol', fit: { h: '', t: 'pilsner', b: 'b3', s: 's1', x: 'ol2' } } },
+    11: { sak: 'stout', ph: 'day', look: { sk: 1, hs: 1, hc: 2, bd: 1, hand: 'stout', fit: { h: '', t: 'dart', b: 'b2', s: 's2', x: '' } } },
+    12: { sak: 'ax', ph: 'day', look: { sk: 1, hs: 1, hc: 1, bd: 3, hand: 'ax', fit: { h: 'ax', t: 'jord', b: 'jord', s: 'stovel', x: 'sol' } } },
+  };
+  return { rivals, visitors, kompis };
 })();

@@ -263,7 +263,7 @@ const G = (() => {
     // tillagda i version 2: lägg alltid nya märken sist, sparningen räknar på platsen i listan
     ['Första stjärnan', 'Vinn en duell', s => starSum(s) >= 1],
     ['Stjärnhimmel', 'Samla 12 stjärnor', s => starSum(s) >= 12],
-    ['Banmästare', 'Samla alla 30 stjärnor', s => starSum(s) >= 30],
+    ['Banmästare', 'Samla 30 stjärnor', s => starSum(s) >= 30],
     ['Färgfingrar', 'Färga en egen disc', s => s.dyes >= 1],
     ['Inkastad', 'Kasta in en disc till nivå 5', s => Object.keys(s.wear).some(id => wornLevel(s, id) >= 5)],
     ['Dagens tre', 'Klara alla dagens uppdrag', s => s.questDays >= 1],
@@ -355,6 +355,8 @@ const G = (() => {
     ['Bortaguld', 'Ta guld på en bana på Världstouren', s => Object.values(s.vm).some(x => x >= 3)],
     // tillagt i version 23
     ['Lekkamrat', 'Spela tre matcher mot Liam', s => motM(s, 'liam') >= 3],
+    // tillagt i version 25
+    ['Kvällsöppet', 'Slå Bergman, Fredde och Mullvaden i duell', s => [10, 11, 12].every(k => s.stars[k])],
   ].map(([name, text, ok], i) => ({ id: 'b' + i, name, text, ok }));
 
   // ---------- Garderoben: varje plagg är belöningen för en prestation ----------
@@ -402,6 +404,8 @@ const G = (() => {
     ['vast', 't', 'Jeansväst', 'Slå Lars i en match', s => motW(s, 'lars'), 1, 'Luktar som Lars. Den går inte att vädra.'], ['burk', 'x', 'Energidryck', 'Slå Tommy i en match', s => motW(s, 'tommy'), 1, 'I vänster hand. Discen håller du i den andra.'],
     ['mattband', 'x', 'Måttband', 'Sätt PB med 10 olika discar på öppna fältet', s => Object.keys(s.fpb).length, 10, 'Om någon tvivlar.'],
     ['dino', 't', 'Dinotröja', 'Spela en match mot Liam', s => motM(s, 'liam'), 1, 'Taggar på ryggen. Liam valde, och Liam har alltid rätt om dinosaurier.'],
+    ['pilsner', 't', 'Pilsnertröja', 'Ta tre stjärnor mot Bergman', s => s.stars[10] || 0, 3, 'Skummet sitter där det ska. Till skillnad från i verkligheten.'], ['dart', 't', 'Dartskjorta', 'Ta tre stjärnor mot Fredde', s => s.stars[11] || 0, 3, 'Med lågor. Bullseye sitter på bröstet.'],
+    ['ax', 'h', 'Axkeps', 'Ta tre stjärnor mot Mullvaden', s => s.stars[12] || 0, 3, 'Ett ax på framsidan. Det gror inte, men man kan hoppas.'],
   ].map(([id, slot, name, how, have, goal, text, tier], i) => ({ id, i, slot, name, how, have, goal, text, tier: tier || (how ? .5 : 0), shop: tier ? tier - 1 : -1 }));
   const CLOTH = Object.fromEntries(CLOTHES.map(p => [p.id, p])), BARE = { h: '', t: 't0', b: 'b0', s: 's0', x: '' };
   const owns = (s, id) => !!s.own[id] || CLOTH[id].tier === 0, nOwn = s => Object.keys(s.own).length, extras = s => CLOTHES.filter(p => p.tier === .5 && s.own[p.id]).length;
@@ -437,11 +441,17 @@ const G = (() => {
     { name: 'Rost-Robert', quirk: 'dust', knep: 'Sandstormen gömmer mätaren då och då.', hej: 'Han gnisslar när han siktar.' },
     { name: 'Ringmästar Rut', quirk: 'jump', knep: 'Fältet hoppar till en ny plats när du minst anar det.', hej: 'Hon har en hel cirkus runt planeten.' },
     { name: 'Din spegelbild', quirk: 'gravity', knep: 'Mitten drar i discen, och motståndaren kastar precis så bra som du brukar göra.', hej: 'Du känner igen kepsen.' },
-  ];
+    // Kompisarna. bana: var scenen ligger, plats: vad det heter hos dem, fran: hur långt man ska ha nått
+    { name: 'Bergman', quirk: 'skal', bana: 2, plats: 'Vid tunnan', fran: 0, knep: 'Varje gång du sätter en bjuder Bergman på öl. Allt blir suddigare och suddigare.', hej: 'Backslicket är spretigt och tunnan är full.' },
+    { name: 'Fredde', quirk: 'pil', bana: 0, plats: 'Under solpanelen', fran: 10, knep: 'Mätaren går på solceller: snabbt i sol, långsamt i moln. Det röda i mitten är bullseye och ger 5 poäng.', hej: 'En Guinness i ena handen och en disc i den andra.' },
+    { name: 'Mullvaden', quirk: 'mull', bana: 1, plats: 'Ute på åkern', fran: 20, knep: 'Det gula gräver ner sig och kommer upp någon annanstans. Ibland fantombromsar mätaren.', hej: 'Vetet är moget och bilen står på laddning.' },
+  ], KOMPISAR = 10;
   const DUEL_THROWS = 5, PTS = { ob: 0, good: 1, perf: 3, ace: 5 };
   const starSum = s => sum(Object.values(s.stars));
-  const rivalOpen = (s, k) => s.maxKast >= k * PER_LOC;
-  const rivalThrow = (s, k, lvl, rnd = Math.random) => { // lvl 1..3
+  const rivalOpen = (s, k) => s.maxKast >= (k < KOMPISAR ? k * PER_LOC : RIVALS[k].fran);
+  const OL = [0, .05, .1, .13, .08, 0, -.09, -.17, -.25, -.3]; // Bergmans träffsäkerhet efter antal öl. Som bäst kring tre
+  const rivalThrow = (s, k, lvl, rnd = Math.random, ol = 0) => { // lvl 1..3
+    if (k >= KOMPISAR) { const p = [.36, .54, .68][lvl - 1] + (k === 10 ? OL[Math.min(ol, 9)] : 0), x = rnd(); return x < p * (k === 11 ? [.16, .24, .32][lvl - 1] : .07) ? 'ace' : x < p ? 'perf' : x < p + (1 - p) * .78 ? 'good' : 'ob'; }
     let p = [.34, .54, .7][lvl - 1] + k * .012; if (k === 9) p = Math.min(.9, Math.max(.45, s.perf / Math.max(1, s.taps))) + [-.14, 0, .07][lvl - 1];
     const x = rnd(); return x < p * .07 ? 'ace' : x < p ? 'perf' : x < p + (1 - p) * .78 ? 'good' : 'ob';
   };
@@ -677,7 +687,7 @@ const G = (() => {
     v: 1, chains: 0, run: 0, total: 0, kast: 0, maxKast: 0, crew: CREW.map(() => 0), ups: {},
     discs: {}, bag: { d: [], f: [], m: [], p: [] }, hand: '', wear: {}, dyed: {}, pok: 0, spent: 0, perks: {}, badges: {},
     taps: 0, perf: 0, aces: 0, streak: 0, bestStreak: 0, finds: 0, seasons: 0, time: 0, seasonTime: 0,
-    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
+    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
     steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {},
     rec: {}, rounds: 0, chal: 0, chalW: 0, roundDay: '', nick: '', shop: {}, mix: 0, back: 0, gave: 0, got: {},
     own: {}, fit: { ...BARE }, pin: {}, me: { ...ME0 }, birds: 0, races: 0, worst: 0, obs: 0, longOff: 0, rank: 0,
@@ -898,7 +908,7 @@ const G = (() => {
     findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, checkBadges, tick, offline,
     PRO, PRODISC, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
-    RIVALS, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
+    RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
     SHOPS, PARTS, PART, CLOTHES, CLOTH, BARE, owns, nOwn, extras, topTier, cloth, wornSet, wornFrom, dressed, wearDress, wearRandom, newTitle, setHave, wearIt, wearSet, checkFit, nearest, TITLES, level, titleOf, lookOf, packLook, readLook, MEN,
     WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, worldName, SIDEX, DUST, dust, buyDust, jump, rushX,
     fmt, fmtLen, fmtT, POKB };
