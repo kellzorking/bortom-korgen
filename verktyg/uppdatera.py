@@ -23,11 +23,13 @@ filer += ['app.webmanifest', 'ikon/ikon-192.png', 'ikon/ikon-180.png', 'ikon/iko
 summa = sha((i + ''.join(kort(f.split('?')[0]) for f in filer)).encode()).hex()[:6]
 
 def lagd():
-    """Versionen som senast lades in i git. Utan git räknas den som står i filen."""
-    try:
-        html = subprocess.run(['git', 'show', 'HEAD:index.html'], cwd=ROT, capture_output=True, text=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
-        html = (ROT / 'index.html').read_text()
+    """Versionen som spelarna har, alltså den som senast skickades upp till main. Annars räknas den i git eller i filen."""
+    for gren in ('origin/main', 'HEAD', None):
+        try:
+            html = subprocess.run(['git', 'show', f'{gren}:index.html'], cwd=ROT, capture_output=True, text=True, check=True).stdout if gren else (ROT / 'index.html').read_text()
+            break
+        except (OSError, subprocess.CalledProcessError):
+            continue
     return re.search(r'<meta name="version" content="([^"]*)', html)[1]
 
 
