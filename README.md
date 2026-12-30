@@ -16,6 +16,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `logic.js`, `ui.js`, `scene.js` | Idle-spelet: räkning, menyer och banan |
 | `kast.js`, `runda.js`, `banvy.js`, `terrang.js` | Rundorna: discens flykt, spelet och hålen i bild |
 | `banor.js`, `rek.js`, `varlden.js` | Världstourens banor |
+| `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
 | `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
@@ -38,10 +39,18 @@ Spelaren loggar in med e-post och lösenord, som Firebase tar hand om. Databasen
 
 Den som har konto kan gå med på topplistan under Tävla, Gänget. Då läggs en rad i `topplista/<konto>`: samma kort som man annars skickar i en chatt (se `vanner.js`) och rekorden på Världstouren. Raden skrivs när resultaten ändras, och listan hämtas när man öppnar den, när spelet öppnas och en gång i kvarten. Vännerna ligger i sparningen som `vkort` och `vnat`. Bara de som själva är med kan läsa listan, och var och en ändrar bara sin egen rad. Lämnar man listan eller tar bort kontot raderas raden.
 
+## Mötena med proffsen
+
+På tre av Världstourens banor kan man träffa ett proffs på väg till nästa hål: Anthony Barela på Maple Hill, Niklas Anttila på Krokhol och Ricky Wysocki på Brewster Ridge. Första rundan på banan händer det alltid, sedan ungefär var fjärde, och högst en gång per runda. Det händer bara i vanliga rundor, inte i ligan, miniturneringen eller utmaningar.
+
+Vad som händer bokförs i `logic.js` under Mötena med proffsen. Vad de säger och hur det ser ut finns i `proffs.js`. Rundans möte ligger i `R.pro` och försvinner med rundan. Det som är kvar för alltid ligger i `s.pro`. Discen som Niklas tar ligger hela tiden kvar i sparningen och räknas bara bort medan rundan pågår. Kraften från Anthony och discen från Ricky får man en enda gång.
+
+Fler samtal läggs till i `PRAT` och `IGEN`. Proffsen finns på riktigt men mötena är påhittade, så skämten ska vara snälla.
+
 ## Versionen på Claude
 
 Spelet finns också som sida på Claude. Där används samma filer, men mappen `claude/` ersätter `index.html`, `webb.js` och `webb.css`. `flytt.js` visar spelarna vägen till appen.
 
 ## Namn
 
-Banor, discar, tillverkare och butiker i spelet finns på riktigt, men spelet hör inte ihop med någon av dem.
+Banor, spelare på proffstouren, discar, tillverkare och butiker i spelet finns på riktigt, men spelet hör inte ihop med någon av dem.

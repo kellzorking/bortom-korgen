@@ -78,7 +78,7 @@ const Kast = (() => {
   // R är rundan. pos: där discen ligger, ruff: 0 gatan, 1 ruffen, 2 i kratern, sanden eller stenskravlet
   const wind = h => { const v = ((h.base[9] - .22) / .56 - .5) * 2.3; return [h.wind * Math.sin(v), h.wind * Math.cos(v) * h.dir]; }; // meter per sekund, [åt höger, mot korgen]
   const pk = (R, id) => !!R.pk && R.pk.id === id;
-  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
+  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
   const left = C => hyp(C.pos[0], C.pos[1] - C.L.D); // meter kvar till korgen
   const PUTT = 10, putting = C => left(C) <= PUTT * C.g; // innanför tiometerscirkeln puttar man stillastående, utanför är det ett kast
 
@@ -138,6 +138,16 @@ const Kast = (() => {
     if (L.mur) { const n = near(L, r2.pos[0], r2.pos[1]), w = L.mur.find(([s, d, m = 0]) => n.m >= m && n.off * s > d - .5 * C.g); if (w) { r2.pos = Object.values(xy(L, n.m, w[0] * (w[1] - 1.5 * C.g))); if (stuck() || inHaz(L, ...r2.pos)) { const c1 = spot(L, n.m); r2.pos = [c1.x, c1.y]; } } } // aldrig på fel sida av muren
     r2.m = hyp(r2.pos[0], r2.pos[1] - L.D); return r2;
   };
+
+  // Rickoschett, discen från Ricky Wysocki, studsar vidare när den tar i ett träd. Caddien och siktet räknar med ett vanligt stopp, så studsen är en bonus. Finns det ingen torr och fri plats att studsa till stannar den som andra discar
+  // Ger samma sak som lands(), med stu: numret på punkten där den studsade
+  const studs = (C, r, q) => {
+    if (r.hit < 0 || !q.d.studs) return r; const L = C.L, g = C.g, T = L.trees[r.hit], [hx, hy, hz] = r.pts[r.pts.length - 1], n = near(L, hx, hy), rest = r.s * (1 - r.us), s = n.off > 0 ? 1 : -1, c = spot(L, n.m), ut = T.r + .9 * g, W = [T.x - c.nx * s * ut, T.y - c.ny * s * ut]; // W: runt trädet på sidan mot gatan
+    for (const k of [.5, .36, .24, .14]) {
+      const m = n.m + clamp(rest * k, 5 * g, 26 * g); if (m > L.len - 4 * g) continue; const o = Math.sign(n.off) * Math.min(Math.abs(n.off) * .45, bred(L, m, s) * .6), P = Object.values(xy(L, m, o)), z = 1.6 + Math.min(3, rest * k * .1), B = Array.from({ length: 11 }, (_, i) => { const t = (i + 1) / 11, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), d = t * t; return [a * hx + b * W[0] + d * P[0], a * hy + b * W[1] + d * P[1], (1 - t) * hz + 4 * z * t * (1 - t)]; });
+      if (B.some(([x, y, h]) => L.trees.some(t => t !== T && h < t.ho && hyp(x - t.x, y - t.y) < t.r * .9 + .3 * g)) || L.trees.some(t => hyp(P[0] - t.x, P[1] - t.y) < t.r + .9 * g)) continue;
+      const pts = [...r.pts, ...B], r2 = lands(C, { ...r, hit: -1, inn: false, pts, end: [P[0], P[1]], n: near(L, ...P), m: hyp(P[0], P[1] - L.D) }); if (!r2.ob && !r2.haz && !r2.miss && near(L, ...r2.pos).m > n.m) return { ...r2, stu: r.pts.length - 1 };
+    } return r; };
 
   // ---------- Planen: siktet, linjen och det gula ----------
   // Når discen inte fram till siktet flyttas siktet hit på samma linje. p: kraften som behövs, tol: så nära den räknas som rätt kraft. gul, vit, ut, varv, fart: hur siktet svajar, ring: den gula ringens radie på marken i meter
@@ -228,6 +238,6 @@ const Kast = (() => {
     return { n: R.strokes, shots: out };
   };
 
-  return { layout, spot, near, ctx, left, putting, wind, reach, full, fly, plan, shoot, lands, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
+  return { layout, spot, near, ctx, left, putting, wind, reach, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
 })();
 if (typeof module !== 'undefined') module.exports = Kast;

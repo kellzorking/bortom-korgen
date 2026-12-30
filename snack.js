@@ -368,6 +368,24 @@ const SNACK = {
     krokhol: [[['dady', 'Krokhol! Där är vi nästan på hemmaplan. Fick du någon våffla?'], ['tommy', 'Med ENERGIDRYCK i smeten?'], ['dady', 'Nej, Tommy.']], [['robin', 'Krokhol är den finaste bana jag har gått på. Jag hann titta länge.'], ['tobias', 'Vi väntade på dig på varje hål.'], ['robin', 'Då hann ni också titta.']], [['discking', 'Tolvan på Krokhol. Över vattnet eller runt?'], ['me', 'Över.'], ['discking', 'Rätt svar.']], [['lars', 'Fin bana, Krokhol. Bra bänk vid sjuttonde.'], ['hoch', 'Den bänken är en skylt, Lars.']]],
     brewster: [[['dady', 'Brewster Ridge! En skidort. Fick du åka lift?'], ['robin', 'Finns det LIFT?'], ['tobias', 'Inte mellan hålen, Robin.'], ['robin', 'Jag hann bli så glad.']], [['jonssons', 'Bara skog! Hur många träd träffade du?'], ['me', 'Jag slutade räkna.'], ['patrik', 'Jag började aldrig. Jag hör dem bara.']], [['tommy', 'NIO HÅL RAKT IN I SKOGEN! Och sedan NIO TILL!'], ['lars', 'Tyst och fint där.'], ['dady', 'Inte när Tommy är med.']], [['discking', 'Bra bana. Smal. Jag fick gå i sidled.']]],
   },
+  // Du har träffat ett proffs mellan två hål, se proffs.js. Påhittat, precis som mötena
+  proffs: {
+    barela: [
+      [['jonssons', 'DU HAR TRÄFFAT ANTHONY BARELA?! Hur långt kastade han?'], ['me', 'Han letade fortfarande efter discen.'], ['jonssons', 'Min hjälte.']],
+      [['patrik', 'Jag mötte också Anthony Barela en gång. Ståtlig karl. Lite tystlåten.'], ['hoch', 'Det var en björk, Patrik.'], ['patrik', 'Då förstår jag varför han inte tog i hand.']],
+      [['robin', 'Kastar Barela verkligen 180 meter?'], ['tobias', 'Ungefär det, ja.'], ['robin', 'Och sedan måste han gå dit?']],
+    ],
+    anttila: [
+      [['theo', 'TOG HAN DIN DISC?! Och du bara STOD där?'], ['me', 'Jag höll i hans penna.'], ['dady', 'Det är ju nästan en rättvis byteshandel.']],
+      [['dady', 'Vad kallar man en finländare som lånar discar? En återkommande gäst.'], ['tobias', 'Den var rätt bra.'], ['dady', 'Tack. Jag har väntat hela dagen.']],
+      [['patrik', 'En ung man i sandaler sprang rakt förbi mig. Jag sa god dag till honom. Sedan sa jag god dag till ett staket.'], ['lars', 'Staketet var artigare, va.']],
+    ],
+    wysocki: [
+      [['sebbe', 'Fick DU en disc av Ricky Wysocki?'], ['me', 'Den enda som finns.'], ['sebbe', 'Jag ska inte säga att jag är avundsjuk. Men jag skriver det här från golvet.']],
+      [['hoch', 'En disc som studsar mellan träden. Det är MITT nummer.'], ['theo', 'Får jag prova den? Bara en gång? BARA EN?'], ['me', 'Nej.']],
+      [['robin', 'Studsar den tillbaka också? Då slipper man gå och hämta den.'], ['tobias', 'Den studsar framåt, Robin.'], ['robin', 'Typiskt.']],
+    ],
+  },
   // Till den som missade slutspelet, och frågan inför en final utan dig. {x} och {y} är finalisterna
   trost: [['dady', 'Du var nära! Kom och titta på slutspelet, jag har fika.'], ['tobias', 'Nästa serie. Samma gata.'], ['hoch', 'Ditt namn stod på kortet. Bara inte på det översta.'], ['discking', 'Vila en serie. Muskler växer när man vilar.'], ['jonssons', 'Kom och heja! Jag har med högtalaren!'], ['lars', 'Det ordnar sig. Stå här hos mig en stund. Lite till vänster, för röken.'], ['tommy', 'Ta en burk! Nästa serie är ju snart!']],
   heja: [['dady', '{x} mot {y}. Vem hejar du på?'], ['tobias', '{x} eller {y} i finalen. Vem håller du på?'], ['jonssons', '{x} MOT {y}! Vem hejar du på? HÖGT!'], ['hoch', 'Jag vet redan vem som vinner. Vem hejar du på, {x} eller {y}?'], ['robin', '{x} mot {y}. Heja du, så sitter jag här.'], ['patrik', '{x} mot {y}. Vem av dem hejar du på? Och vilken av dem är {x}?'], ['theo', 'Heja {x}! Nej, {y}! Vem hejar DU på?'], ['discking', '{x} mot {y}. Välj ett hörn.'], ['sebbe', '{x} mot {y}. Du får heja på en av dem, om du måste.'], ['lars', '{x} mot {y}. Vem hejar du på? Jag hinner röka medan du tänker.'], ['tommy', '{x} MOT {y}! Vem hejar du på? Jag hejar på båda, jag har energi till det!']],

@@ -152,3 +152,26 @@
 @media (max-width:374px){.sp-seg{gap:6px}.sp-seg .ico{width:19px;height:19px}.sp-ord span b{font-size:17px}}
 @media (min-width:700px) and (max-height:520px){.sp{max-width:none;flex-direction:row}.sp-vy{margin:0 -20px 0 0}.sp-hl,.mir .sp-vl{right:30px}.sp-pan{width:380px;border-radius:22px 0 0 22px;display:grid;align-content:center;padding-top:24px}.sp-yta{height:110px}}
 @media (prefers-reduced-motion:reduce){.sp-vy.byt #sp-cv{opacity:1}.sp-yta[data-f=nasta] .sp-ord::before{animation:none;opacity:0}}
+
+/* mötena med proffsen, se proffs.js */
+.pf{display:grid;gap:12px;text-align:center}
+.pf-sc{position:relative;height:232px;margin:-22px -20px 0;overflow:hidden;border-radius:22px 22px 0 0;background:linear-gradient(#8fc6e8,#cfe6d8 58%,#5c9a55 58%)}
+.pf-sc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.pf-bg{filter:saturate(.92) brightness(.96)}
+.pf-sc p,.pf-namn{position:absolute;top:12px;background:linear-gradient(180deg,rgba(24,33,58,.86),rgba(10,16,32,.86));border-radius:9px;color:#fff}
+.pf-var{left:12px;margin:0;padding:6px 9px;font:700 13px/1 Figtree,system-ui,sans-serif}
+.pf-namn{right:12px;display:flex;align-items:center;gap:7px;padding:5px 9px;box-shadow:inset 0 -3px 0 var(--c)}.pf-namn h2{font-size:18px;line-height:1.2;margin:0}.pf-namn .vt-f{width:20px;height:auto;border-radius:3px;flex:none}
+.pf-b{position:relative;background:var(--vit);color:#1b2333;border-radius:16px;padding:14px 16px;min-height:122px;display:grid;align-content:center;margin-top:2px}
+.pf-b::before{content:"";position:absolute;top:-10px;right:24%;border:solid transparent;border-width:0 9px 11px;border-bottom-color:#fff}
+.pf-b p{margin:0;font:600 16.500px/1.420 Figtree,system-ui,sans-serif;color:inherit}.pf-b.ny p{animation:pf-in .22s ease-out}@keyframes pf-in{from{opacity:0;transform:translateY(5px)}}
+.pf-b.berattare,.pf-b.tyst{background:rgba(255,255,255,.1);color:#fff}.pf-b.berattare::before,.pf-b.tyst::before{display:none}
+.pf-b.rop p{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;font-size:27px;line-height:1.150}
+.pf-b.tips b{color:#b3125a}.pf-p{display:block;font:400 25px/1.150 "Lilita One",Figtree,sans-serif;color:#b3125a;margin-bottom:5px}
+.pf-k{display:grid;gap:8px;min-height:52px}.pf-k.n2{grid-template-columns:1fr 1fr}.pf-k .go{width:100%;min-height:52px;font-size:17px;line-height:1.150;padding:8px 10px}
+.pf-d{grid-template-columns:repeat(3,1fr)}.pf-d button{display:grid;justify-items:center;gap:5px;padding:9px 4px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font:700 13px/1.150 Figtree,system-ui,sans-serif;min-width:0}.pf-d svg{width:58px;height:58px}.pf-d button:active{background:rgba(255,255,255,.2)}
+.pf-d.tat{grid-template-columns:repeat(4,1fr);gap:6px}.pf-d.tat button{padding:7px 2px}.pf-d.tat svg{width:48px;height:48px}.pf-not{margin:0;font-size:13px;opacity:.72}
+.pf-rad{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin:12px 0;box-shadow:inset 3px 0 0 var(--c)}.pf-rad img{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);flex:none}.pf-rad p{margin:0;font-size:15px;line-height:1.350}.pf-rad b{display:block}
+.pk .bort{place-items:start center}.pk .bort img{width:46px;height:46px;margin-top:3px;border-radius:50%;background:rgba(255,255,255,.16)}
+.sp-pott .pro{background:var(--yel);color:#2a1e00;padding:5px 8px}
+@media (max-width:374px){.pf-sc{height:204px}.pf-namn h2{font-size:16px}.pf-var{font-size:13px;padding:6px 7px}.pf-k .go{font-size:16px}}
+@media (max-height:620px){.pf-sc{height:180px}}
+@media (min-width:620px) and (max-height:480px){dialog:has(.pf){width:min(740px,calc(100vw - 28px))}.pf{grid-template-columns:44% 1fr;grid-template-rows:auto auto 1fr;gap:10px 16px}.pf-sc{grid-row:1/4;height:calc(100% + 44px);min-height:270px;max-height:88vh;position:sticky;top:-22px;margin:-22px 0 -22px -20px;border-radius:22px 0 0 22px}.pf-b::before{top:auto;right:auto;left:-10px;bottom:30px;border-width:9px 11px 9px 0;border-color:transparent #fff}.pf-b{min-height:110px}}
