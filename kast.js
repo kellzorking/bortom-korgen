@@ -33,21 +33,22 @@ const Kast = (() => {
   const jamnt = (F, n) => { const S = [0]; for (let i = 1; i < F.length; i++) S.push(S[i - 1] + hyp(F[i][0] - F[i - 1][0], F[i][1] - F[i - 1][1])); const T = S[S.length - 1], o = []; let j = 1; for (let i = 0; i <= n; i++) { const m = i / n * T; while (j < F.length - 1 && S[j] < m) j++; const q = clamp((m - S[j - 1]) / (S[j] - S[j - 1] || 1), 0, 1); o.push([F[j - 1][0] + (F[j][0] - F[j - 1][0]) * q, F[j - 1][1] + (F[j][1] - F[j - 1][1]) * q]); } return o; }; // lika långa bitar
   const bred = (L, m, s) => { if (!L.karta) return L.w; const a = s < 0 ? L.v : L.h, q = clamp(m / L.len, 0, 1) * 16, i = Math.min(15, Math.floor(q)); return a[i] + (a[i + 1] - a[i]) * (q - i); }, utkant = (L, n) => n.d - bred(L, n.m, n.off); // bred: gatans bredd åt ett håll. utkant: meter utanför gatans kant, minus när man står på den
   const torr = (L, x, y, a = 0) => !L.haz.some(z => blott(z, x, y, a)) && !ute(L, near(L, x, y), a);
+  const skog = (L, m, s) => { const a = s < 0 ? L.X.sv : L.X.sh; if (!a) return bred(L, m, s); const q = clamp(m / L.len, 0, 1) * 16, i = Math.min(15, Math.floor(q)); return Math.max(bred(L, m, s), a[i] + (a[i + 1] - a[i]) * (q - i)); }; // så långt från mitten skogen börjar, där den inte står längs gatans kant
   const karta = (h, k) => {
     const X = h.x, M = MARK[k], f = slump(h.len * 131 + h.i * 977 + 5), mid = jamnt(kurva(par2(X.p)), 48), D = mid[48][1]; mid[0] = [0, 0]; mid[48] = [0, D];
-    const L = { karta: 1, X, k, D, len: h.len, g: 1, w: clamp([...X.v, ...X.h].reduce((a, b) => a + Math.min(b, 14), 0) / 34, 5, 9), ob: X.ob, mid, v: X.v, h: X.h, trees: [], par: h.par, inne: X.inne ? X.inne.map(yta) : null, utom: (X.utom || []).map(yta), plan: X.plan || [], dz: X.dz || null, port: !!X.port, murar: (X.mur || []).map(par2) };
-    L.haz = (X.sjo || []).map(([p, st = '']) => { const Y = yta(p); return { ...Y, x: (Y.x0 + Y.x1) / 2, y: (Y.y0 + Y.y1) / 2, rx: (Y.x1 - Y.x0) / 2, ry: (Y.y1 - Y.y0) / 2, ob: 1, v: 1, on: 0, st }; });
+    const L = { karta: 1, X, k, D, len: h.len, g: 1, w: clamp([...X.v, ...X.h].reduce((a, b) => a + Math.min(b, 14), 0) / 34, 5, 9), ob: X.ob, mid, v: X.v, h: X.h, trees: [], par: h.par, inne: X.inne ? X.inne.map(yta) : null, utom: (X.utom || []).map(yta), plan: X.plan || [], dz: X.dz || null, dzv: X.dzv || 0, port: !!X.port, murar: (X.mur || []).map(par2) };
+    L.haz = (X.sjo || []).map(([p, st = '']) => { const Y = yta(p); return { ...Y, x: (Y.x0 + Y.x1) / 2, y: (Y.y0 + Y.y1) / 2, rx: (Y.x1 - Y.x0) / 2, ry: (Y.y1 - Y.y0) / 2, ob: /back/.test(st) ? 0 : 1, v: 1, on: 0, st }; });
     for (const [x, y, r, ho] of X.trad || []) L.trees.push({ x, y, r, ho, v: f(), big: r > 1.9 });
     const vag = (X.vag || []).map(([p, b]) => [par2(p), b]), gran = (X.gran || []).map(yta), rows = [0, 3, 4, 5][h.tr], gap = [0, 12, 8.5, 6.5][h.tr] * Math.max(1, h.len / 210), R = M.r, H = M.ho;
     if (rows) for (const s of [-1, 1]) for (let j = 0; j < rows; j++) for (let m = 2 + f() * gap; m < h.len + 11; m += gap * (j > 2 ? 1.5 : 1) * (.75 + f() * .5)) {
-      const r = R[0] + f() * (R[1] - R[0]), b = bred(L, m, s), o = b + r + .5 + j * 4.7 + f() * 2.3, ho = H[0] + f() * (H[1] - H[0]), v = f(); if (o > L.ob + 2) continue; const c = xy(L, m, s * o), n = near(L, c.x, c.y);
+      const r = R[0] + f() * (R[1] - R[0]), b = skog(L, m, s), o = b + r + .5 + j * 4.7 + f() * 2.3, ho = H[0] + f() * (H[1] - H[0]), v = f(); if (o > L.ob + 2) continue; const c = xy(L, m, s * o), n = near(L, c.x, c.y);
       if (utkant(L, n) < r * .9 || hyp(c.x, c.y) < 4.6 + r || hyp(c.x, c.y - D) < 6.4 + r || L.haz.some(z => blott(z, c.x, c.y, r)) || vag.some(([p, b2]) => kantd(p, c.x, c.y, 0) < r + b2) || L.murar.some(p => kantd(p, c.x, c.y, 0) < r * .7) || gran.some(z => inom(z, c.x, c.y, .5)) || (X.flack || []).some(q => hyp((c.x - q[0]) / (q[2] + r), (c.y - q[1]) / (q[3] + r)) < 1) || L.trees.some(t => hyp(t.x - c.x, t.y - c.y) < (t.r + r) * .8)) continue; L.trees.push({ x: c.x, y: c.y, r, ho, v, big: false }); }
     L.trees.sort((a, b) => b.y - a.y); return L;
   };
 
   // ---------- Hålets form ----------
   const layout = (h, k) => {
-    if (h.x && h.x.p) return karta(h, k);
+    k = h.mk || k; if (h.x && h.x.p) return karta(h, k);
     const EG = h.x || null, M = EG ? { ...MARK[k], ...(EG.w ? { w: EG.w } : 0), ...(EG.ob ? { ob: EG.ob } : 0) } : MARK[k], g = h.g || 1, f = slump(h.len * 131 + h.i * 977 + Math.floor(h.base[0] * 9e5) + Math.floor(h.base[1] * 7e5)), n = 48, P = [[0, 0]], w = M.w * g, ob = M.ob * g; let th = 0;
     const bump = (u, c, q) => { const z = (u - c) / q; return Math.abs(z) < 1 ? (1 + Math.cos(Math.PI * z)) / (2 * q) : 0; };
     for (let i = 0; i < n; i++) { const u = (i + .5) / n; th += EG ? (EG.b || []).reduce((a, [c, gr, q = .3]) => a + gr * Math.PI / 180 * bump(u, c, q), 0) / n : (h.par === 3 ? h.b[0] * .42 * bump(u, .5, .4) : h.b[0] * .46 * bump(u, .3, .25) + h.b[1] * .46 * bump(u, .72, .23)) / n; P.push([P[i][0] + Math.sin(th) * h.len / n, P[i][1] + Math.cos(th) * h.len / n]); }
@@ -78,7 +79,7 @@ const Kast = (() => {
   // R är rundan. pos: där discen ligger, ruff: 0 gatan, 1 ruffen, 2 i kratern, sanden eller stenskravlet
   const wind = h => { const v = ((h.base[9] - .22) / .56 - .5) * 2.3; return [h.wind * Math.sin(v), h.wind * Math.cos(v) * h.dir]; }; // meter per sekund, [åt höger, mot korgen]
   const pk = (R, id) => !!R.pk && R.pk.id === id;
-  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
+  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: h.mk || R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
   const left = C => hyp(C.pos[0], C.pos[1] - C.L.D); // meter kvar till korgen
   const PUTT = 10, LANG = 20, putting = C => left(C) <= PUTT * C.g; // innanför tiometerscirkeln puttar man stillastående, utanför är det ett kast
   // Mellan tio och tjugo meter får man välja. 0: går inte, 1: putta om man vill, -1: ett träd, en port eller ett mando står i vägen
@@ -118,10 +119,10 @@ const Kast = (() => {
   const brott = (L, pts) => { for (let i = 1; i < pts.length; i++) for (const [a, b, c, d, H = 0] of L.plan) { const [x, y, z] = pts[i - 1], X = pts[i][0] - x, Y = pts[i][1] - y, vx = c - a, vy = d - b, D = X * vy - Y * vx; if (Math.abs(D) < 1e-9) continue; const t = ((a - x) * vy - (b - y) * vx) / D, u = ((a - x) * Y - (b - y) * X) / D; if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && z + (pts[i][2] - z) * t >= H) return i; } return 0; };
   // Samma sak som lands() här nedanför, men på ett kartlagt hål. Discen läggs alltid torrt, innanför linjen och utanför träden
   const landar = (C, r) => {
-    const L = C.L, [x, y] = r.end, B = L.plan.length ? brott(L, r.pts) : 0, z = B ? null : inHaz(L, x, y), r2 = { ...r, haz: z, ob: false, ruff: 0, pos: r.end }, bra = (x, y) => torr(L, x, y, .8) && !L.trees.some(t => hyp(x - t.x, y - t.y) < t.r + .9);
+    const L = C.L, [x, y] = r.end, B = L.plan.length ? brott(L, r.pts) : 0, z0 = B ? null : inHaz(L, x, y), z = z0 && z0.ob ? z0 : null, r2 = { ...r, haz: z, ob: false, ruff: 0, pos: r.end }, bra = (x, y) => torr(L, x, y, .8) && !L.trees.some(t => hyp(x - t.x, y - t.y) < t.r + .9);
     if (B) { r2.inn = false; r2.miss = L.port ? 'port' : 'mando'; } else if (r.inn) return { ...r2, pos: [0, L.D] };
     const finn = P => { if (bra(...P)) return P; let b = null; for (const R of [1.2, 2.2, 3.4, 5, 7, 10, 14, 19]) { let d = 1e9; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, X = P[0] + Math.sin(a) * R, Y = P[1] + Math.cos(a) * R; if (!bra(X, Y)) continue; const q = near(L, X, Y).d; if (q < d) { d = q; b = [X, Y]; } } if (b) return b; } return null; };
-    if (B || z || ute(L, r.n)) { r2.ob = true; /* också när ett träd utanför linjen stoppade discen: den ligger ute */ let q = null; if (!B) for (const P of r.pts) if (torr(L, P[0], P[1], 1)) q = [P[0], P[1]]; if (!q && L.dz && (B || hyp(L.dz[0], L.dz[1] - L.D) < left(C) - 3)) { q = [...L.dz]; r2.dz = 1; } r2.pos = q || [...C.pos]; if (q && !r2.dz) r2.pos = finn(q) || [...C.pos]; }
+    if (B || z || ute(L, r.n)) { r2.ob = true; /* också när ett träd utanför linjen stoppade discen: den ligger ute */ let q = null; if (!B && !(z && L.dzv)) for (const P of r.pts) if (torr(L, P[0], P[1], 1)) q = [P[0], P[1]]; if (!q && L.dz && (B || hyp(L.dz[0], L.dz[1] - L.D) < left(C) - 3)) { q = [...L.dz]; r2.dz = 1; } r2.pos = q || [...C.pos]; if (q && !r2.dz) r2.pos = finn(q) || [...C.pos]; }
     else if (r.hit >= 0) { const T = L.trees[r.hit], a = near(L, T.x, T.y), s = a.off < 0 ? -1 : 1, m = Math.max(0, a.m - .8), b = bred(L, m, s), o = Math.abs(a.off) - T.r - 1.7, P = Object.values(xy(L, m, s * (o > b * .95 ? Math.max(b * .95, o - 2.5) : o))); r2.pos = finn(hyp(P[0] - x, P[1] - y) < 9 ? P : [x, y]) || [...C.pos]; } // discen studsar ut på gatan
     else r2.pos = finn(r.end) || [...C.pos];
     if (C.h.tr && utkant(L, near(L, ...r2.pos)) > 1.2) r2.ruff = 1; r2.m = hyp(r2.pos[0], r2.pos[1] - L.D); return r2;

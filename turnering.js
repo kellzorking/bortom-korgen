@@ -5,7 +5,7 @@ const Turnering = ctx => {
   const TAL = ['noll', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'], ORD = ['', 'etta', 'tvåa', 'trea', 'fyra', 'femma', 'sexa'];
   const slag = n => (TAL[n] || n) + ' slag', stor = x => x[0].toUpperCase() + x.slice(1), nr = n => n + (n < 3 ? ':a' : ':e'), och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || '';
   const namn = id => id === 'me' ? 'Du' : ID[id].name, kort = id => id === 'me' ? 'Du' : ID[id].short, utse = id => id === 'me' ? ctx.look5() : ID[id].look;
-  const DRAG = ['Korta hål med häckar', 'Trång skog', 'Hav på vartannat hål', 'Uppför och nedför', 'Is som ger glid', 'Hård vind', 'Låg tyngdkraft', 'Djup sand', 'Hopp mellan ringarna', 'Allt på en gång']; // banans drag i några ord
+  const DRAG = ['De riktiga hålen i Skara', 'Trång skog', 'Hav på vartannat hål', 'Uppför och nedför', 'Is som ger glid', 'Hård vind', 'Låg tyngdkraft', 'Djup sand', 'Hopp mellan ringarna', 'Allt på en gång']; // banans drag i några ord
 
   // ---------- Banorna: dagens två är desamma hela dagen, och hålen är desamma tills man vinner eller dagen är slut ----------
   const top = () => G.locOf(ctx.s.maxKast), hash = x => { let h = 7; for (const c of String(x)) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h; };
@@ -17,7 +17,8 @@ const Turnering = ctx => {
   const dag = () => G.dayKey() + '|' + ctx.s.turw, falt = () => { const f = ctx.s.turf; return f.k === dag() && f.ids.every(id => ID[id]) ? f.ids : Rivaler.falt(fro('fält', dag()), f.ids || Rivaler.GAMLA); };
 
   // ---------- Läget ----------
-  // s.tur: { del: 1 eller 2 = ronden på tur, 3 = särspel, ks: [bana, bana], falt: [id för de fem], sd: [frö, frö], ms, lvl, ord: startordning, c: [{ par, me, patrik, … } per rond], fika, mot: [id i särspelet], sp: [{ me, robin, … } per särspelshål] }
+  // s.tur: { del: 1 eller 2 = ronden på tur, 3 = särspel, ks: [bana, bana], falt: [id för de fem], sd: [frö, frö], ms, lvl, ord: startordning, c: [{ par, me, patrik, … } per rond], fika, mot: [id i särspelet], sp: [{ me, robin, … } per särspelshål], ud: 1 när Uddetorp är de riktiga hålen }
+  const ver = (t, k) => t.ud ? G.nyV(k) : 2; // en turnering som började med de gamla hålen spelas klart på dem
   const T = () => { const t = ctx.s.tur; return t && t.del >= 1 && t.del <= 3 && Array.isArray(t.ks) && t.ks.length === 2 && t.ks.every(k => G.LOCS[k]) && Array.isArray(t.sd) && Array.isArray(t.c) && t.c.length >= t.del - 1 && (t.del < 3 || Array.isArray(t.mot) && Array.isArray(t.sp)) && IDS(t).every(id => id === 'me' || ID[id]) ? t : null; };
   const pausad = () => { const x = ctx.s.rund, t = T(); return t && x.k !== undefined && x.tur && x.tur.del === t.del ? x : null; };
   const res = (t, d, id) => sum(t.c[d][id]) - sum(t.c[d].par);
@@ -69,14 +70,14 @@ const Turnering = ctx => {
       <div class="tu-par">${ks.map((k, i) => `<div><canvas data-bild="${k}" aria-hidden="true"></canvas><small>Rond ${i + 1}</small><b>${ctx.locName(k)}</b><p>${DRAG[k]}</p></div>`).join('')}</div>
       <h3>Startordningen</h3>${rad(ord.map(id => ({ id, me: id === 'me' })), true)}
       <h3>Priserna</h3><div class="tu-p">${[`20 färgburkar, en sällsynt disc${evig()}`, '10 färgburkar och en ovanlig disc', '6 färgburkar'].map((x, i) => `<div>${SPR.trophy(i + 1)}<span>${x}</span></div>`).join('')}</div>
-      <button class="go wide tung" type="button" data-v="go">Till första utkastet</button></div>`, v => { if (v !== 'go') return; s.turf = { k: dag(), ids: fem }; s.tur = { del: 1, ks, falt: fem, sd, ms, lvl: LVL(s.turw), ord, c: [], fika: '', mot: [], sp: [] }; s.rund = {}; s.steps++; ctx.save(); spela(); }, () => ctx.sfx('find'));
+      <button class="go wide tung" type="button" data-v="go">Till första utkastet</button></div>`, v => { if (v !== 'go') return; s.turf = { k: dag(), ids: fem }; s.tur = { del: 1, ks, falt: fem, sd, ms, lvl: LVL(s.turw), ord, c: [], fika: '', mot: [], sp: [], ud: 1 }; s.rund = {}; s.steps++; ctx.save(); spela(); }, () => ctx.sfx('find'));
   };
 
   // ---------- Spela: ronden eller särspelshålet som står på tur ----------
   const sarfro = (t, i) => fro(t.ms, 'särspel', i), sarms = (t, i) => t.ms + 90001 + i * 7001; // varje särspelshål har eget frö, för hålet och för motståndarnas kast
   const spela = () => {
     const t = T(); if (!t) return; ctx.s.rund = {}; const d = t.del, i = t.sp.length, base = d === 2 ? Object.fromEntries(IDS(t).map(id => [id, res(t, 0, id)])) : {};
-    ctx.play(d < 3 ? { k: t.ks[d - 1], n: 9, seed: t.sd[d - 1], tur: { del: d, namn: 'Miniturneringen', base, falt: IDS(t).slice(1), lvl: t.lvl, ms: t.ms + d * 5003, fika: d === 2 ? t.fika : '' } } : { k: t.ks[1], n: 1, seed: sarfro(t, i), tur: { del: 3, namn: 'Särspel', base, lvl: t.lvl, ms: sarms(t, i), mot: [...t.mot] } });
+    ctx.play(d < 3 ? { k: t.ks[d - 1], n: 9, v: ver(t, t.ks[d - 1]), seed: t.sd[d - 1], tur: { del: d, namn: 'Miniturneringen', base, falt: IDS(t).slice(1), lvl: t.lvl, ms: t.ms + d * 5003, fika: d === 2 ? t.fika : '' } } : { k: t.ks[1], n: 1, v: ver(t, t.ks[1]), seed: sarfro(t, i), tur: { del: 3, namn: 'Särspel', base, lvl: t.lvl, ms: sarms(t, i), mot: [...t.mot] } });
   };
   const resume = () => { const t = T(); if (!t) return; if (pausad()) return ctx.K().resume(); fri(t.del === 1 ? spela : t.del === 2 ? () => paus() : () => sarspel()); };
   const lamna = () => { const K = ctx.K(); if (K.on) K.stop(); ctx.tab ? ctx.tab('duel') : ctx.redraw(); }; // tillbaka till fliken
@@ -94,7 +95,7 @@ const Turnering = ctx => {
   const gav = r => { if (!r) return ''; const a = []; if (r.record && r.old !== undefined) a.push(SPR.icon('flag') + 'Nytt banrekord'); if (r.pots && !r.won.length) a.push(SPR.icon('pot') + '+' + r.pots); a.push(SPR.icon('chain') + `+${fmt(r.got)} ur potten`); return `<div class="tu-x pott">${a.map(x => `<span>${x}</span>`).join('')}</div>`; }; // det som ronden gav. Medaljerna har Runda redan visat
 
   // ---------- Pausen efter nio hål: ställningen och fikat ----------
-  const fikor = t => G.fikaOf({ seed: t.sd[1], holes: [...Array(9), ...G.roundHoles(t.sd[1], t.ks[1], 9)] });
+  const fikor = t => G.fikaOf({ seed: t.sd[1], holes: [...Array(9), ...G.roundHoles(t.sd[1], t.ks[1], 9, ver(t, t.ks[1]))] });
   const paus = r => {
     const t = T(), L = stand(t), me = L.find(x => x.me), tre = fikor(t), k = t.ks[1]; if (!tre.some(x => x.id === t.fika)) t.fika = '';
     ruta(`<div class="col tu-d">${huvud(`Halvvägs. ${stor(lage(L))}.`, mitt(L))}
@@ -121,7 +122,7 @@ const Turnering = ctx => {
     if (kvar.length < 2 || !kvar.includes('me')) return slut(t, avgor(t, kvar, n), null, med); if (n > 2) { const b = Math.min(...kvar.map(id => res(t, 1, id))); return slut(t, kvar.filter(id => res(t, 1, id) === b), null, med); } // efter tre hål avgör rond 2, annars delas segern
     t.mot = kvar.filter(id => id !== 'me'); ctx.save(); sarspel();
   };
-  const avgor = (t, ids, i) => { for (const slutar = i + 12; ids.length > 1 && i < slutar; i++) { const holes = G.roundHoles(sarfro(t, i), t.ks[1], 1), n = ids.map(id => Rivaler.play({ holes, h: 0, k: t.ks[1], card: [] }, Rivaler.mate(id, t.lvl, sarms(t, i) + ALLA.indexOf(ID[id]) * 997), 0).n), lo = Math.min(...n); ids = ids.filter((_, j) => n[j] === lo); } return ids.slice(0, 1); }; // särspel utan dig räknas ut direkt
+  const avgor = (t, ids, i) => { for (const slutar = i + 12; ids.length > 1 && i < slutar; i++) { const holes = G.roundHoles(sarfro(t, i), t.ks[1], 1, ver(t, t.ks[1])), n = ids.map(id => Rivaler.play({ holes, h: 0, k: t.ks[1], card: [] }, Rivaler.mate(id, t.lvl, sarms(t, i) + ALLA.indexOf(ID[id]) * 997), 0).n), lo = Math.min(...n); ids = ids.filter((_, j) => n[j] === lo); } return ids.slice(0, 1); }; // särspel utan dig räknas ut direkt
 
   // ---------- Prisutdelningen ----------
   const give = (s, pl) => { // delar ut priset för placeringen och räknar upp statistiken

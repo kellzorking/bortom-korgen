@@ -6,7 +6,7 @@ const Falt = (() => {
   const REK = Object.entries(G.FALTREK).map(([id, [m, disc]]) => ({ id, m, disc })).sort((a, b) => a.m - b.m);
   const rek = s => [...REK, ...G.vanner(s).filter(k => k.m > 0).map(k => ({ id: 'v' + k.id, m: k.m, disc: k.disc, van: k }))].sort((a, b) => a.m - b.m); // gänget i spelet och vännerna på topplistan
   const bana = () => { // ett rakt fält utan träd och vind, med samma mått som banorna har i kast.js
-    const h = { ...G.roundHoles(4, 0, 9)[0], len: LEN, par: 5, b: [0, 0], haz: [], tr: 0, up: 0, wind: 0, q: '', sig: 0, is: 0, g: 1 }; return { h, L: { k: 0, D: LEN, len: LEN, g: 1, w: BRED, ob: KANT, par: 5, trees: [], haz: [], falt: 1, mid: Array.from({ length: 49 }, (_, i) => [0, LEN * i / 48]) } };
+    const h = { ...G.roundHoles(4, 0, 9, 2)[0], len: LEN, par: 5, b: [0, 0], haz: [], tr: 0, up: 0, wind: 0, q: '', sig: 0, is: 0, g: 1 }; return { h, L: { k: 0, D: LEN, len: LEN, g: 1, w: BRED, ob: KANT, par: 5, trees: [], haz: [], falt: 1, mid: Array.from({ length: 49 }, (_, i) => [0, LEN * i / 48]) } };
   };
   const discar = s => [...new Set([...Object.keys(s.discs).filter(id => id !== G.borta(s.rund)), ...G.SLOTS.filter(sl => !Object.keys(s.discs).some(id => G.DISC[id].slot === sl)).map(sl => G.LOAN[sl])])].map(id => G.DISC[id]).sort((a, b) => G.reach(a) - G.reach(b) || a.i - b.i); // allt man äger, och klubbens lånedisc för en sort man saknar. Inte discen som Niklas Anttila har sprungit iväg med
   const matt = r => r.ob ? 0 : Math.floor(Math.hypot(r.end[0], r.end[1]) / NARA + 1e-6) * NARA; // hela decimetrar från utkastet
