@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Bortom korgen",
+  "short_name": "Bortom korgen",
+  "description": "Ett svenskt idle-spel om discgolf.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1a33",
+  "theme_color": "#0b1a33",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "ikon/skarm-1.jpg", "sizes": "780x1520", "type": "image/jpeg", "form_factor": "narrow", "label": "Maple Hill på Världstouren" },
+    { "src": "ikon/skarm-2.jpg", "sizes": "780x1520", "type": "image/jpeg", "form_factor": "narrow", "label": "Uddetorp" }
+  ]
+}

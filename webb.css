@@ -1,0 +1,22 @@
+/* Den egna webbsidan: plats för klockan och strecket längst ner när spelet körs som app, och rutan om hemskärmen */
+:root{--topp:env(safe-area-inset-top,0px);--bott:env(safe-area-inset-bottom,0px)}
+#app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#hud{padding-top:calc(12px + var(--topp))}
+#streak{top:calc(64px + var(--topp))}
+#toasts{top:calc(98px + var(--topp))}
+#tabs{padding-bottom:calc(6px + var(--bott)*.7)}
+#spel .sp{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+dialog{max-height:min(88%,calc(100% - 24px - var(--topp)*2))}
+.webb-ikon{border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.webb-steg{width:100%}
+.webb-steg ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.webb-steg li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.webb-steg li::before{content:counter(n);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1b2333;font-weight:800;font-size:15px}
+.webb-steg li span{padding-top:2px}
+.webb-steg svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.webb-steg svg path[d^="M12 5v"]{stroke-width:3.4}
+@media not all and (min-width:760px) and (min-height:480px){
+  body:not(.duel) .lag #stage{flex-basis:calc(94px + var(--topp))}
+  body:not(.duel) .lag #scene{clip-path:inset(0 0 calc(100% - 94px - var(--topp)) 0)}
+  body:not(.duel) .lag #toasts{top:calc(88px + var(--topp))}
+}

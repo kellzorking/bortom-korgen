@@ -1,0 +1,39 @@
+// Bortom korgen – prisskåpet i Ligan: pokalerna, alla serier, hur du ligger till mot var och en och tabellen genom tiderna. Siffrorna bokförs av Serie i liga.js.
+const Skap = ctx => {
+  const { ID } = Rivaler, NB = '\u00a0', U = () => ctx.tur(), nr = n => n + (n < 3 ? ':a' : ':e'), kort = id => id === 'me' ? 'Du' : ID[id].short, MED = ['', 'Guld', 'Silver', 'Brons'], KL = Serie.KLASS, rad = 4;
+  const och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || '';
+
+  // Kronan från Puttkungen på en kudde, och fatet från tävlingarna på 18 hål
+  const KRONA = '<svg class="trophy" viewBox="0 0 64 74" aria-hidden="true"><ellipse cx="32" cy="71.500" rx="24" ry="2.500" fill="#000" opacity=".25"/><path d="M8 60q-4 10 3 12h42q7-2 3-12-24-7-48 0z" fill="#a3195a"/><path d="M8 60q-4 10 3 12h12q-5-7-2-15-8 1-13 3z" fill="#7d1145"/><path d="M12 61.500q20-5 40 0" fill="none" stroke="#e0508f" stroke-width="2" stroke-linecap="round"/><path d="M12 28l9 10 11-17 11 17 9-10-4 30q-16-4-32 0z" fill="#f0ae1c"/><path d="M12 28l9 10 3-5-1 24-7 1z" fill="#a86c05"/><path d="M32 21l11 17 9-10-4 30q-4-1-8-1.500z" fill="#ffe07a" opacity=".55"/><circle cx="12" cy="26" r="3.600" fill="#ffe07a"/><circle cx="32" cy="18" r="4.200" fill="#ffe07a"/><circle cx="52" cy="26" r="3.600" fill="#ffe07a"/><circle cx="32" cy="48" r="3.600" fill="#ff4b94"/><circle cx="21.500" cy="49.500" r="2.300" fill="#49b8f2"/><circle cx="42.500" cy="49.500" r="2.300" fill="#49b8f2"/></svg>';
+  const FAT = '<svg class="trophy" viewBox="0 0 64 74" aria-hidden="true"><ellipse cx="32" cy="71.500" rx="22" ry="2.500" fill="#000" opacity=".25"/><path d="M16 72l5-14h22l5 14z" fill="#2c2747"/><path d="M16 72l5-14h7l-4 14z" fill="#191530"/><circle cx="32" cy="35" r="27" fill="#6b7888"/><circle cx="32" cy="34" r="27" fill="#a9b6c5"/><circle cx="32" cy="34" r="20.500" fill="#6b7888"/><circle cx="32" cy="35" r="20" fill="#e6edf5"/><path d="M9 26a24 24 0 0 1 14-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M31 47V22" stroke="#6b7888" stroke-width="2.800" stroke-linecap="round"/><path d="M32 22l13 5-13 5.500z" fill="#ff4b94"/><path d="M22 48q10-4 20 0" stroke="#a9b6c5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+
+  // ---------- Pokalerna: den senaste först. Guldet som togs innan skåpet fanns står för sig ----------
+  const pokaler = s => { const a = [...s.ligh].reverse().filter(h => h[3] < 4).map(h => ({ n: h[3], a: KL[h[1]], b: `Serie ${h[0]}` })), guld = s.ligh.filter(h => h[3] === 1).length, g = Math.max(0, s.ligw - guld); return { a, forr: g }; };
+  const andra = s => [[SPR.trophy(1), s.turw, 'Mini\u00adturneringen'], [KRONA, s.puw, 'Puttkungen'], [FAT, s.tw, 'Tävling, 18 hål']];
+  const antal = s => { const c = [0, 0, 0]; for (const h of s.ligh) if (h[3] < 4) c[h[3] - 1]++; c[0] = Math.max(c[0], s.ligw); return c; };
+  const text = s => { const c = antal(s).map((n, i) => n ? `${n} ${['guld', 'silver', 'brons'][i]}` : '').filter(Boolean), m = s.turw + s.puw + s.tw; return c.length ? `${och(c)} i Gängligan${m ? `, och ${m} ${m === 1 ? 'annan seger' : 'andra segrar'}` : ''}.` : m ? `${m} ${m === 1 ? 'seger' : 'segrar'} i andra tävlingar. Gängligans hylla är tom än.` : 'Tomt än så länge. Topp tre i Gängligan ger en pokal.'; };
+
+  // ---------- Kortet i Ligan ----------
+  const html = () => { const s = ctx.s, { a, forr } = pokaler(s), alla = [...a.map(x => SPR.trophy(x.n)), ...(forr ? [SPR.trophy(1)] : []), ...andra(s).filter(x => x[1]).map(x => x[0])].slice(0, 5); if (!s.lign && !alla.length) return ''; return `<button class="sk-kort" type="button" data-sk="visa"><span class="sk-mini">${alla.length ? alla.join('') : [2, 1, 3].map(n => `<span class="sk-tom">${SPR.trophy(n)}</span>`).join('')}</span><span class="sk-txt"><b>Prisskåpet</b><small>${text(s)}</small></span></button>`; };
+
+  // ---------- Skåpet ----------
+  const pjas = (bild, a, b, tom) => `<div class="${tom ? 'sk-tom' : ''}">${bild}<b>${a}</b>${b ? `<small>${b}</small>` : ''}</div>`;
+  const hylla = (namn, p) => { let h = ''; for (let i = 0; i < p.length; i += rad) h += `<div class="sk-h">${p.slice(i, i + rad).join('')}</div>`; return `<h3>${namn}</h3>${h}`; };
+  const skap = s => {
+    const { a, forr } = pokaler(s), visa = a.slice(0, forr || a.length > 12 ? 11 : 12), fler = a.length - visa.length, liga = [...visa.map(x => pjas(SPR.trophy(x.n), x.b, x.a)), ...(forr ? [pjas(SPR.trophy(1), `${forr} guld`, 'Tidigare')] : []), ...(fler && !forr ? [`<div class="sk-fler"><b>+${fler}</b><small>till</small></div>`] : [])];
+    return `<div class="sk-sk">${hylla('Gängligan', liga.length ? liga : [2, 1, 3].map(n => pjas(SPR.trophy(n), MED[n], '', 1)))}${hylla('Andra segrar', andra(s).map(([b, n, t]) => pjas(b, n ? `${n}${NB}st` : 'Ingen än', t, !n)))}</div>`;
+  };
+  // Alla serier, den senaste först
+  const serier = s => s.ligh.length ? `<h3>Dina serier</h3><div class="sk-s">${[...s.ligh].reverse().slice(0, 12).map(([n, k, tab, pl, p, , , , g]) => `<div class="${pl === 1 ? 'guld' : ''}"><b>Serie ${n}</b><small>${KL[k]}</small><u>${MED[pl] || nr(pl)}</u><small>${nr(tab)} i tabellen, ${p}${NB}p</small>${g === 'me' ? SPR.trophy(1) : U().face(g)}</div>`).join('')}</div><p class="note">Till höger: den som tog guldet.</p>` : '';
+  // Du mot var och en i ligan, bäst facit först
+  const motgang = s => {
+    const M = Serie.mina(s), a = Object.keys(M).filter(id => ID[id]).map(id => ({ id, v: M[id][0], o: M[id][1], f: M[id][2] })).sort((x, y) => (y.v - y.f) - (x.v - x.f) || y.v - x.v); if (!a.length) return '';
+    const mv = Math.max(...a.map(x => x.v)), mf = Math.max(...a.map(x => x.f)), off = a.filter(x => x.v === mv).map(x => kort(x.id)), sv = a.filter(x => x.f === mf).map(x => kort(x.id)), ggr = n => n === 1 ? 'en gång' : `${n} gånger`;
+    return `<h3>Du mot gänget</h3>${mv > 1 && off.length < 3 || mf > 1 && sv.length < 3 ? `<p>${mv > 1 && off.length < 3 ? `Du har slagit <b>${och(off)}</b> mest, ${ggr(mv)}. ` : ''}${mf > 1 && sv.length < 3 ? `Svårast är <b>${och(sv)}</b>, med ${ggr(mf).replace('gånger', 'förluster')}.` : ''}</p>` : ''}<div class="sk-m"><div class="hu"><i></i><u></u><span>V</span><span>O</span><span>F</span></div>${a.map(x => `<div>${U().face(x.id)}<u>${kort(x.id)}</u><span class="${x.v > x.f ? 'mer' : ''}">${x.v}</span><span>${x.o}</span><span class="${x.f > x.v ? 'mer' : ''}">${x.f}</span></div>`).join('')}</div>`;
+  };
+  // Tabellen genom tiderna: poäng från alla serier som är färdiga
+  const maraton = s => { const a = Object.keys(s.lige).filter(id => id === 'me' || ID[id]).map(id => ({ id, n: s.lige[id][0], p: s.lige[id][1], g: s.lige[id][2] })).sort((x, y) => y.p - x.p || y.g - x.g || (y.id === 'me') - (x.id === 'me')), n = Math.max(0, ...a.map(x => x.n)); return a.length ? `<h3>Tabellen genom tiderna</h3><p>Alla poäng från ${n === 1 ? 'din senaste serie' : `${n} serier`}. Fylls på när en serie är slut.</p><div class="sk-m sk-e"><div class="hu"><b></b><i></i><u></u><span>Guld</span><strong>P</strong></div>${a.map((x, i) => `<div class="${x.id === 'me' ? 'me' : ''}"><b>${i + 1}</b>${U().face(x.id)}<u>${kort(x.id)}</u><span>${x.g || '–'}</span><strong>${x.p}</strong></div>`).join('')}</div>` : ''; };
+  const visa = () => { const s = ctx.s; Serie.bokfor(s, s.liga); ctx.show(`<div class="sheet sk-ark"><div class="top"><div><p>${text(s)}</p><h2>Prisskåpet</h2></div><button class="x" data-close type="button" aria-label="Stäng">✕</button></div>${skap(s)}${serier(s)}${motgang(s)}${maraton(s)}<div class="fot"><button class="go wide" type="button" data-close>Tillbaka</button></div></div>`); };
+  document.addEventListener('click', e => { if (e.target.closest('[data-sk]')) visa(); });
+  return { html, visa, sig: () => [ctx.s.ligh.length, ctx.s.lign, ctx.s.turw, ctx.s.puw, ctx.s.tw] };
+};

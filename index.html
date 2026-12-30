@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Bortom korgen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ett svenskt idle-spel om discgolf.">
+<meta name="robots" content="noindex">
+<meta name="version" content="261230-e4f7d9">
+<meta name="theme-color" content="#0b1a33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bortom korgen">
+<meta property="og:title" content="Bortom korgen">
+<meta property="og:description" content="Kasta dig från Uddetorp till Vintergatans mitt.">
+<meta property="og:image" content="https://kellzorking.github.io/bortom-korgen/ikon/delning.jpg">
+<meta property="og:url" content="https://kellzorking.github.io/bortom-korgen/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-180.png">
+<link rel="stylesheet" href="f/typ.css?v=8b89e01da6">
+<link rel="stylesheet" href="style.css?v=50545a0366">
+<link rel="stylesheet" href="spel.css?v=44c720c440">
+<link rel="stylesheet" href="tavla.css?v=e476aa0e4a">
+<link rel="stylesheet" href="webb.css?v=a105514df0">
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="Banan">
+    <canvas id="scene" role="img" aria-label="Kastaren, korgen och mätaren. Tryck när discen är i det gula fältet."></canvas>
+    <div id="hud">
+      <div id="bank"><b id="chains">0</b><span id="rate">kedjor</span></div>
+      <button id="menuBtn" type="button" aria-label="Meny"></button>
+    </div>
+    <p id="hint">Tryck när discen är i det gula</p>
+    <p id="streak" hidden></p>
+    <button id="find" type="button" aria-label="Plocka upp den borttappade discen" hidden></button>
+    <div id="toasts" aria-live="polite"></div>
+  </section>
+  <section id="goal">
+    <div><b id="locName">Uddetorp</b><span id="goalTxt"></span></div>
+    <div id="pips" aria-hidden="true"></div>
+  </section>
+  <section id="duelbar" aria-live="polite"></section>
+  <main id="panel">
+    <div class="tab" id="tab-team"></div>
+    <div class="tab" id="tab-gear" hidden></div>
+    <div class="tab" id="tab-bag" hidden></div>
+    <div class="tab" id="tab-me" hidden></div>
+    <div class="tab" id="tab-duel" hidden></div>
+    <div class="tab" id="tab-season" hidden></div>
+    <div id="live"></div>
+  </main>
+  <nav id="tabs"></nav>
+  <section id="spel" aria-label="Rundan" hidden></section>
+</div>
+<dialog id="dlg"></dialog>
+<script src="banor.js?v=ddc449df9a"></script>
+<script src="logic.js?v=5636321ab5"></script>
+<script src="sprites.js?v=8bdca86760"></script>
+<script src="cast.js?v=20bc13e6d9"></script>
+<script src="dye.js?v=2649472c35"></script>
+<script src="figur.js?v=a972d7ee16"></script>
+<script src="scene.js?v=23ef42f0b2"></script>
+<script src="kast.js?v=f328c85208"></script>
+<script src="rivaler.js?v=e0a35006fb"></script>
+<script src="terrang.js?v=77a088c299"></script>
+<script src="rek.js?v=93ad279b5e"></script>
+<script src="banvy.js?v=c6b58f7f05"></script>
+<script src="runda.js?v=404a1106df"></script>
+<script src="turnering.js?v=5c2bd87f45"></script>
+<script src="snack.js?v=263982a527"></script>
+<script src="liga.js?v=a19696dd37"></script>
+<script src="skap.js?v=cae36354cc"></script>
+<script src="puttkung.js?v=d929b0bdf5"></script>
+<script src="faltet.js?v=8c57d489dc"></script>
+<script src="vanner.js?v=4103b2ec2f"></script>
+<script src="varlden.js?v=12cefb0aef"></script>
+<script src="tavla.js?v=7bd0cc9dc5"></script>
+<script src="verkstad.js?v=b5a3fbdd25"></script>
+<script src="bagen.js?v=78ae30a0c1"></script>
+<script src="spelaren.js?v=59d7a2f403"></script>
+<script src="webb.js?v=a3d7de3fd9"></script>
+<script src="ui.js?v=d652f7fc00"></script>
+</body>
+</html>
