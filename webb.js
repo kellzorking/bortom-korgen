@@ -15,7 +15,7 @@ const Webb = (() => {
   document.addEventListener('click', async e => { if (!e.target.closest('[data-inst]') || !fraga) return; const f = fraga; fraga = null; f.prompt(); try { await f.userChoice; } catch { } rita(); });
 
   // Menyns del. På iPhone har appen ett eget sparat spel, så den som redan har börjat behöver ta med sig sparkoden
-  const ruta = () => (kan() ? `<section class="spara webb"><h3>Lägg spelet på ${SKARM}</h3><p>Då öppnas det som en app och fungerar utan nät.${ios ? ' Kopiera din sparkod först och läs in den i appen, för den börjar från noll.' : ''}</p><div class="webb-steg">${steg()}</div></section>` : '') + fot();
+  const ruta = () => (kan() ? `<section class="spara webb"><h3>Lägg spelet på ${SKARM}</h3><p>Då öppnas det som en app och fungerar utan nät.${ios ? Konto.pa ? ' Logga in här först och sedan i appen, för den börjar från noll.' : ' Kopiera din sparkod först och läs in den i appen, för den börjar från noll.' : ''}</p><div class="webb-steg">${steg()}</div></section>` : '') + fot();
   const valkommen = () => { if (!kan() || las()) return; skriv();
     ctx.show(`<div class="col webb"><img class="webb-ikon" src="ikon/ikon-192.png" width="96" height="96" alt=""><h2>Lägg spelet på ${SKARM}</h2><p>Då öppnas det som en app, fungerar utan nät och sparas säkrare.${ios ? ' <b>Gör det innan du börjar spela</b>, för appen har ett eget sparat spel.' : ''}</p><div class="webb-steg">${steg()}</div><button class="go alt wide" data-close type="button">Spela här i webbläsaren</button></div>`); };
 

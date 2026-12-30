@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Var och en kommer bara åt sitt eget spel
+    match /spelare/{uid}/spel/{namn} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && namn.matches('nu|innan|dag-[0-6]')
+        && request.resource.data.keys().hasOnly(['json', 'tid', 'enhet', 'ver'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 300000
+        && request.resource.data.tid is int
+        && request.resource.data.enhet is string
+        && request.resource.data.enhet.size() < 40
+        && request.resource.data.ver is int;
+    }
+  }
+}

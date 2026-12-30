@@ -23,3 +23,26 @@ dialog{max-height:min(88%,calc(100% - 24px - var(--topp)*2))}
 #webb-pil{position:fixed;left:50%;bottom:calc(78px + var(--bott)*.7);transform:translateX(-50%);z-index:3;width:max-content;max-width:calc(100vw - 32px);background:var(--yel);color:var(--ink);font-weight:800;font-size:16px;line-height:1.25;padding:12px 18px;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 20px rgba(0,0,0,.42);animation:webb-in .3s cubic-bezier(.2,.9,.3,1)}
 @keyframes webb-in{from{opacity:0;transform:translate(-50%,16px)}}
 @media (prefers-reduced-motion:reduce){#webb-pil{animation:none}}
+/* Kontot: inloggning och val av spel */
+.konto{position:relative}
+.konto>.x{position:absolute;top:-8px;right:-6px}
+.konto>.x~h2{padding:0 42px;font-size:26px}
+.konto input{height:50px;font-size:17px}
+.losen{position:relative;width:100%}
+#k-l{width:100%}
+.losen input{padding-right:54px}
+.losen button{position:absolute;right:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:#5a6579}
+.losen button.pa{color:#1b489a}
+.losen svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.valj2{width:100%;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.27);box-shadow:var(--fals);border-radius:14px;padding:3px}
+.valj2 button{min-height:44px;border-radius:12px;font-weight:700;font-size:16px}
+.valj2 button[aria-pressed=true]{background:var(--vit);box-shadow:var(--vitkant);color:#1b2333}
+.konto .svar{min-height:1.35em;font-weight:700;color:var(--yel);font-size:15px;line-height:1.35}
+.konto .svar:empty{display:none}
+.konto .tyst{font-size:14px;line-height:1.4;color:var(--soft)}
+.konto .tyst:empty,.konto [hidden]{display:none}
+.lank{min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:15px;color:var(--soft)}
+.val{width:100%;display:grid;gap:3px;padding:14px;border-radius:16px;text-align:left;background:var(--yta) var(--r);box-shadow:var(--lyft);font-size:15px;line-height:1.35}
+.val em{font-style:normal;font-weight:800;color:var(--yel)}
+.val b{font-size:17px}
+.val span{color:var(--soft)}

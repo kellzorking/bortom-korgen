@@ -8,7 +8,7 @@ Lägg spelet på hemskärmen så öppnas det som en app och fungerar utan nät. 
 
 ## Så hänger det ihop
 
-Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas i spelarens egen webbläsare.
+Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas på spelarens egen telefon, och på nätet för den som loggar in.
 
 | Fil | Innehåll |
 |---|---|
@@ -18,16 +18,21 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas i 
 | `banor.js`, `rek.js`, `varlden.js` | Världstourens banor |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
+| `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
 | `f/` | Typsnitten Figtree och Lilita One, SIL Open Font License |
 
 ## Ändra spelet
 
 1. Ändra i filerna.
 2. Kör `python3 verktyg/uppdatera.py`. Då får filerna nya kontrollsummor och `sw.js` skapas om. Utan det steget får spelarna inte den nya versionen.
-3. Kör `node verktyg/prov.js`. Det kräver Playwright.
+3. Kör `node verktyg/prov.js`. Det kräver Playwright. Har du ändrat i `konto.js` eller reglerna kör du också `node verktyg/prov-konto.js`, som behöver Firebases lokala testserver.
 4. Skicka upp till `main`.
 
 Nycklarna i sparningen och ordningen i listorna får inte ändras, för då tappar spelarna sina framsteg. Lägg till nytt sist.
+
+## Kontot
+
+Spelaren loggar in med e-post och lösenord, som Firebase tar hand om. Databasen innehåller bara spelet: `nu`, en kopia per veckodag och `innan`, spelet som senast fick ge plats åt ett annat. Reglerna i `moln/firestore.rules` klistras in i Firebase under Firestore, Rules. Nyckeln i `konto.js` pekar ut projektet och är inte hemlig. Är den tom finns ingen inloggning i spelet.
 
 ## Versionen på Claude
 
