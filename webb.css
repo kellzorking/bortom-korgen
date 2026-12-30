@@ -1,5 +1,11 @@
 /* Den egna webbsidan: plats för klockan och strecket längst ner när spelet körs som app, och rutan om hemskärmen */
 :root{--topp:env(safe-area-inset-top,0px);--bott:env(safe-area-inset-bottom,0px)}
+/* Som app på iPhone räknar iOS ibland höjden (100 %, dvh och fixerade rutor) en klockrad för kort, och då blir det en tom remsa under menyn. 100vh är hela skärmen */
+@media (display-mode:standalone){
+  html,body{height:100vh}
+  #spel{bottom:auto;height:100vh;--hojd:100vh}
+  dialog::backdrop{bottom:auto;height:100vh}
+}
 #app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #hud{padding-top:calc(12px + var(--topp))}
 #streak{top:calc(64px + var(--topp))}
