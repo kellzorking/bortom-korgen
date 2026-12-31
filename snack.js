@@ -386,6 +386,13 @@ const SNACK = {
       [['hoch', 'En disc som studsar mellan träden. Det är MITT nummer.'], ['theo', 'Får jag prova den? Bara en gång? BARA EN?'], ['me', 'Nej.']],
       [['robin', 'Studsar den tillbaka också? Då slipper man gå och hämta den.'], ['tobias', 'Den studsar framåt, Robin.'], ['robin', 'Typiskt.']],
     ],
+    salonen: [
+      [['theo', 'TJUGO ess på SAMMA hål?!'], ['me', 'Hon log när hon sa det också.'], ['theo', 'Var ligger det hålet? Jag åker NU.']],
+      [['dady', 'Så hemligheten är att le när man puttar?'], ['me', 'Eveliina Salonen sa det själv.'], ['dady', 'Då vet jag vad jag har gjort för fel sedan 1998.']],
+      [['robin', 'Hon har rätt. Man måste vila mellan kasten.'], ['jonssons', 'Du vilar UNDER kasten, Robin.'], ['robin', 'Jag är före min tid.']],
+      [['patrik', 'Jag hälsade också på henne! Ett sådant leende.'], ['lars', 'Det var kiosken, Patrik. Det var luckan.'], ['patrik', 'Då förstår jag varför hon sålde mig en korv.']],
+      [['hoch', 'Femton slags ledning på Ale. Jag skulle inte veta vart jag skulle titta.'], ['tommy', 'Bakåt, va.']],
+    ],
   },
   // Du har spelat en match mot Liam. Han är inte med i ligan, men han lånar gärna Robins telefon. s: du slog honom, f: han slog dig, l: lika. Varje samtal kommer en gång
   liam: {

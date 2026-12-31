@@ -1,4 +1,4 @@
-// Bortom korgen – mötena med proffsen mellan hålen på Världstouren: Anthony Barela på Maple Hill, Niklas Anttila på Krokhol och Ricky Wysocki på Brewster Ridge.
+// Bortom korgen – mötena med proffsen mellan hålen på Världstouren: Anthony Barela på Maple Hill, Niklas Anttila på Krokhol, Ricky Wysocki på Brewster Ridge och Eveliina Salonen på Ale Vita.
 // Proffsen finns på riktigt, men mötena och allt de säger är påhittat. Håll det snällt. Reglerna för när de kommer och vad de ger finns i logic.js, under Mötena med proffsen.
 const Proffs = ctx => {
   const NB = '\u00a0', esc = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), lugn = matchMedia('(prefers-reduced-motion:reduce)');
@@ -6,10 +6,11 @@ const Proffs = ctx => {
     barela: { namn: 'Anthony Barela', kort: 'Anthony', land: 'USA', col: '#e5383b', look: { sk: 1, hs: 1, hc: 0, bd: 3, fit: { h: 'blixt', t: 'blixt', b: 'b4', s: 's4', x: 'sol' } } },
     anttila: { namn: 'Niklas Anttila', kort: 'Niklas', land: 'Finland', col: '#2f6fd8', look: { sk: 1, hs: 4, hc: 3, bd: 0, fit: { h: '', t: 'kors', b: 'b3', s: 's0', x: '' } } },
     wysocki: { namn: 'Ricky Wysocki', kort: 'Ricky', land: 'USA', col: '#8b5cf0', look: { sk: 1, hs: 1, hc: 2, bd: 1, fit: { h: 'rick', t: 'rick', b: 'b6', s: 's6', x: '' } } },
+    salonen: { namn: 'Eveliina Salonen', kort: 'Eveliina', land: 'Finland', col: '#16b3a7', look: { sk: 1, hs: 5, hc: 3, bd: 0, glad: 1, fit: { h: 'sol', t: 'sol', b: 'b4', s: 's6', x: '' } } },
   };
   const ansikte = id => `<img src="${Figur.pic(VEM[id].look, [-16, -91, 34], 102)}" alt="" draggable="false">`;
 
-  // ---------- Samtalen efter det första mötet: [han säger, du svarar, han säger, du svarar …]. Lägg gärna till fler ----------
+  // ---------- Samtalen efter det första mötet: [proffset säger, du svarar, proffset säger, du svarar …]. Lägg gärna till fler ----------
   const PRAT = {
     barela: [
       ['Du igen! Har du sett en blå disc? Den borde ha landat i går.', 'Nej, tyvärr', 'Då är den nog kvar där uppe. Ett tips så länge: i motvind kastar du lågt och med en stabilare disc. Den andra sorten kommer tillbaka till dig.', 'Lågt och stabilt'],
@@ -29,6 +30,15 @@ const Proffs = ctx => {
       ['Säg något på svenska.', 'Lagom', 'Lagom. Fint ord. Jag vet inte riktigt vad jag ska ha det till.', 'Till lunch, kanske'],
       ['Det är en skidort på vintern, det här. Jag provade en gång.', 'Hur gick det?', 'Jag tog ett träd. Det var så jag kom på din disc.', 'Aha'],
     ],
+    salonen: [
+      ['Moi! Ler du fortfarande?', 'Nästan hela tiden', 'Nästan räcker. Ett tips: välj disc innan du går fram till utkastet. Ska man vela gör man det bäst på avstånd.', 'Bestäm först'],
+      ['Jag satte mig på en stubbe i morse. Efter en stund frågade någon om jag kunde flytta mig. Det var en korg.', 'Så gör de här', 'Upphöjda korgar är luriga. Missar du lågt tar stubben emot. Missar du högt är du i nästa kommun. Sikta mitt i kedjan.', 'Mitt i kedjan'],
+      ['Jag har spelat innebandy. Går det fel där får man springa ikapp bollen.', 'Det får man här med', 'Ja, men här ligger den still och väntar på en. Det är nästan jobbigare.', 'Den dömer en', 'Låt den. Nästa kast vet ingenting om det förra.', 'Det ska jag säga till det'],
+      ['Snabb fråga! Vad tänker du på mellan kasten?', 'Nästa kast', 'Fel svar! Rätt svar är glass. Eller en hund du har träffat. Huvudet behöver rast, precis som benen.', 'Glass. Okej'],
+      ['Vet du vad ett bra uppspel är?', 'Ett som är vackert?', 'Ett som ligger nära. Fula uppspel får sätta puttar de också. Kedjorna frågar aldrig hur det såg ut.', 'Nära räcker'],
+      ['Ricky sa att det skulle finnas en kanelbulle här.', 'Den är slut', 'Då förstår jag varför han lät så nöjd. Ett tips, nu när vi båda är hungriga: ät innan du blir det. På hål sexton är det för sent.', 'Ät i tid'],
+      ['Säg att det blåser precis när du ska putta. Vad gör du?', 'Puttar fort?', 'Väntar! Du har trettio sekunder på dig. Så länge orkar vinden sällan vara elak.', 'Vänta ut den'],
+    ],
   };
   // Niklas nästa gånger: han frågar, och sedan beror det på. fr: frågan, nej: om du inte vågar, sk: när han signerar som en vanlig människa, sp: när benen tar över, fo: när han kommer tillbaka
   const IGEN = [
@@ -45,7 +55,7 @@ const Proffs = ctx => {
   // ---------- Scenen: hålet i bakgrunden, du till vänster och proffset till höger ----------
   const img = id => ctx.img(id), mjuk = q => q * q * (3 - 2 * q), G2 = 1.98; // G2: gubbens storlek på bilden, i bildpunkter per mått. På en låg bild krymper den, se S.K
   const scen = (x, R) => {
-    const bg = x.querySelector('.pf-bg'), cv = x.querySelector('.pf-fg'), g = cv.getContext('2d'), D = Math.min(2, window.devicePixelRatio || 1), S = { folk: [], moln: [], W: 0, H: 0, K: 1, pa: true, ljus: 0, t: 0 }; let t0 = 0, sist = 0, ritad = false;
+    const bg = x.querySelector('.pf-bg'), cv = x.querySelector('.pf-fg'), g = cv.getContext('2d'), D = Math.min(2, window.devicePixelRatio || 1), S = { folk: [], moln: [], W: 0, H: 0, K: 1, pa: true, sol: 0, ljus: 0, t: 0 }; let t0 = 0, sist = 0, ritad = false;
     const matt = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || w === S.W && h === S.H) return; S.W = w; S.H = h; S.K = Math.min(1.1, h / 232); cv.width = Math.round(w * D); cv.height = Math.round(h * D); ritad = false; };
     const bakgrund = () => { ritad = true; try { const b = Varld.ID[R.vt]; Banvy.still(bg, b.k, false, { h: R.holes[R.h], sc: b.sc }); } catch { bg.hidden = true; } };
     const skiva = (im, r) => (c, X, Y, q) => { c.save(); c.translate(X, Y); c.rotate(q); c.scale(1, .5); if (im.complete && im.naturalWidth) c.drawImage(im, -r, -r, r * 2, r * 2); else { c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = '#ff4b94'; c.fill(); } c.restore(); };
@@ -55,6 +65,10 @@ const Proffs = ctx => {
     const rita = ms => {
       if (!S.pa) return; if (!cv.isConnected) { S.pa = false; return; } requestAnimationFrame(rita); matt(); if (!S.W) return; if (!ritad) bakgrund(); if (!t0) t0 = sist = ms; const dt = Math.min(.05, (ms - sist) / 1000); sist = ms; const t = S.t = (ms - t0) / 1000 + 1; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, S.W, S.H);
       for (const a of S.folk) { for (const m of a.mal) { const q = Math.min(1, (ms - m.t0) / m.d); for (const k in m.till) a[k] = m.fran[k] + (m.till[k] - m.fran[k]) * (m.jamn ? q : mjuk(q)); if (q >= 1) { m.klar = 1; m.f(); } } a.mal = a.mal.filter(m => !m.klar); }
+      if (S.sol) { // solen går upp bakom den som ler
+        S.ljus = Math.min(1, S.ljus + dt * 1.600); const X = S.sol.x * S.W, Y = S.H - 13 - 78 * S.K, r = Math.max(S.W, S.H) * (.4 + S.ljus * .8), q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(255,236,150,${.95 * S.ljus})`); q.addColorStop(.3, `rgba(255,214,70,${.5 * S.ljus})`); q.addColorStop(1, 'rgba(255,214,70,0)'); g.fillStyle = q; g.fillRect(0, 0, S.W, S.H); g.beginPath();
+        for (let i = 0; i < 14; i++) { const v = i * 6.2832 / 14 + (lugn.matches ? 0 : t * .22); g.moveTo(X, Y); g.lineTo(X + Math.cos(v - .1) * r, Y + Math.sin(v - .1) * r); g.lineTo(X + Math.cos(v + .1) * r, Y + Math.sin(v + .1) * r); } g.globalAlpha = .62; g.fill(); g.globalAlpha = 1;
+      }
       for (const a of [...S.folk].sort((p, q) => p.s - q.s)) {
         if (a.x < -.4 || a.x > 1.4) continue; const X = a.x * S.W, Y = S.H - 13 - a.y * S.K, s = G2 * S.K * a.s; g.fillStyle = 'rgba(6,14,20,.28)'; g.beginPath(); g.ellipse(X, Y + 1, 21 * s * .9, 4.200 * s, 0, 0, 7); g.fill(); if (a.p === 'lop' && Math.random() < dt * 22 * a.s) damm(X - a.v * 12 * a.s, Y, 1);
         if (a.glod > 0) { const r = 86 * s / G2, q = g.createRadialGradient(X, Y - 34 * s, 0, X, Y - 34 * s, r * 1.700); q.addColorStop(0, `rgba(255,214,70,${.75 * a.glod})`); q.addColorStop(1, 'rgba(255,214,70,0)'); g.fillStyle = q; g.fillRect(X - r * 2, Y - 34 * s - r * 2, r * 4, r * 4); }
@@ -153,14 +167,33 @@ const Proffs = ctx => {
     await M.sag('Det finns bara en, och nu är den din. Säg inget till Anthony.', 'På riktigt?!'); ctx.sfx('loc');
   };
 
+  // ---------- Eveliina Salonen på Ale Vita: tre råd, och ett leende som gör händerna lugna resten av rundan ----------
+  const salonen = R => async M => {
+    const s = ctx.s, gang = G.proN(s, 'salonen'), i = R.h - 1, d = R.card[i] - R.holes[i].par, ler = (a, n) => { a.L = { ...a.L, glad: n }; }, [du, hon] = await infor(M, gang ? 'Du ser leendet långt innan du ser vem det är.' : 'Någon kommer gående och ler. Hela vägen fram. Det är en lång väg.');
+    if (gang) { await prata(M, PRAT.salonen[(gang - 1) % PRAT.salonen.length]); return; }
+    await M.sag('Moi! Går det bra om jag följer med en bit?', 'Eveliina Salonen?!');
+    await M.sag('Ja! Jag vann här i somras, men jag hann aldrig titta på utsikten. Så nu är jag tillbaka.', 'Du vann med femton slag!');
+    ler(hon, 2); await M.sag('Femton, ja. Det var ganska ensamt där framme. Fint väder, men ensamt.', 'Det problemet har jag aldrig haft'); ler(hon, 1);
+    await M.sag(d < 0 ? `Jag såg ${R.card[i] === 1 ? 'ditt ess' : 'din birdie'} nyss! Så varför ser du ut som om du deklarerar?` : d === 0 ? 'Jag såg förra hålet. Ett fint par! Så varför ser du ut som om du deklarerar?' : 'Jag såg förra hålet. Det är över nu. Så varför ser du ut som om det fortfarande pågår?', 'Jag koncentrerar mig');
+    await M.sag('En hel runda? Det orkar ingen. Inte jag heller. Vill du veta hur jag gör?', 'Gärna!');
+    await M.sag('<b>Ett.</b> Var skärpt i tjugo sekunder, när det är din tur. Resten av tiden är du på promenad.', 'Tjugo sekunder', 'tips');
+    await M.sag('<b>Två.</b> Gör likadant före varje putt. Samma fot, samma andetag. Då hinner huvudet inte hitta på något.', 'Samma varje gång', 'tips');
+    await M.sag('<b>Tre.</b> Le innan du puttar. Det är svårt att spänna axlarna och le på samma gång. Prova!', 'Så här?', 'tips');
+    ler(du, 1); ctx.sfx('good'); await M.sag('Det där är ett passfoto. En gång till! Tänk på något roligt. Jag tänker på hål ett hemma. Där gjorde jag ungefär tjugo ess innan jag fyllde sexton.', 'TJUGO?!');
+    M.text('Till slut hejade korgen först.'); await M.vanta(1500); if (!M.pa) return;
+    G.proLe(s, R); spara(R); ler(du, 3); ler(hon, 3); du.p = 'jubel'; M.sc.S.sol = du; ctx.sfx('up'); ctx.sfx('ace'); ctx.buzz([20, 40, 20, 40, 90]); M.sc.gnistor(M.sc.S.W * du.x, M.sc.S.H - 96 * M.sc.S.K, 40, ['255,214,70', '255,255,255', '22,179,167', '255,160,190']); await M.vanta(700);
+    await M.sag('<b class="pf-p">Lugna händer</b>DÄR satt det! Behåll det där leendet, så rör sig siktet lugnare resten av rundan.', 'Nu kastar vi!', 'vinst');
+  };
+
   // ---------- Mötet börjar. klar körs när allt är bokfört och rutan är stängd ----------
   const mote = (R, klar) => {
     const s = ctx.s, id = R.pro.id, retur = R.pro.st === 1, forsta = !retur && !G.proN(s, id), o = { d: retur ? G.DISC[R.pro.d] : null, v: 0 }, slut = () => { spara(R); if (forsta && G.proN(s, id)) ctx.lig().proffs(id); klar(); };
     if (!retur && id === 'anttila' && !G.egnaDiscar(s, R).length) { R.pro.st = 2; return klar(); } // inget att signera
     ctx.sfx('loc'); ctx.buzz([15, 50, 15]);
-    ruta(R, id, retur ? tillbaka(R, o) : id === 'barela' ? barela(R) : id === 'anttila' ? anttila(R, o) : wysocki(R), () => { // stängs rutan i förtid bokförs samma sak som om man hade pratat klart
+    ruta(R, id, retur ? tillbaka(R, o) : id === 'barela' ? barela(R) : id === 'anttila' ? anttila(R, o) : id === 'salonen' ? salonen(R) : wysocki(R), () => { // stängs rutan i förtid bokförs samma sak som om man hade pratat klart
       if (retur) { if (G.proLamnar(s, R)) ctx.toast(`${o.d.name} är tillbaka i bagen`, ctx.look(o.d.id)); return slut(); }
       if (id === 'barela') { G.proKraft(s, R); return slut(); }
+      if (id === 'salonen') { G.proLe(s, R); return slut(); }
       if (id === 'wysocki') { const r = G.proDisc(s, R); if (!r) return slut(); spara(R); return ctx.vunnen(r, 'En gåva från Ricky Wysocki', slut); }
       if (!R.pro.st) R.pro.st = 2; if (o.d) ctx.toast(`${o.d.name} är inte i bagen längre`, ansikte(id)); slut();
     });

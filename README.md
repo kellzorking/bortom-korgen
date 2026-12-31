@@ -41,9 +41,9 @@ Den som har konto kan gå med på topplistan under Tävla, Gänget. Då läggs e
 
 ## Mötena med proffsen
 
-På tre av Världstourens banor kan man träffa ett proffs på väg till nästa hål: Anthony Barela på Maple Hill, Niklas Anttila på Krokhol och Ricky Wysocki på Brewster Ridge. Första rundan på banan händer det alltid, sedan ungefär var fjärde, och högst en gång per runda. Det händer bara i vanliga rundor, inte i ligan, miniturneringen eller utmaningar.
+På fyra av Världstourens banor kan man träffa ett proffs på väg till nästa hål: Anthony Barela på Maple Hill, Niklas Anttila på Krokhol, Ricky Wysocki på Brewster Ridge och Eveliina Salonen på Ale Vita. Första rundan på banan händer det alltid, sedan ungefär var fjärde, och högst en gång per runda. Det händer bara i vanliga rundor, inte i ligan, miniturneringen eller utmaningar.
 
-Vad som händer bokförs i `logic.js` under Mötena med proffsen. Vad de säger och hur det ser ut finns i `proffs.js`. Rundans möte ligger i `R.pro` och försvinner med rundan. Det som är kvar för alltid ligger i `s.pro`. Discen som Niklas tar ligger hela tiden kvar i sparningen och räknas bara bort medan rundan pågår. Kraften från Anthony och discen från Ricky får man en enda gång.
+Vad som händer bokförs i `logic.js` under Mötena med proffsen. Vad de säger och hur det ser ut finns i `proffs.js`. Rundans möte ligger i `R.pro` och försvinner med rundan. Det som är kvar för alltid ligger i `s.pro`. Discen som Niklas tar ligger hela tiden kvar i sparningen och räknas bara bort medan rundan pågår. Kraften från Anthony, discen från Ricky och de lugna händerna från Eveliina får man en enda gång.
 
 Fler samtal läggs till i `PRAT` och `IGEN`. Proffsen finns på riktigt men mötena är påhittade, så skämten ska vara snälla.
 

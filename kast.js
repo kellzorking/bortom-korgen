@@ -80,7 +80,7 @@ const Kast = (() => {
   // R är rundan. pos: där discen ligger, ruff: 0 gatan, 1 ruffen, 2 i kratern, sanden eller stenskravlet
   const wind = h => { const v = ((h.base[9] - .22) / .56 - .5) * 2.3; return [h.wind * Math.sin(v), h.wind * Math.cos(v) * h.dir]; }; // meter per sekund, [åt höger, mot korgen]
   const pk = (R, id) => !!R.pk && R.pk.id === id;
-  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: h.mk || R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: pk(R, 'kaffe') ? .78 : 1, tempo: R.tempo || 1, vana: R.vana || null }; };
+  const ctx = R => { const h = R.holes[R.h]; return { h, L: R.L || (R.L = layout(h, R.k)), k: h.mk || R.k, g: h.g || 1, pos: R.pos, ruff: R.ruff || 0, wind: wind(h), mul: (pk(R, 'dricka') ? 1.12 : 1) * (R.arm || 1) * (R.pro && R.pro.b || 1), tol: pk(R, 'bulle') ? 1.25 : 1, lugn: (pk(R, 'kaffe') ? .78 : 1) * (R.pro && R.pro.l || 1), tempo: R.tempo || 1, vana: R.vana || null }; };
   const left = C => hyp(C.pos[0], C.pos[1] - C.L.D); // meter kvar till korgen
   const PUTT = 10, LANG = 20, putting = C => left(C) <= PUTT * C.g; // innanför tiometerscirkeln puttar man stillastående, utanför är det ett kast
   // Mellan tio och tjugo meter får man välja. 0: går inte, 1: putta om man vill, -1: ett träd, en port eller ett mando står i vägen

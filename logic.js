@@ -545,15 +545,16 @@ const G = (() => {
   // ---------- Mötena med proffsen ----------
   // På Världstouren kan man träffa ett proffs mellan två hål: ett per bana och högst en gång per runda. Första rundan på banan händer det alltid, sedan ungefär var fjärde.
   // Här bokförs vad som händer. Vad de säger och hur det ser ut finns i proffs.js.
-  // R.pro: { id, h: hålet man är på väg till, st: 0 mötet väntar, 1 Anttila har sprungit med en disc, 2 klart, d: discen han har, b: kraften från Barela }. Den följer med när rundan pausas och försvinner med rundan
+  // R.pro: { id, h: hålet man är på väg till, st: 0 mötet väntar, 1 Anttila har sprungit med en disc, 2 klart, d: discen han har, b: kraften från Barela, l: de lugna händerna från Salonen }. Den följer med när rundan pausas och försvinner med rundan
   // Discen som Anttila tar ligger kvar i sparningen hela tiden. Den räknas bara bort så länge R.pro säger att han har den, så den kan aldrig försvinna på riktigt
-  // s.pro[id]: { n: antal möten, b: 1 när kraften eller discen är given, sg: discarna han har signerat }
-  const PRO = { barela: 'maple', anttila: 'krokhol', wysocki: 'brewster' }, PROKRAFT = 1.05, PRODISC = DISCS.find(d => d.pro), PROCHANS = .25;
+  // s.pro[id]: { n: antal möten, b: 1 när kraften, discen eller leendet är givet, sg: discarna han har signerat }
+  const PRO = { barela: 'maple', anttila: 'krokhol', wysocki: 'brewster', salonen: 'alevita' }, PROKRAFT = 1.05, PROLUGN = .85, PRODISC = DISCS.find(d => d.pro), PROCHANS = .25;
   const proAv = (s, id) => s.pro[id] || (s.pro[id] = { n: 0 }), proN = (s, id) => (s.pro[id] || {}).n || 0, borta = R => R && R.pro && R.pro.st === 1 ? R.pro.d : '', egnaDiscar = (s, R) => rackFor(s, R).filter(d => s.discs[d.id]);
-  const nyttMote = (s, R, rnd = Math.random) => { const id = Object.keys(PRO).find(k => PRO[k] === R.vt); if (!id || R.foe || R.tur || R.rv || proN(s, id) && rnd() >= PROCHANS) return null; return { id, h: 1 + Math.floor(rnd() * (R.holes.length - (id === 'anttila' ? 3 : 1))), st: 0 }; }; // Anttila kommer så tidigt att man hinner sakna discen
-  const proOk = x => { const p = x && x.pro; return p && x.vt && PRO[p.id] === x.vt && p.h >= 1 && p.h < x.n && [0, 1, 2].includes(p.st) && (p.st !== 1 || p.id === 'anttila' && DISC[p.d]) ? { id: p.id, h: p.h, st: p.st, ...(DISC[p.d] ? { d: p.d } : 0), ...(p.b ? { b: PROKRAFT } : 0) } : null; };
+  const nyttMote = (s, R, rnd = Math.random) => { const id = Object.keys(PRO).find(k => PRO[k] === R.vt); if (!id || R.foe || R.tur || R.rv || proN(s, id) && rnd() >= PROCHANS) return null; return { id, h: 1 + Math.floor(rnd() * (R.holes.length - ({ anttila: 3, salonen: 5 }[id] || 1))), st: 0 }; }; // Anttila kommer så tidigt att man hinner sakna discen, och Salonen så att man hinner ha nytta av leendet
+  const proOk = x => { const p = x && x.pro; return p && x.vt && PRO[p.id] === x.vt && p.h >= 1 && p.h < x.n && [0, 1, 2].includes(p.st) && (p.st !== 1 || p.id === 'anttila' && DISC[p.d]) ? { id: p.id, h: p.h, st: p.st, ...(DISC[p.d] ? { d: p.d } : 0), ...(p.b ? { b: PROKRAFT } : 0), ...(p.l ? { l: PROLUGN } : 0) } : null; };
   const proKlar = (s, R) => { if (R.pro.st) return false; R.pro.st = 2; proAv(s, R.pro.id).n++; s.steps++; return true; };
   const proKraft = (s, R) => { if (!proKlar(s, R) || proAv(s, 'barela').b) return false; s.pro.barela.b = 1; R.pro.b = PROKRAFT; return true; }; // en enda gång
+  const proLe = (s, R) => { if (!proKlar(s, R) || proAv(s, 'salonen').b) return false; s.pro.salonen.b = 1; R.pro.l = PROLUGN; return true; }; // en enda gång
   const proTar = (s, R, id) => { if (!proKlar(s, R)) return false; R.pro.st = 1; R.pro.d = id; return true; };
   const signerad = (s, id) => !!((s.pro.anttila || {}).sg || {})[id], proSkriver = (s, id) => { const a = proAv(s, 'anttila'); a.sg = { ...a.sg, [id]: 1 }; s.steps++; };
   const proLamnar = (s, R) => { const id = borta(R); if (!id) return ''; R.pro.st = 2; proSkriver(s, id); return id; };
@@ -906,7 +907,7 @@ const G = (() => {
     fresh, load, perk, locOf, lengthAt, kastCost, kastN, nextGoal, crewCost, crewMax, crewOpen, nextMile, mileCount, crewEach, crewCps, cps, globalMul, crewMul,
     tapBase, rushMul, earn, zone, perfMul, streakMul, aceP, offRate, offHours, doThrow, buyCrew, buyKast, upOpen, upCost, buyUp,
     findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, checkBadges, tick, offline,
-    PRO, PRODISC, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
+    PRO, PRODISC, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proLe, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
     RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
     SHOPS, PARTS, PART, CLOTHES, CLOTH, BARE, owns, nOwn, extras, topTier, cloth, wornSet, wornFrom, dressed, wearDress, wearRandom, newTitle, setHave, wearIt, wearSet, checkFit, nearest, TITLES, level, titleOf, lookOf, packLook, readLook, MEN,
