@@ -5,6 +5,7 @@
   html,body{height:100vh}
   #spel{bottom:auto;height:100vh;--hojd:100vh}
   dialog::backdrop{bottom:auto;height:100vh}
+  dialog:has(.nyar){bottom:auto;height:100vh}
 }
 #app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #hud{padding-top:calc(12px + var(--topp))}

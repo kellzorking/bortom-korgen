@@ -210,6 +210,8 @@ const G = (() => {
   ]) DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name, brand, slot, rar, fl: [speed, glide, turn, fade], hue, text, nk: 2, ...(kn ? { kn } : 0) });
   // Liams tre, från ett märke som gör lätta discar till barn
   vinsten('liam', 100, [['Triceratops', '', 'p', 3, 3, -3, 1, 'Tre horn och tre i speed. Äter gräs när den missar.'], ['Diplodocus', '', 'f', 8, 5, -2, 1, 'Lång hals, långt glid.'], ['Tyrannosaurus', '', 'd', 14, 5, -3, 2, 'Jättesnabb, men har lite svårt att plocka upp sig själv.', 'T-Rex']]);
+  // Nyårsdiscen: fås bara med ett kodord, se nyar.js. xl: meter utöver flygtalen. tak: så långt den går som mest, för fältet och topplistan slutar vid 190
+  DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name: 'Gott nytt år', kn: 'Nyår', brand: '', slot: 'd', rar: 3, fl: [15, 7, -1, 1], hue: 46, text: 'Smäller av på tolvslaget och landar nästa år.', pro: 'nyar', nyar: 1, xl: 32.1, tak: 185 });
   const DISC = Object.fromEntries(DISCS.map(d => [d.id, d])), VANL = DISCS.filter(d => !d.av && !d.pro), VINST = id => DISCS.filter(d => d.av === id); // VANL: discarna som går att hitta och köpa. VINST: motståndarens tre, i nivåordning
   const MAKARE = { 'PA-3': 'Prodigy', Triceratops: 'Dino Discs', Diplodocus: 'Dino Discs', Tyrannosaurus: 'Dino Discs', Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
   const COPIES = [1, 2, 4, 8, 16, 32]; // exemplar som krävs för nivå 1..6
@@ -360,7 +362,7 @@ const G = (() => {
     ['Tom bag', 'Vinn alla tre discarna av en motståndare', s => Object.values(s.vun).some(n => n >= 3)],
     ['Hela gängets bagar', 'Vinn alla 33 discar från gänget', s => vunSum(s) - (s.vun.liam || 0) >= 33],
     ['Potten är din', 'Vinn Acepotten', s => s.apw >= 1],
-    ['Fullt förråd', `Samla alla ${DISCS.length - 1} discar`, s => nDiscs(s) >= allaDiscar(s)],
+    ['Fullt förråd', `Samla alla ${DISCS.filter(d => !d.pro).length} discar`, s => nDiscs(s) >= allaDiscar(s)],
     // tillagd i version 13
     ['Räkna till tio', 'Slå Theo', s => motW(s, 'theo') >= 1],
     // tillagda i version 14
@@ -539,7 +541,7 @@ const G = (() => {
     });
   };
   // Hur kastet går till finns i kast.js. Nivåer och färg på discarna påverkar inte rundor, så det blir rättvist mellan kompisar
-  const reach = (d, w = 0) => Math.round((30 + 6 * d.fl[0] + 3.2 * d.fl[1] - 2.5 * d.fl[2] - d.fl[3]) * (1 + .013 * w)); // meter. w: medvind är plus, motvind minus
+  const reach = (d, w = 0) => Math.round((30 + 6 * d.fl[0] + 3.2 * d.fl[1] - 2.5 * d.fl[2] - d.fl[3] + (d.xl || 0)) * (1 + .013 * w)); // meter. w: medvind är plus, motvind minus
   const LOAN = { d: 'x0', f: 'x23', m: 'x6', p: 'x12' }; // klubbens lånediscar, för den som saknar en sort
   const LOAN2 = { d: 'x1', f: 'x24', m: 'x7', p: 'x13' }; // och en annan, om det är just den som har försvunnit
   const rackFor = (s, R) => SLOTS.flatMap(sl => { const x = borta(R), a = s.bag[sl].filter(id => id !== x); return a.length ? a : [(LOAN[sl] === x ? LOAN2 : LOAN)[sl]]; }).map(id => DISC[id]).sort((a, b) => reach(a) - reach(b));
@@ -603,7 +605,8 @@ const G = (() => {
   const signerad = (s, id) => !!((s.pro.anttila || {}).sg || {})[id], proSkriver = (s, id) => { const a = proAv(s, 'anttila'); a.sg = { ...a.sg, [id]: 1 }; s.steps++; };
   const proLamnar = (s, R) => { const id = borta(R); if (!id) return ''; R.pro.st = 2; proSkriver(s, id); return id; };
   const proDisc = (s, R) => { if (!proKlar(s, R) || proAv(s, 'wysocki').b) return null; s.pro.wysocki.b = 1; return s.discs[PRODISC.id] ? null : giveDisc(s, PRODISC); }; // en enda gång
-  const allaDiscar = s => DISCS.length - (s.discs[PRODISC.id] ? 0 : 1); // den räknas först när man har den
+  const allaDiscar = s => DISCS.filter(d => !d.pro || s.discs[d.id]).length; // de räknas först när man har dem
+  const NYDISC = DISCS.find(d => d.nyar), taNyar = s => { if (s.discs[NYDISC.id]) return false; giveDisc(s, NYDISC); if (!inBag(s, NYDISC.id)) bagPut(s, NYDISC.id, [...s.bag.d].sort((a, b) => discPct(s, a) - discPct(s, b) || reach(DISC[a]) - reach(DISC[b]))[0]); s.hand = NYDISC.id; s.steps++; return true; }; // läggs i bagen och i handen direkt, i stället för den sämsta drivern om det är fullt
   // En runda går att pausa och fortsätta en annan gång, även mitt på ett hål. e: 8 är kastet från version 8, äldre sparade rundor börjar om på hålet de stod på
   const STA = Array(12).fill(0); // rundans statistik: utslag på gatan, utslag, puttar inom 10 m satta, puttar inom 10 m, satta från 10–20 m, försök därifrån, längsta satta i meter, släpp i det gula, alla släpp, för tidiga, för sena, tog i träd
   const SIKT = [{ namn: 'Lugn', x: .82 }, { namn: 'Normal', x: 1 }, { namn: 'Snabb', x: 1.24 }]; // siktets fart, som spelaren väljer själv
@@ -1093,7 +1096,7 @@ const G = (() => {
     fresh, load, perk, locOf, lengthAt, kastCost, kastN, nextGoal, crewCost, crewMax, crewOpen, nextMile, mileCount, crewEach, crewCps, cps, globalMul, crewMul,
     tapBase, rushMul, earn, zone, perfMul, streakMul, aceP, offRate, offHours, doThrow, buyCrew, buyKast, upOpen, upCost, buyUp,
     findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, checkBadges, tick, offline,
-    PRO, PRODISC, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proLe, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
+    PRO, PRODISC, NYDISC, taNyar, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proLe, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
     RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
     SHOPS, PARTS, PART, CLOTHES, CLOTH, BARE, owns, nOwn, extras, topTier, cloth, wornSet, wornFrom, dressed, wearDress, wearRandom, newTitle, setHave, wearIt, wearSet, checkFit, nearest, TITLES, level, titleOf, lookOf, packLook, readLook, MEN,

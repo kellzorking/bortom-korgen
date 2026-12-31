@@ -354,3 +354,11 @@ dialog:has(.hit){padding:0;max-width:none;width:min(540px,calc(100vw - 16px));he
 @media (prefers-reduced-motion:reduce){.hi-s u{animation-duration:.01s;opacity:0}}
 @media (max-width:350px){.hi-s b{font-size:12px}.hi-s{width:78px;margin-left:-39px}.hi-s em{left:50px;padding:2px 3px;font-size:11px;letter-spacing:-.03em}.hi-s.v em{right:50px}.hit-h h2{font-size:22px}.hi-d{grid-template-columns:minmax(0,1fr) 100px;gap:8px;padding-left:12px}.hi-d p{font-size:14px}.hi-nav b{font-size:14px}}
 .bar:has(+.hi),.hi-p,.hole2{scroll-margin-top:16px}
+
+/* ---------- Gott nytt år ---------- */
+dialog:has(.nyar){width:100vw;max-width:none;height:100%;max-height:none;margin:0;padding:0;border-radius:0;overflow:hidden;background:linear-gradient(180deg,#050720,#141250 55%,#43246f 88%,#7a3a6e)}
+.nyar{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px))}.nyar canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ny-t{position:relative;pointer-events:none;align-self:center;display:grid;gap:12px;justify-items:center;text-shadow:0 2px 10px #050720}.nyar h2{font-size:clamp(34px,11.5vw,60px);line-height:1;text-transform:uppercase;color:#fff;outline:0}.nyar h2 b{display:block;font-weight:400;font-size:2.1em;line-height:1;color:#ffd33d;text-shadow:0 3px 0 #a86a05,0 8px 26px rgba(255,190,40,.6)}.ny-t p{font-size:17px;line-height:1.4;font-weight:600;max-width:330px}.ny-d svg{width:min(150px,20vh);height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6));animation:ny-in .7s cubic-bezier(.2,1.400,.4,1) both}@keyframes ny-in{from{transform:scale(.2) rotate(-200deg)}}
+.ny-f{position:relative;pointer-events:none;display:grid;gap:10px;width:min(400px,100%);margin:0 auto}.ny-f button{pointer-events:auto}.ny-g{display:flex;justify-content:center;gap:4px}.ny-g img{height:min(150px,19vh);width:auto}
+@media (max-height:480px){.nyar h2{font-size:30px}.ny-g{display:none}.ny-d svg{width:74px}.nyar{gap:6px;padding-top:12px;padding-bottom:12px}}
+@media (prefers-reduced-motion:reduce){.ny-d svg{animation:none}}

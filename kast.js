@@ -88,7 +88,7 @@ const Kast = (() => {
 
   // ---------- Discens flykt ----------
   // d: disc, fh: 1 för forehand, an: -1 hyzer, 0 rakt, 1 anhyzer, to: siktet (där discen ska stanna)
-  const reach = d => 30 + 6 * d.fl[0] + 3.2 * d.fl[1] - 2.5 * d.fl[2] - d.fl[3]; // meter med full kraft i vindstilla
+  const reach = d => 30 + 6 * d.fl[0] + 3.2 * d.fl[1] - 2.5 * d.fl[2] - d.fl[3] + (d.xl || 0); // meter med full kraft i vindstilla
   // Trickkasten som en motståndare kan ha i bakfickan. k: räckvidd av discens fulla längd, h: höjd av kastets längd, b: båge i sidled, rull: discen rullar på marken och går in under grenarna, d: discarna man helst tar, den bästa först
   const TRIX = { tomahawk: { k: .68, h: .2, b: .14, d: ['x29', 'x19'] }, thumber: { k: .68, h: .2, b: -.14, d: ['x29', 'x19'] }, grenade: { k: .5, h: .46, b: .03, d: ['x16', 'x11'] }, rullare: { k: 1.15, h: 0, b: .16, rull: 1, d: ['x22'] } }, STAM = [2, 1, 1, 0, 1, 0, 0, 0, 0, 0]; // STAM: banor där hindren är träd som en rullare tar sig förbi, 2: bara de stora
   const RUFF = [1, .9, .8], FHR = .9, unit = (C, to) => { const x = to[0] - C.pos[0], y = to[1] - C.pos[1], d = Math.max(.01, hyp(x, y)); return { d, x: x / d, y: y / d }; };
@@ -107,7 +107,7 @@ const Kast = (() => {
   // tom: hålet har ingen korg, och mal: ett hinder man ska träffa. De finns bara i Fältkampen, se kampen.js
   // Ett kast punkt för punkt. p: kraften (1 = full), e: felet i släppet i radianer (plus åt höger), p0: kraften man siktade med. Discen tar mark vid MARKEN och hasar resten
   const fly = (C, q, p, e = 0, p0 = p, N = STEP) => {
-    const v = unit(C, q.to), w = blow(C, v), F = full(C, q, v), s = F * (p <= 1 ? p : 1 + (p - 1) * .5), x3 = q.tx ? TRIX[q.tx] : null, rull = x3 && x3.rull, sl = glide(C, F * p0), X = x3 ? u => x3.b * u * u + .0045 * w.x * u * u : curve(C, q, p, w), aim = x3 ? x3.b + .0045 * w.x : curve(C, q, p0, w)(1), H = x3 ? x3.h * s : (.045 + (q.an ? .012 : 0)) * s / Math.sqrt(C.g), pts = [], [px, py] = C.pos, B = C.L.D, kedja = clamp(.36 - (s / C.g - 20) * .005, .16, .36) * C.g, lock = clamp(.55 - (s / C.g - 15) * .008, .25, .55) * C.g; let hit = -1, inn = false, us = 1, free = 99;
+    const v = unit(C, q.to), w = blow(C, v), F = full(C, q, v), s = Math.min(F * (p <= 1 ? p : 1 + (p - 1) * .5), q.d.tak ? q.d.tak * C.g : 1e9), x3 = q.tx ? TRIX[q.tx] : null, rull = x3 && x3.rull, sl = glide(C, F * p0), X = x3 ? u => x3.b * u * u + .0045 * w.x * u * u : curve(C, q, p, w), aim = x3 ? x3.b + .0045 * w.x : curve(C, q, p0, w)(1), H = x3 ? x3.h * s : (.045 + (q.an ? .012 : 0)) * s / Math.sqrt(C.g), pts = [], [px, py] = C.pos, B = C.L.D, kedja = clamp(.36 - (s / C.g - 20) * .005, .16, .36) * C.g, lock = clamp(.55 - (s / C.g - 15) * .008, .25, .55) * C.g; let hit = -1, inn = false, us = 1, free = 99;
     const T = []; C.L.trees.forEach((t, i) => { const x = t.x - px, y = t.y - py, a = x * v.x + y * v.y, l = x * v.y - y * v.x; if (a > 2 && a < s + 4 && Math.abs(l) < s * .17 + 7) T.push([t.x, t.y, rull && (STAM[C.k] === 1 || STAM[C.k] && t.big) ? Math.min(t.r * .82, .5 * C.g) : t.r * .82, t.ho, i]); }); // bara träden i närheten av linjen
     let ax = px, ay = py, az = 1.3; pts.push([px, py, 1.3]);
     for (let i = 1; i <= N && hit < 0 && !inn; i++) {

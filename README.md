@@ -19,6 +19,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
 | `resan.js` | Framstegen i själva kastspelet: korten, målen, resan över banorna, klubbhuset, säsongens avslutning och besöken |
 | `himlen.js` | Stjärnhimlen: trädet man köper för stjärnstoft, prövningarna, stjärnfallen och autopiloten |
+| `nyar.js` | Nyårsrutan med fyrverkeri, och nyårsdiscen som man får med ett kodord |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
 | `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
