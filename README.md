@@ -18,6 +18,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `banor.js`, `rek.js`, `varlden.js` | Världstourens banor |
 | `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
 | `resan.js` | Framstegen i själva kastspelet: korten, målen, resan över banorna, klubbhuset, säsongens avslutning och besöken |
+| `himlen.js` | Stjärnhimlen: trädet man köper för stjärnstoft, prövningarna, stjärnfallen och autopiloten |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
 | `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
@@ -68,6 +69,12 @@ Banor, spelare på proffstouren, discar, tillverkare och butiker i spelet finns 
 ## Korten, målen och världarna
 
 Reglerna står i `logic.js` under `STIL`, `KORT` och `REGEL`, och allt man ser av dem i `resan.js`.
+
+## Stjärnhimlen
+
+Stjärnstoft får man för hopp, säsonger som avslutas när mätaren är full, stjärnfall och prövningar. Allt går genom `stoft()` i `logic.js`. Trädet står där under Stjärnhimlen: `MITT` är de sex första och Polstjärnan, `GRENAR` är de fyra grenarna och `LANK` är strecken mellan stjärnorna. En stjärna går att köpa när en granne är tänd. `mot` betyder att man bara kan ha en av två. Nivåerna sparas i `s.dusts` och resten i `s.him`, så byt aldrig ett id. Prövningarna står under `PROV`. Det man ser finns i `himlen.js`.
+
+Prövningarna (`PROV`) har fem nivåer och spelas alltid i den första världen, utan pokaler och klubbhus, så att de är lika svåra var man än är. Bara stjärnorna avgör hur långt man kommer. Efter en prövning, klar eller avbruten, börjar en ny säsong.
 
 - **Korten.** Varje bana från Lundsbrunn och framåt ger ett kort den säsongen. Man väljer ett av tre: Kastaren (`a`), Klubbchefen (`l`) eller Skattletaren (`s`). Valen ligger i `s.takt` och börjar om med säsongen. Tre respektive sex kort av samma sort ger ett påslag (`fokus`).
 - **Mästarkort.** När säsongen tar slut ger varje kort en poäng till sin sort (`s.stil`). Gränserna i `MAST` gör korten eviga, rad för rad.
