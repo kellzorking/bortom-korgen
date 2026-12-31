@@ -17,6 +17,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `kast.js`, `runda.js`, `banvy.js`, `terrang.js` | Rundorna: discens flykt, spelet och hålen i bild |
 | `banor.js`, `rek.js`, `varlden.js` | Världstourens banor |
 | `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
+| `resan.js` | Framstegen i själva kastspelet: korten, målen, resan över banorna, klubbhuset, säsongens avslutning och besöken |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
 | `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
@@ -54,3 +55,14 @@ Spelet finns också som sida på Claude. Där används samma filer, men mappen `
 ## Namn
 
 Banor, spelare på proffstouren, discar, tillverkare och butiker i spelet finns på riktigt, men spelet hör inte ihop med någon av dem.
+
+## Korten, målen och världarna
+
+Reglerna står i `logic.js` under `STIL`, `KORT` och `REGEL`, och allt man ser av dem i `resan.js`.
+
+- **Korten.** Varje bana från Lundsbrunn och framåt ger ett kort den säsongen. Man väljer ett av tre: Kastaren (`a`), Klubbchefen (`l`) eller Skattletaren (`s`). Valen ligger i `s.takt` och börjar om med säsongen. Tre respektive sex kort av samma sort ger ett påslag (`fokus`).
+- **Mästarkort.** När säsongen tar slut ger varje kort en poäng till sin sort (`s.stil`). Gränserna i `MAST` gör korten eviga, rad för rad.
+- **Reglerna i världarna** läggs på varandra: den som är i värld fyra har kvar reglerna från två och tre.
+- **Målen** räknas ut i `malen(s)` på tre håll: nu, säsongen och längre fram. Raden under banans mätare visar det som är närmast.
+- **Besök.** Den man har mött i Tävla kan dyka upp i stället för ett fynd. Vad var och en gör står i `GAST`.
+- **Sparningen.** `s.seen.tk` är en kopia av valen och poängen. Den finns för att en äldre utgåva av spelet kastar nycklar den inte känner till.
