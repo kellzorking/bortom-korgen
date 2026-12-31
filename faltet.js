@@ -11,9 +11,9 @@ const Falt = (() => {
   const discar = s => [...new Set([...Object.keys(s.discs).filter(id => id !== G.borta(s.rund)), ...G.SLOTS.filter(sl => !Object.keys(s.discs).some(id => G.DISC[id].slot === sl)).map(sl => G.LOAN[sl])])].map(id => G.DISC[id]).sort((a, b) => G.reach(a) - G.reach(b) || a.i - b.i); // allt man äger, och klubbens lånedisc för en sort man saknar. Inte discen som Niklas Anttila har sprungit iväg med
   const matt = r => r.ob ? 0 : Math.floor(Math.hypot(r.end[0], r.end[1]) / NARA + 1e-6) * NARA; // hela decimetrar från utkastet
   const langst = s => { let m = 0, id = ''; for (const k in s.fpb) if (s.fpb[k] > m) { m = s.fpb[k]; id = k; } return { m, id }; }, nasta = s => { const { m } = langst(s); return rek(s).find(x => x.m >= m) || null; }; // nasta: den i gänget man ska kasta längre än nu
-  // Kastet bokförs. gult: 1 om släppet var i det gula. Ger allt som är värt att visa
-  const bokfor = (s, id, r, gult) => {
-    const m = +matt(r).toFixed(1), old = s.fpb[id] || 0, pb = m > old, top = langst(s).m, a = G.armNiva(s), w = G.wornLevel(s, id); s.fan++; s.steps++; s.fap += r.rent ? 4 : gult ? 2 : 1; if (gult) G.slit(s, id, r.rent); if (pb) s.fpb[id] = m;
+  // Kastet bokförs. gult: 1 om släppet var i det gula. matta: 0 i Fältkampen, där kasten inte är till för att gå långt. Ger allt som är värt att visa
+  const bokfor = (s, id, r, gult, matta = 1) => {
+    const m = +matt(r).toFixed(1), old = s.fpb[id] || 0, pb = !!matta && m > old, top = langst(s).m, a = G.armNiva(s), w = G.wornLevel(s, id); s.fan++; s.steps++; s.fap += r.rent ? 4 : gult ? 2 : 1; if (gult) G.slit(s, id, r.rent); if (pb) s.fpb[id] = m;
     return { m, old, pb, ut: !!r.ob, rent: r.rent, gult, x: r.end[0], slagen: pb ? rek(s).filter(x => x.m >= top && x.m < m) : [], langst: pb && m > top, arm: G.armNiva(s) > a ? G.armNiva(s) : 0, niv: G.wornLevel(s, id) > w ? G.wornLevel(s, id) : 0, got: G.earn(s, G.payUnit(s) * ((r.rent ? 6 : gult ? 3 : 0) + (pb ? 20 : 0))) };
   };
   return { LEN, REK, rek, bana, discar, matt, langst, nasta, bokfor };
@@ -34,11 +34,11 @@ const Faltet = ctx => {
   // ---------- Kortet i fliken ----------
   const html = () => {
     const s = ctx.s, a = arm(), L = Falt.langst(s), n = Falt.nasta(s), alla = Falt.discar(s), matta = alla.filter(d => pb(d.id)).length;
-    return `<section class="flt"><div class="flt-t"><span class="flt-d">${ctx.look(L.id || s.hand || G.LOAN.d)}</span><div><h2>Öppna fältet</h2><p>${L.m ? `Ditt längsta kast är <b>${m1(L.m)}${NB}m</b> med ${G.DISC[L.id].name}.` : 'Kasta så långt du kan och se vad varje disc går för. Du får ett PB på var och en.'}</p></div></div>
+    return `${ctx.fk().kort()}<section class="flt"><div class="flt-t"><span class="flt-d">${ctx.look(L.id || s.hand || G.LOAN.d)}</span><div><h2>Fri träning</h2><p>${L.m ? `Ditt längsta kast är <b>${m1(L.m)}${NB}m</b> med ${G.DISC[L.id].name}.` : 'Kasta så långt du kan och se vad varje disc går för. Du får ett PB på var och en.'}</p></div></div>
       <div class="flt-a"><span><b>Kastarm nivå ${a.l}</b>${a.l ? `<em>+${pc(G.armMul(s) - 1)}${NB}% längd i matcher</em>` : '<em>Varje kast tränar armen</em>'}</span>${stapel(a.p)}</div>
-      <button class="go tung" type="button" data-flt="">Till fältet</button><p class="flt-n">${L.m ? `${matta} av ${alla.length} discar har PB.${n ? ` Nästa att slå: ${esc(heter(n))}, ${m1(n.m)}${NB}m.` : ' Du kastar längst av alla.'}` : 'Träningen märks i matcher, miniturneringen och ligan.'}</p></section>`;
+      <button class="go alt" type="button" data-flt="">Till fältet</button><p class="flt-n">${L.m ? `${matta} av ${alla.length} discar har PB.${n ? ` Nästa att slå: ${esc(heter(n))}, ${m1(n.m)}${NB}m.` : ' Du kastar längst av alla.'}` : 'Träningen märks i matcher, miniturneringen och ligan.'}</p></section>`;
   };
-  const sig = () => { const s = ctx.s; return JSON.stringify([s.fan, s.fap, s.hand, Object.keys(s.discs).length, s.vkort]); };
+  const sig = () => { const s = ctx.s; return JSON.stringify([s.fan, s.fap, s.hand, Object.keys(s.discs).length, s.vkort, ctx.fk().sig()]); };
 
   // ---------- Ute på fältet ----------
   const start = id => {

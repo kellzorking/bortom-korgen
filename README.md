@@ -18,7 +18,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `banor.js`, `rek.js`, `varlden.js` | Världstourens banor |
 | `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
 | `resan.js` | Framstegen i själva kastspelet: korten, målen, resan över banorna, klubbhuset, säsongens avslutning och besöken |
-| `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js` | Motståndarna och tävlingarna |
+| `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
 | `konto.js`, `moln/firestore.rules` | Inloggning och sparning på nätet med Firebase, och reglerna som skyddar spelen |
 | `f/` | Typsnitten Figtree och Lilita One, SIL Open Font License |
@@ -47,6 +47,15 @@ På fyra av Världstourens banor kan man träffa ett proffs på väg till nästa
 Vad som händer bokförs i `logic.js` under Mötena med proffsen. Vad de säger och hur det ser ut finns i `proffs.js`. Rundans möte ligger i `R.pro` och försvinner med rundan. Det som är kvar för alltid ligger i `s.pro`. Discen som Niklas tar ligger hela tiden kvar i sparningen och räknas bara bort medan rundan pågår. Kraften från Anthony, discen från Ricky och de lugna händerna från Eveliina får man en enda gång.
 
 Fler samtal läggs till i `PRAT` och `IGEN`. Proffsen finns på riktigt men mötena är påhittade, så skämten ska vara snälla.
+
+## Fältkampen
+
+`kampen.js` är nio kast på öppna fältet där varje kast är en ny uppgift. `Kamp` är reglerna utan grafik, `KampRit` ritar sakerna på fältet och `Kampen` är det man ser.
+
+- En uppgift är ett fält som `Kast` räknar på precis som en bana, plus `doma(r)` som ger poängen och `han(s, f)` som kastar åt motståndaren. Nya uppgifter läggs till i `SORT`.
+- Dagens kamp får sina tal av datumet, så uppgifterna och motståndarens kast är lika för alla. Bara längdkastet beror på hur långt man själv når. Ändras ordningen eller talen i `SORT` blir den pågående dagens kamp en annan, så lägg hellre till än flytta om.
+- Poängen skrivs in när discen lämnar handen. Då går ett dåligt kast inte att pausa bort.
+- Sparas i `fkn`, `fkb`, `fkt`, `fkw` och `fkd`, och speglas i `seen.fk` så att det överlever en äldre version.
 
 ## Versionen på Claude
 

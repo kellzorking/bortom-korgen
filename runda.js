@@ -43,7 +43,7 @@ const Runda = ctx => {
   };
 
   // Världstouren och Uddetorp: banans eget namn, texter och färger. En stenmur räknas som gränsen. halva: vilka nio av Uddetorps hål som spelas
-  const vt = G.ritad, plats = A => A.vt ? vt(A).namn : ctx.locName(A.k), antal = A => A.dl || halva(A) ? Varld.DEL[A.dl || halva(A)][0].toLowerCase() : A.holes.length + ' hål', halva = A => !A.vt && vt(A) && A.holes.length === 9 ? A.holes[0].i ? 2 : 1 : 0, nummer = () => hal().i + 1, TX = A => vt(A) ? { ...G.BANA[vt(A).k], stop: ['träden', 'I ett träd'], ob: 1, namn: C && !C.L.haz.length ? undefined : C && C.L.haz[0].v > 1 ? ['bunkern', 'I bunkern'] : ['vattnet', 'Plask'] } : G.BANA[A.k], bortom = p => !!C && !!p && Kast.over(C.L, Kast.near(C.L, p[0], p[1]));
+  const vt = G.ritad, plats = A => A.vt ? vt(A).namn : ctx.locName(A.k), antal = A => A.dl || halva(A) ? Varld.DEL[A.dl || halva(A)][0].toLowerCase() : A.holes.length + ' hål', halva = A => !A.vt && vt(A) && A.holes.length === 9 ? A.holes[0].i ? 2 : 1 : 0, nummer = () => hal().i + 1, TX = A => A.pt && A.pt.kamp ? { ...G.BANA[0], ...A.pt.ord() } : vt(A) ? { ...G.BANA[vt(A).k], stop: ['träden', 'I ett träd'], ob: 1, namn: C && !C.L.haz.length ? undefined : C && C.L.haz[0].v > 1 ? ['bunkern', 'I bunkern'] : ['vattnet', 'Plask'] } : G.BANA[A.k], bortom = p => !!C && !!p && Kast.over(C.L, Kast.near(C.L, p[0], p[1]));
   const vtm = A => vt(A) ? vt(A).sc.mark : undefined, monster = A => A.vt ? { pat: vt(A).monster[0], name: vt(A).monster[1] } : G.STAMPS[A.k];
 
   // ---------- Skylten, vinden, ställningen och potten ----------
@@ -68,7 +68,7 @@ const Runda = ctx => {
   const acehal = () => !R.n && R.card.length === R.h && hal().par === 3 && fas !== 'klar'; // på utkastet, och bara på hål där det går att sätta en ace
   const pott = upp => { if (R.pt) { putsat(el.pott, R.pt.pott()); return el.pott.setAttribute('aria-label', R.pt.pottord || 'Kedjor för satta puttar'); } const f = R.mull ? 'korv' : R.pk && R.pk.id, n = R.pk && R.pk.n; putsat(el.pott, `${R.pro && R.pro.b ? `<span class="pro">+5${NB}% kraft</span>` : R.pro && R.pro.l ? '<span class="pro">Lugna händer</span>' : ''}<b>${SPR.icon('chain')}${fmt((R.pot || 0) * G.payUnit(ctx.s))}</b>${R.hot > 1 ? `<i>${R.hot} i rad</i>` : ''}${f ? `<span>${SPR.food(f)}${n ? n : ''}</span>` : ''}${acehal() ? `<em>Ace${SPR.icon('pot')}${ctx.s.ap}</em>` : ''}`); el.pott.setAttribute('aria-label', acehal() ? `Potten, och Acepotten på ${ctx.s.ap} färgburkar` : 'Potten'); if (upp) { el.pott.classList.remove('upp'); void el.pott.offsetWidth; el.pott.classList.add('upp'); } };
   // Stor text mitt i bilden: resultat och händelser. html får innehålla en andra rad
-  const falt = () => !!R && !!R.pt && !!R.pt.falt; // ute på öppna fältet, se faltet.js
+  const falt = () => !!R && !!R.pt && !!R.pt.falt, kamp = () => falt() && !!R.pt.kamp; // ute på öppna fältet, se faltet.js. kamp: i Fältkampen, se kampen.js
   let ropT = 0; const rop = (html, c = '', ms = 1100) => { clearTimeout(ropT); if (!html) el.rop.classList.remove('on'); else { el.rop.className = 'sp-rop on ' + c; el.rop.innerHTML = `<div>${html}</div>`; if (ms) ropT = setTimeout(() => el.rop.classList.remove('on'), ms); } };
   const aterst = on => { el.ater.hidden = !on; el.cad.parentNode.classList.toggle('flytt', !!on); };
   let glSen = ''; const cad = (html, c = '') => { const g = c && c !== 'mot' && !U && P ? P.fel ? (glSen = glugg()) : glSen : '';  putsat(el.cad, g + html); el.cad.className = c + (g ? ' lu' : ''); };
@@ -77,7 +77,7 @@ const Runda = ctx => {
   const nar = (d, v = q) => Math.round(Kast.full(C, { d, fh: v.fh, an: v.an, to: [0, C.L.D] }) + (C.h.is ? 10 : 0)); // räckvidden med full kraft
   const raden = () => { el.disc.innerHTML = R.rack.map(d => `<button type="button" role="radio" data-d="${d.id}" aria-checked="false">${ctx.look(d.id)}<strong></strong><b>${d.kn || d.name}</b><span aria-hidden="true">${d.fl.map(x => `<i>${tal(x)}</i>`).join('')}</span></button>`).join(''); };
   const valen = mitt => {
-    for (const b of el.disc.children) { const d = G.DISC[b.dataset.d], m = nar(d), on = d === q.d; b.setAttribute('aria-checked', on); const F = falt(); b.classList.toggle('kort', !F && m < R.left - 2 * C.g); if (F) b.classList.toggle('pb', !!ctx.s.fpb[d.id]); b.children[1].textContent = F ? R.pt.lapp(d) : m + NB + 'm'; b.setAttribute('aria-label', `${d.name}, når ${m} meter. Speed ${tal(d.fl[0])}, glide ${tal(d.fl[1])}, turn ${tal(d.fl[2])}, fade ${tal(d.fl[3])}`); if (on && mitt) { const x = b.offsetLeft - (el.disc.clientWidth - b.offsetWidth) / 2; if (el.disc.scrollTo) el.disc.scrollTo({ left: x, behavior: mitt > 1 ? 'smooth' : 'auto' }); else el.disc.scrollLeft = x; } }
+    for (const b of el.disc.children) { const d = G.DISC[b.dataset.d], m = nar(d), on = d === q.d; b.setAttribute('aria-checked', on); const F = falt() && !kamp(); b.classList.toggle('kort', !F && !C.L.langd && m < R.left - 2 * C.g); if (F) b.classList.toggle('pb', !!ctx.s.fpb[d.id]); b.children[1].textContent = F ? R.pt.lapp(d) : m + NB + 'm'; b.setAttribute('aria-label', `${d.name}, når ${m} meter. Speed ${tal(d.fl[0])}, glide ${tal(d.fl[1])}, turn ${tal(d.fl[2])}, fade ${tal(d.fl[3])}`); if (on && mitt) { const x = b.offsetLeft - (el.disc.clientWidth - b.offsetWidth) / 2; if (el.disc.scrollTo) el.disc.scrollTo({ left: x, behavior: mitt > 1 ? 'smooth' : 'auto' }); else el.disc.scrollLeft = x; } }
     const N = [-1, 0, 1].map(an => nar(q.d, { ...q, an })), mest = Math.max(...N); // så långt discen når med varje vinkel
     for (const b of el.val.querySelectorAll('[data-an]')) { const m = N[+b.dataset.an + 1], e = b.querySelector('em'); e.textContent = m + NB + 'm'; e.classList.toggle('mest', m === mest); b.setAttribute('aria-label', `${b.lastChild.textContent}, når ${m} meter`); }
     for (const b of el.val.querySelectorAll('[data-fh],[data-an]')) { const f = b.dataset.fh; b.setAttribute('aria-pressed', f ? +f === q.fh : +b.dataset.an === q.an); b.firstChild.style.transform = (f ? +f : q.fh) !== (mir() ? 1 : 0) ? 'scaleX(-1)' : ''; }
@@ -87,12 +87,12 @@ const Runda = ctx => {
   // ---------- Siktet och caddien ----------
   let luckT = 0; const lucka = () => { if (P && !P.fel) Object.assign(P, Kast.zoner(C, P)); }; // var det är fritt och var träden står, sett från den här linjen
   const linje = drar => { // räknar om planen efter varje val. drar: siktet flyttas just nu, då räknas luckan först när det ligger still
-    if (!q.flyttat) q.to = falt() ? [0, C.L.D] : Kast.aim(C, q); P = Kast.plan(C, q); if (falt()) { Banvy.pb(...R.pt.linje(q.d)); skylt(); stall(); } luckT = performance.now(); if (!drar) lucka(); aterst(q.flyttat); Banvy.aim({ plan: P, putt: false, fh: q.fh, an: q.an, im: bild(q.d.id), vis: 1 }); caddien(); mata();
+    if (!q.flyttat) q.to = falt() ? [...C.L.sikt || [0, C.L.D]] : Kast.aim(C, q); P = Kast.plan(C, q); if (falt()) { Banvy.pb(...R.pt.linje(q.d)); skylt(); stall(); } luckT = performance.now(); if (!drar) lucka(); aterst(q.flyttat); Banvy.aim({ plan: P, putt: false, fh: q.fh, an: q.an, im: bild(q.d.id), vis: 1 }); caddien(); mata();
   };
   const nyspelad = () => (ctx.s.seen.k8r || 0) < 3, fri = p => p.hit < 0 && !p.ob && !p.haz; // de första rundorna får man ett tips när linjen är dålig
   const tips = () => { if (!nyspelad()) return ''; for (const [f, a] of [[1, 0], [0, -1], [1, -1], [0, 0], [0, 1], [1, 1]]) { const v = { ...q, fh: f ? 1 - q.fh : q.fh, an: a }; if (!f && a === q.an) continue; if (!q.flyttat) v.to = Kast.aim(C, v); if (fri(Kast.plan(C, v, 14))) { const w = a < 0 ? 'hyzer' : a ? 'anhyzer' : 'rakt'; return f ? ` Prova ${v.fh ? 'forehand' : 'backhand'}${a === q.an ? '' : a ? ' med ' + w : ', rakt'}.` : ` Prova ${a ? w : 'att kasta rakt'}.`; } } return ' Prova en annan disc.'; };
   const caddien = () => {
-    if (falt()) return cad(R.pt.cad(P), 'bra');
+    if (falt()) { const x = R.pt.cad(P); return Array.isArray(x) ? cad(...x) : cad(x, 'bra'); }
     const T = TX(R), m = Math.max(1, Math.round(P.m)) + NB + 'm';
     if (P.hit >= 0) cad(`Linjen går ${lc(T.stop[1])}.${tips()}`, 'ajs'); else if (P.haz) cad(`Landar i ${T.namn[0]}.${tips()}`, 'ajs'); else if (P.ob) cad((P.miss ? P.miss === 'port' ? 'Går inte genom porten.' : 'Går på fel sida om mandoträdet.' : P.hz ? 'Landar i hazard.' : bortom(P.end) ? C.L.tv && P.end[1] < C.L.tv ? 'Landar före muren.' : 'Landar bortom muren.' : 'Landar utanför banan.') + tips(), 'ajs');
     else if (P.ruff) cad(`Landar i ruffen, ${m} kvar.`, 'sa'); else { const l = Math.min(P.v, P.h), b = Math.max(P.v, P.h), fritt = P.fel ? l > .7 : P.free > 1.2 * C.g, rum = fritt ? 'Fri linje' : b > .7 ? `Mest plats till ${sida(P.h - P.v)}` : l < .15 ? `Snävt förbi ${T.stop[0]}` : 'Smal lucka'; cad(P.m > 12 * C.g ? `${rum}, ${m} kvar.` : fritt ? Kast.left(C) <= 20 * C.g ? 'Fri linje. Utanför cirkeln får du ta sats.' : 'Fri linje till korgen.' : rum + '.', fritt ? 'bra' : 'sa'); }
@@ -189,7 +189,7 @@ const Runda = ctx => {
   };
   const langst = m => { R.sta[6] = Math.max(R.sta[6], Math.round(m)); ctx.s.kst[8] = Math.max(ctx.s.kst[8], Math.round(m)); };
   const ivag = () => { // svingen är klar och discen flyger
-    const [r, b] = M.kast; steget('flyg'); ctx.sfx('slapp'); const nere = gang(() => ljudet(r)); Banvy.kast(r, { who: 'me', col: '#ff4b94', im: bild(q.d.id), quick: false, fh: q.fh, an: q.an, nere, studs: () => { ctx.sfx('trad'); ctx.buzz([16, 30, 10]); } }, en(() => { nere(); if (Banvy.takt > 0) { ctx.s.flyt[0]++; ctx.s.flyt[1] += Math.round(Banvy.takt); } if (falt()) R.pt.landat(); else landat(r, b); }));
+    const [r, b] = M.kast; steget('flyg'); ctx.sfx('slapp'); const nere = gang(() => ljudet(r)); Banvy.kast(r, { who: 'me', col: '#ff4b94', im: bild(q.d.id), quick: false, fh: q.fh, an: q.an, vid: R.pt && R.pt.vid ? R.pt.vid(r) : null, regn: R.pt && R.pt.regn, nere, studs: () => { ctx.sfx('trad'); ctx.buzz([16, 30, 10]); } }, en(() => { nere(); if (Banvy.takt > 0) { ctx.s.flyt[0]++; ctx.s.flyt[1] += Math.round(Banvy.takt); } if (falt()) R.pt.landat(); else landat(r, b); }));
   };
 
   // ---------- Putten: stå stilla, för pricken till kedjorna och släpp ----------
@@ -209,7 +209,7 @@ const Runda = ctx => {
   };
 
   // ---------- Discen har landat ----------
-  const gang = f => { let k = 0; return () => { if (!k++ && R) f(); }; }, ljudet = r => { if (r.inn) { ctx.sfx('kedja'); ctx.buzz(30); } else if (r.hit >= 0 || r.tree) { ctx.sfx('trad'); ctx.buzz(16); } else if (r.haz && r.ob && (R.k === 2 || r.haz.v === 1)) ctx.sfx('plask'); else if (r.ob) ctx.sfx('ob'); }; // i samma ögonblick som discen slår ner
+  const gang = f => { let k = 0; return () => { if (!k++ && R) f(); }; }, ljudet = r => { if (R.pt && R.pt.nere && R.pt.nere(r)) return; if (r.inn) { ctx.sfx('kedja'); ctx.buzz(30); } else if (r.hit >= 0 || r.tree) { ctx.sfx('trad'); ctx.buzz(16); } else if (r.haz && r.ob && (R.k === 2 || r.haz.v === 1)) ctx.sfx('plask'); else if (r.ob) ctx.sfx('ob'); }; // i samma ögonblick som discen slår ner
   const PLIKT = '1\u00a0slag i plikt';
   const landat = (r, b) => {
     const T = TX(R), x = r.miss ? r.miss === 'port' ? 'Missade porten' : 'Fel sida om mandot' : r.hz ? 'I hazard' : r.haz ? T.namn[1] : r.ob ? bortom(r.end) ? 'Fel sida av muren' : 'Utanför banan' : r.hit >= 0 ? T.stop[1] : ''; if (r.ob && r.hit >= 0 && !b.redo) ctx.sfx('ob');
@@ -226,7 +226,7 @@ const Runda = ctx => {
   const kan = () => sedda < hur(boll).shots.length;
   const granne = () => { // i en större startlista går man med den som ligger närmast i ställningen
     if (R.mates.length < 2) return R.mates[0] || null; const S = G.standing(R), me = S.find(x => x.me).rel, d = m => Math.abs(S.find(x => x.id === m.id).rel - me), min = Math.min(...R.mates.map(d)); if (boll && R.mates.includes(boll) && d(boll) <= min) return boll; const nara = R.mates.filter(m => d(m) === min); return nara[(R.h + R.ms) % nara.length]; };
-  const discar = () => { if (!boll) return Banvy.mates([]); const S = hur(boll), r = Rivaler.ID[boll.id], x = S.shots[sedda - 1]; Banvy.mates([{ id: r.id, look: ser(boll), col: r.col, name: r.short, pos: x ? x.putt ? x.to : x.pos : null, in: sedda >= S.shots.length }]); };
+  const discar = () => { if (!boll) return Banvy.mates(R.pt && R.pt.mates ? R.pt.mates() : []); const S = hur(boll), r = Rivaler.ID[boll.id], x = S.shots[sedda - 1]; Banvy.mates([{ id: r.id, look: ser(boll), col: r.col, name: r.short, pos: x ? x.putt ? x.to : x.pos : null, in: sedda >= S.shots.length }]); };
   const andra = then => { // medspelarens nästa kast, snabbt
     if (!boll || !kan()) return then(); const r = Rivaler.ID[boll.id], x = hur(boll).shots[sedda], sist = sedda === hur(boll).shots.length - 1, d = x.d && G.DISC[x.d]; steget('mate'); rop(''); ord(`<b>${r.short} ${x.tx ? (/putt/.test(x.tx) ? 'gör en ' : 'kastar en ') + x.tx : x.putt ? 'puttar' : 'kastar'}</b><small>Tryck för att hoppa över</small>`); cad(`${huvud(ser(boll))}${x.putt ? `${x.tx ? x.tx[0].toUpperCase() + x.tx.slice(1) : 'Putt'} från ${Math.max(1, Math.round(hyp(x.from[0], x.from[1] - C.L.D)))}${NB}m` : `${d.name}, ${x.tx || (x.fh ? 'forehand' : 'backhand') + (x.an ? x.an < 0 ? ', hyzer' : ', anhyzer' : '')}`}`, 'mot');
     const nere = gang(() => { if (x.inn) ctx.sfx('kedja'); else if (x.tree) ctx.sfx('trad'); }), film = !x.putt && !!x.tx && x.tx !== 'hopputt' && hyp(x.from[0] - x.to[0], x.from[1] - x.to[1]) > 12 * C.g, o = { who: r.id, col: r.col, im: null, quick: !film, film, look: ser(boll), fh: x.fh || 0, an: x.an || 0, tx: x.tx || '', nere }, klar = en(() => { nere(); sedda++; discar(); stall(); then(); hans(x, r); }); hopp = klar; if (film) later(() => { if (hopp === klar) ctx.whoosh(); }, 560); else ctx.whoosh();
@@ -400,19 +400,21 @@ const Runda = ctx => {
   const faltkast = (r, gult) => {
     kalibra(); steget('sving'); if (r.rent) ctx.sfx('rent'); ctx.buzz(r.rent ? [12, 30, 24] : 10); Banvy.svaj(null); ctx.s.seen.k9 = Math.min(9, (ctx.s.seen.k9 || 0) + 1); M.dom = r.rent ? ['Rent kast!', '', 'p'] : omSlapp(); ord(r.rent ? '<b>Rent kast</b>' : cell(omKraft()) + cell(M.dom), r.rent ? 'rent' : 'dom'); cad('', ''); aterst(0);
     R.pt.kastat(r, gult, q.d); tranad(); M.t1 = performance.now(); M.kast = [r, null]; };
+  // Fältkampen: nästa uppgift på samma fält. o: { h, L, ph, flaggor, valj }, där valj(C) ger disc, hand och vinkel att börja med
+  const nytt = (o, forst) => { const f = () => { R.holes = [o.h]; R.L = o.L; R.pos = [0, 0]; R.left = o.L.D; Banvy.hole({ L: o.L, h: o.h, no: '', flaggor: o.flaggor, ph: o.ph }); C = Kast.ctx(R); sikta({ ...o.valj(C), to: [0, o.L.D], flyttat: 0 }); if (o.sen) o.sen(); }; if (!forst) { steget(''); return byt(f); } oppna({ pt: o.pt, k: 0, holes: [o.h], L: o.L, h: 0, card: [], mates: [], n: 0, strokes: 0, pos: [0, 0], ruff: 0, left: o.L.D, sta: [...G.STA] }); f(); };
   const igen = () => { const [r] = M.kast; if (r && !r.ob) Banvy.ligg({ x: r.end[0], y: r.end[1], im: bild(q.d.id) }); sikta(q); }; // tillbaka till plattan med samma disc, hand och vinkel
   const valjDisc = id => { if (!falt() || !G.DISC[id]) return; if (fas === 'sikta') valj({ d: G.DISC[id] }); else if (/klar|flyg|sving/.test(fas)) later(() => valjDisc(id), 200); };
 
   // ---------- Varje bildruta ----------
   const frame = () => {
     if (!R) return; const n = performance.now();
-    if (fas === 'ladda') { lage(n); const f = Kast.fly(C, P.q, Math.max(.06, M.p), M.e, P.p, 20), z = Math.max(0, M.zon); Banvy.sats('ladda', M.p); Banvy.svaj({ pts: f.pts, hit: f.hit, inn: f.inn, end: f.end, f: z, ute: M.i && M.zon < 0, vis: M.o.vis }); }
+    if (fas === 'ladda') { lage(n); const f = Kast.fly(C, P.q, Math.max(.06, M.p), M.e, P.p, 20), z = Math.max(0, M.zon); Banvy.sats('ladda', M.p); Banvy.svaj({ pts: f.pts, hit: f.hit >= 0 && C.L.trees[f.hit].mal ? -1 : f.hit, inn: f.inn, end: f.end, f: z, ute: M.i && M.zon < 0, vis: M.o.vis }); }
     else if (fas === 'sikta' && P && !P.fel && n - luckT > 90) { lucka(); caddien(); }
     else if (fas === 'sving') { const z = (n - M.t1) / 210; Banvy.sats('slapp', Math.max(0, M.p1 * (1 - z))); if (z >= 1) ivag(); }
     else if (fas === 'putta') { pricken(n); Banvy.sats('putt', Math.min(1, (n - M.t0) / 480) * .8); }
     else if (fas === 'av') { M.r = M.p1 * Math.max(0, 1 - (n - M.t1) / 220); if (n - M.t1 > 380) { vila(); steget('sikta'); vantar(); } }
     Banvy.frame(n); matare(n);
   };
-  return { start, resume, stop, accept, send, frame, uppifran, plats: x => x.vt ? Varld.ID[x.vt].namn : ctx.locName(x.k), tavling, putta, falt: oppnaFaltet, igen, valj: valjDisc, fest: stor => { if (R && M.kast) Banvy.fest(M.kast[0].end, stor); }, visa: visaPutt, facit: facitruta, ropa: (...a) => rop(...a), get on() { return !!R; }, get state() { return R; }, get prov() { return { M, C, P, U, q, fas, ner, upp, dra, satt, spel, boll, L: LANGD() }; } };
+  return { start, resume, stop, accept, send, frame, uppifran, plats: x => x.vt ? Varld.ID[x.vt].namn : ctx.locName(x.k), tavling, putta, falt: oppnaFaltet, nytt, sluta: () => R && stop(), igen, valj: valjDisc, fest: stor => { if (R && M.kast) Banvy.fest(M.kast[0].end, stor); }, visa: visaPutt, facit: facitruta, ropa: (...a) => rop(...a), get on() { return !!R; }, get state() { return R; }, get prov() { return { M, C, P, U, q, fas, ner, upp, dra, satt, spel, boll, L: LANGD() }; } };
 };
 
