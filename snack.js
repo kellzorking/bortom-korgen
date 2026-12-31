@@ -412,6 +412,25 @@ const SNACK = {
       [['robin', 'Liam undrar om ni kan spela lika i morgon också.'], ['hoch', 'Det är svårare än det ser ut. Men jag kan visa honom ett kortknep.']],
     ],
   },
+  // William lånar Patriks telefon, och frågar inte först. Samma sak som för Liam
+  william: {
+    s: [
+      [['william', 'HEJ DET ÄR WILLIAM! Jag har pappas mobil!'], ['patrik', 'Var är min mobil? Och var är mina glasögon?'], ['william', 'Jag har dom med!']],
+      [['william', 'Jag förlorade men jag sprang hela banan TVÅ GÅNGER!'], ['tobias', 'Banan är tre kilometer.'], ['william', 'Då sprang jag sex!']],
+      [['patrik', 'Vi är hemma nu. William är fortfarande igång.'], ['dady', 'När brukar han somna?'], ['patrik', 'I mars.']],
+      [['discking', 'Vem har skrivit GODIS fyrtio gånger i chatten?'], ['william', 'Fyrtioen!']],
+    ],
+    f: [
+      [['william', 'JAG VANN! Ni behöver inte räkna efter!'], ['tobias', 'Jag räknar efter.'], ['william', 'PAPPA! TOBIAS RÄKNAR EFTER!']],
+      [['patrik', 'Min son vann. Jag såg varenda kast.'], ['robin', 'Du ser inte ens korgen.'], ['patrik', 'Jag HÖRDE varenda kast.']],
+      [['william', 'Jag vann och fick EN HEL PÅSE godis!'], ['hoch', 'Oj. Hur mycket är kvar?'], ['william', 'Påsen.']],
+      [['theo', 'Grattis. Men på trean fick du fem. Du skrev fyra.'], ['william', 'Det var vinden.']],
+    ],
+    l: [
+      [['william', 'Det blev lika! Jag har kollat kortet flera gånger.'], ['patrik', 'Med penna?'], ['william', 'Kanske.']],
+      [['william', 'Lika! Då avgör vi vem som är först till bilen!'], ['robin', 'Jag är redan trött.'], ['william', 'DÅ VANN JAG!']],
+    ],
+  },
   // Duellerna mot Bergman (10), Fredde (11) och Mullvaden (12). satte, miss: ditt kast. hans, hansmiss: deras kast. prat: när du dröjer. sar: särkast. vann, forl: hur det gick för dem
   duell: {
     10: {

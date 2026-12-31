@@ -28,7 +28,7 @@ const Nyar = ctx => {
   };
 
   // ---------- Rutan ----------
-  const folk = () => ['liam', '', 'theo'].map(id => `<img src="${Figur.pic(id ? Rivaler.ID[id].look : ctx.look5(), 'all', 420)}" alt="">`).join('');
+  const folk = () => ['liam', 'william', '', 'theo'].map(id => `<img src="${Figur.pic(id ? Rivaler.ID[id].look : ctx.look5(), 'all', 420)}" alt="">`).join('');
   const visa = (disc, after) => ctx.show(`<div class="nyar"><canvas aria-hidden="true"></canvas><div class="ny-t"><h2 tabindex="-1" autofocus>Gott nytt år<b>2027</b></h2>${disc ? `<div class="ny-d">${ctx.look(D.id)}</div><p><b>Nyårsdiscen är din!</b> Den flyger 175 till 185 meter, längre än alla andra. Den ligger i bagen och i din hand.</p>` : '<p>Tryck på himlen, så smäller det!</p>'}</div><div class="ny-f">${disc ? '' : `<div class="ny-g">${folk()}</div>`}${disc ? `<button class="go wide" type="button" data-flt="${D.id}">Kasta den på fältet</button><button class="go alt wide" data-close type="button">Stäng</button>` : '<button class="go wide" data-close type="button">Gott nytt år!</button>'}</div></div>`, x => himmel(x.querySelector('canvas')), after);
   const dags = (d = new Date()) => d >= new Date(2026, 11, 31) && d < new Date(2027, 0, 11);
   const koll = () => { const s = ctx.s; if (s.seen.ny27 || !dags()) return; s.seen.ny27 = 1; ctx.save(); visa(); }; // en gång per spelare, från nyårsafton till och med den tionde januari

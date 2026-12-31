@@ -78,8 +78,8 @@ const Serie = (() => {
   const resa = (s, l, id) => { const a = (SNACK.resa[id] || []).filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem))); if (!a.length || s.nytt['vt' + id]) return; s.nytt['vt' + id] = 1; for (const [vem, rad] of a[Math.floor(Math.random() * a.length)]) sag(l, vem, rad); };
   // Du har träffat ett proffs på Världstouren, se SNACK.proffs. En gång per proffs
   const proffs = (s, l, id) => { const a = (SNACK.proffs[id] || []).filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem))); if (!a.length || s.nytt['pro' + id]) return; s.nytt['pro' + id] = 1; for (const [vem, rad] of a[Math.floor(Math.random() * a.length)]) sag(l, vem, rad); };
-  // Du har mött Liam, se SNACK.liam. Varje samtal högst en gång
-  const liam = (s, l, typ) => { const a = SNACK.liam[typ].map((t, i) => ['li' + typ + i, t]).filter(([k, t]) => !s.nytt[k] && t.every(([vem]) => vem === 'liam' || l.mot.includes(vem))); if (!a.length) return; const [k, t] = a[Math.floor(Math.random() * a.length)]; s.nytt[k] = 1; for (const [vem, rad] of t) sag(l, vem, rad); };
+  // Du har mött Liam eller William, se SNACK.liam och SNACK.william. Varje samtal högst en gång
+  const barn = (s, l, id, typ) => { const a = SNACK[id][typ].map((t, i) => [id.slice(0, 2) + typ + i, t]).filter(([k, t]) => !s.nytt[k] && t.every(([vem]) => vem === id || l.mot.includes(vem))); if (!a.length) return; const [k, t] = a[Math.floor(Math.random() * a.length)]; s.nytt[k] = 1; for (const [vem, rad] of t) sag(l, vem, rad); };
   const nagon = (l, ej, r = Math.random) => { const a = l.mot.filter(id => !ej.includes(id)); return a[Math.floor(r() * a.length)]; };
   const utmana = (l, namn) => { if (l.o < l.mot.length) { const id = l.mot[l.o]; sag(l, id, valj(l, SNACK[id].ut), { k: namn(l.ks[l.o]) }); } };
   const borja = (l, namn) => { const a = nagon(l, [l.mot[0]]), b = nagon(l, [l.mot[0], a]); for (const id of [a, b]) sag(l, id, valj(l, SNACK[id].st)); utmana(l, namn); };
@@ -110,7 +110,7 @@ const Serie = (() => {
   const valjBana = (l, k, namn) => { const d = l.sl.d, i = slPar(l).findIndex(p => p.includes('me')), t = `Jag väljer ${namn(k)}.`, x = l.chat.find(x => x[2] === 'bana' + d); l.sl.k[d - 1][i] = k; if (x) x[1] = t; else { l.chat.push(['me', t, 'bana' + d]); l.ny++; } }; // byter man sig ändras raden i chatten
   const valj2 = (l, a) => { const t = valj(l, a.map(x => x[1])); return a.find(x => x[1] === t); };
   const slutsnack = l => { const [g] = placering(l); if (g !== 'me') sag(l, g, valj(l, SNACK[g].gu)); else for (const [id, t] of blanda(SNACK.guld, Math.random).slice(0, 3)) sag(l, id, t); };
-  return { KLASS, ny, ok, par, nu, runda, fro, ms, mate, hash, ovriga, tabell, pris, VINST, give, borja, svara, prata, slutsnack, slag, stor, SL, ETTA, HEJA, slPar, slOk, slutspel, ovrigaSl, klarSl, placering, heja, valjBana, bokfor, mina, nyhet, resa, proffs, liam };
+  return { KLASS, ny, ok, par, nu, runda, fro, ms, mate, hash, ovriga, tabell, pris, VINST, give, borja, svara, prata, slutsnack, slag, stor, SL, ETTA, HEJA, slPar, slOk, slutspel, ovrigaSl, klarSl, placering, heja, valjBana, bokfor, mina, nyhet, resa, proffs, barn };
 })();
 
 const Liga = ctx => {
@@ -237,7 +237,7 @@ const Liga = ctx => {
   const nyhet = () => { const l = L(); if (l && (l.nr > 1 || l.o) && Serie.nyhet(ctx.s, l)) ctx.save(); }; // körs varje sekund, men gör något högst en gång om dagen. Den som är ny i ligan får spela sin första match först
   const resa = id => { const l = L(); if (l && !l.klar) { Serie.resa(ctx.s, l, id); ctx.save(); } };
   const proffs = id => { const l = L(); if (l && !l.klar) { Serie.proffs(ctx.s, l, id); ctx.save(); } };
-  const liam = typ => { const l = L(); if (l && !l.klar) { Serie.liam(ctx.s, l, typ); ctx.save(); } };
-  return { html, sig, paint, done, wo, nyhet, resa, proffs, liam, get prick() { const l = L(); return top() > 0 && (!ctx.s.seen.liga || !!l && l.ny > 0); }, get pausad() { return !!pausad(); }, get dag() { const l = L(); return l ? l.o + 1 : 0; }, get mot() { const l = L(), id = l && Serie.nu(l).id; return id ? kort(id) : ''; } };
+  const barn = (id, typ) => { const l = L(); if (l && !l.klar) { Serie.barn(ctx.s, l, id, typ); ctx.save(); } };
+  return { html, sig, paint, done, wo, nyhet, resa, proffs, barn, get prick() { const l = L(); return top() > 0 && (!ctx.s.seen.liga || !!l && l.ny > 0); }, get pausad() { return !!pausad(); }, get dag() { const l = L(); return l ? l.o + 1 : 0; }, get mot() { const l = L(), id = l && Serie.nu(l).id; return id ? kort(id) : ''; } };
 };
 if (typeof module !== 'undefined') module.exports = Serie;

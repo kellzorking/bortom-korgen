@@ -69,7 +69,7 @@ const Tavla = ctx => {
       <p>${rec === undefined ? '' : `Ditt rekord är ${rel(rec)}. `}${ctx.van().rekrad(sel, size)}${nx < 5 ? `<b>${G.MEDAL[nx]}</b> kräver ${rel(G.GOAL[size][nx])} och ger ${G.medGive(size, nx).join(' och ')}.` : 'Du har alla fyra medaljerna här.'}</p>${acepott()}</div>`;
   };
 
-  // ---------- Gänget: de elva motståndarna, och Liam ----------
+  // ---------- Gänget: de elva motståndarna, och Liam och William ----------
   const staplar = r => `<div class="tv-s">${['Längd', 'Linje', 'Putt'].map((n, i) => `<span role="img" aria-label="${n} ${r.bar[i]} av 5">${n}<u>${[1, 2, 3, 4, 5].map(q => `<i class="${q <= r.bar[i] ? 'on' : ''}"></i>`).join('')}</u></span>`).join('')}</div>`;
   const hist = id => { const { w, l } = Rivaler.rec(ctx.s, id); return mot(id) + (w + l ? `, inbördes\u00a0${w}–${l}` : ''); }; // hela historien i en mening
   const inbordes = id => { const { w, l } = Rivaler.rec(ctx.s, id); return w + l ? `, ${w}–${l}` : ''; };
