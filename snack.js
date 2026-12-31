@@ -431,6 +431,24 @@ const SNACK = {
       [['william', 'Lika! Då avgör vi vem som är först till bilen!'], ['robin', 'Jag är redan trött.'], ['william', 'DÅ VANN JAG!']],
     ],
   },
+  wiggo: {
+    s: [
+      [['wiggo', 'Räknas inte. Domaren var emot mig.'], ['tobias', 'Det finns ingen domare.'], ['wiggo', 'Exakt!!']],
+      [['patrik', 'Wiggo sitter i bilen och vägrar säga hej då.'], ['wiggo', 'Jag säger hej då till alla utom EN.'], ['hoch', 'Gissa vem.']],
+      [['wiggo', 'Jag tröttnade på hål två. Annars hade ni sett.'], ['robin', 'Hål två? Där brukar jag också tröttna.'], ['wiggo', 'Du är typ hundra år.'], ['robin', 'Känns så.']],
+      [['wiggo', 'Ingen hejade på mig. Det är därför.'], ['dady', 'Vi klappade på sexan.'], ['wiggo', 'Det var EN mygga.']],
+    ],
+    f: [
+      [['wiggo', 'Vann. Skicka inga blommor, skicka pizza.'], ['tommy', 'Hoppsan! Jag har en burk kvar!'], ['patrik', 'Nej tack, Tommy. Han ska sova någon gång.']],
+      [['wiggo', '😛'], ['wiggo', '😛😛😛'], ['discking', 'Är det allt du har att säga?'], ['wiggo', '😛']],
+      [['patrik', 'Bara forehand, hela vägen. Precis som jag lärde honom.'], ['wiggo', 'Pappa du kastade i en buske.'], ['patrik', 'Jag visade var busken var.']],
+      [['wiggo', 'Vill någon ha en autograf?'], ['theo', 'Nej.'], ['wiggo', 'Du får två.']],
+    ],
+    l: [
+      [['wiggo', 'Lika?? Vi tar straffar. Jag har boll med mig.'], ['jonssons', 'Du har alltid boll med dig.'], ['wiggo', 'Därför vinner jag alltid.']],
+      [['wiggo', 'Oavgjort. Pinsamt för er allihop.'], ['lars', 'Vi var inte med.'], ['wiggo', 'Ännu pinsammare.']],
+    ],
+  },
   // Duellerna mot Bergman (10), Fredde (11) och Mullvaden (12). satte, miss: ditt kast. hans, hansmiss: deras kast. prat: när du dröjer. sar: särkast. vann, forl: hur det gick för dem
   duell: {
     10: {

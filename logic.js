@@ -214,6 +214,8 @@ const G = (() => {
   DISCS.push({ id: 'x' + DISCS.length, i: DISCS.length, name: 'Gott nytt år', kn: 'Nyår', brand: '', slot: 'd', rar: 3, fl: [15, 7, -1, 1], hue: 46, text: 'Smäller av på tolvslaget och landar nästa år.', pro: 'nyar', nyar: 1, xl: 32.1, tak: 185 });
   // Williams tre, från ett märke som döper sina discar efter godis och annat gott. Läggs efter nyårsdiscen, för platsen i listan får aldrig ändras
   vinsten('william', 318, [['Popcorn', '', 'p', 3, 3, 0, 1, 'Studsar om man inte lägger på locket.'], ['Soda', '', 'f', 7, 5, -2, 1, 'Skaka inte före användning.'], ['Vanilla', '', 'd', 11, 6, -2, 1, 'Len hela vägen ut. Slut innan någon annan hann smaka.']]);
+  // Wiggos tre: taktik, instinkt och en lagkapten, som i fotboll
+  vinsten('wiggo', 196, [['Tactic', 'M', 'p', 4, 2, 0, 3, 'Går dit den ska, för det är bestämt i omklädningsrummet.'], ['Instinct', 'M', 'f', 7, 5, 0, 2, 'Kastas utan att tänka. Det passar tonåringar.'], ['Captain', 'T', 'd', 13, 5, -2, 2, 'Bär bindeln och tar alla straffar.']]);
   const DISC = Object.fromEntries(DISCS.map(d => [d.id, d])), VANL = DISCS.filter(d => !d.av && !d.pro), VINST = id => DISCS.filter(d => d.av === id); // VANL: discarna som går att hitta och köpa. VINST: motståndarens tre, i nivåordning
   const MAKARE = { 'PA-3': 'Prodigy', Triceratops: 'Dino Discs', Diplodocus: 'Dino Discs', Tyrannosaurus: 'Dino Discs', Popcorn: 'Clash Discs', Soda: 'Clash Discs', Vanilla: 'Clash Discs', Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
   const COPIES = [1, 2, 4, 8, 16, 32]; // exemplar som krävs för nivå 1..6
@@ -264,7 +266,7 @@ const G = (() => {
   const somForra = s => { let n = 0; for (const r of valbara(s)) if (s.tforr[r] && taKort(s, r, s.tforr[r])) n++; return n; };
   const stilPoang = s => { const p = { a: 0, l: 0, s: 0 }; for (const r in s.takt) p[s.takt[r]]++; return p; };
   // Ibland kommer någon ur gänget förbi, någon man har mött på banorna. gast: { id, typ, t }, där t är sekunder kvar
-  const GAST = { patrik: 'zon', robin: 'vaska', jonssons: 'arm', tobias: 'svit', dady: 'svit', hoch: 'ace', discking: 'arm', sebbe: 'arm', theo: 'ace', lars: 'vind', tommy: 'lag', liam: 'jubel', william: 'vind' }, GTID = 45;
+  const GAST = { patrik: 'zon', robin: 'vaska', jonssons: 'arm', tobias: 'svit', dady: 'svit', hoch: 'ace', discking: 'arm', sebbe: 'arm', theo: 'ace', lars: 'vind', tommy: 'lag', liam: 'jubel', william: 'vind', wiggo: 'arm' }, GTID = 45;
   const gaster = s => Object.keys(GAST).filter(id => motM(s, id) > 0), gastar = (s, typ) => s.gast.t > 0 && s.gast.typ === typ;
   const taGast = (s, id) => { const typ = GAST[id]; s.gast = { id, typ, t: /zon|arm|svit|ace|lag/.test(typ) ? GTID * (1 + dust(s, 'van')) : 0 }; s.finds++; s.sfynd++; s.steps++; if (typ === 'vind') { const t = Math.round(30 * vindTid(s)); s.rush = Math.max(s.rush, t); return { typ, t }; } if (typ === 'jubel') { s.streak += 5; return { typ }; } if (typ === 'vaska') return { typ, got: earn(s, Math.max(cps(s) * 180, tapBase(s) * 50) * slotMul(s, 'm')) }; return { typ, t: s.gast.t }; };
   const VIND = 300, VINDT = 30; // sekunder mellan två medvindar från Vindflöjeln
@@ -272,7 +274,7 @@ const G = (() => {
 
   // ---------- Märken: vart och ett ger +2 % på allt ----------
   const sum = a => a.reduce((x, y) => x + y, 0);
-  const BARN = ['liam', 'william']; // de två som man bara möter i matcher räknas inte in i hela gänget
+  const BARN = ['liam', 'william', 'wiggo']; // de tre som man bara möter i matcher räknas inte in i hela gänget
   const vunSum = s => sum(Object.values(s.vun)); // discar man har vunnit av motståndarna
   const motM = (s, id) => { const x = s.mot[id] || {}; return (x.w || 0) + (x.l || 0) + (x.t || 0); }, motW = (s, id) => (s.mot[id] || {}).w || 0, motSum = s => sum(Object.values(s.mot).map(x => x.n || 0)), sumW = s => sum(Object.values(s.mot).map(x => x.w || 0)), sumL = s => sum(Object.values(s.mot).map(x => x.l || 0)); // vinster mot en motståndare, och slagna nivåer sammanlagt
   const BADGES = [
@@ -398,7 +400,7 @@ const G = (() => {
     // tillagda i version 28
     ['Nio uppgifter', 'Kasta klart en fältkamp', s => s.fkn >= 1],
     ['Fältguld', 'Ta guld i Fältkampen, 800 poäng', s => s.fkb >= 800],
-    ['Herre på fältet', 'Slå alla tretton i gänget i Fältkampen', s => Object.keys(FALTREK).every(id => s.fkw[id])],
+    ['Herre på fältet', 'Slå alla fjorton i gänget i Fältkampen', s => Object.keys(FALTREK).every(id => s.fkw[id])],
     // tillagda i version 29
     ['Stjärnögd', 'Tänd tio stjärnor på himlen', s => tanda(s) >= 10],
     ['Astronom', 'Tänd 40 stjärnor på himlen', s => tanda(s) >= 40],
@@ -409,6 +411,9 @@ const G = (() => {
     // tillagda i version 30
     ['Full fart', 'Spela tre matcher mot William', s => motM(s, 'william') >= 3],
     ['Falköga', 'Kom på William med att fuska tio gånger', s => (s.seen.wf || 0) >= 10],
+    // tillagda i version 31
+    ['Hejaklacken', 'Heja på Wiggo tio gånger', s => (s.seen.wh || 0) >= 10],
+    ['Familjedag', 'Spela mot Patrik, William och Wiggo', s => ['patrik', 'william', 'wiggo'].every(id => motM(s, id))],
   ].map(([name, text, ok], i) => ({ id: 'b' + i, name, text, ok }));
 
   // ---------- Garderoben: varje plagg är belöningen för en prestation ----------
@@ -459,6 +464,7 @@ const G = (() => {
     ['pilsner', 't', 'Pilsnertröja', 'Ta tre stjärnor mot Bergman', s => s.stars[10] || 0, 3, 'Skummet sitter där det ska. Till skillnad från i verkligheten.'], ['dart', 't', 'Dartskjorta', 'Ta tre stjärnor mot Fredde', s => s.stars[11] || 0, 3, 'Med lågor. Bullseye sitter på bröstet.'],
     ['ax', 'h', 'Axkeps', 'Ta tre stjärnor mot Mullvaden', s => s.stars[12] || 0, 3, 'Ett ax på framsidan. Det gror inte, men man kan hoppas.'],
     ['godis', 't', 'Godiströja', 'Spela en match mot William', s => motM(s, 'william'), 1, 'Strösslet är tryckt. William har kollat, flera gånger.'],
+    ['fotboll', 't', 'Matchtröja', 'Spela en match mot Wiggo', s => motM(s, 'wiggo'), 1, 'Nummer tio. Frågar du Wiggo är det nummer ett.'],
   ].map(([id, slot, name, how, have, goal, text, tier], i) => ({ id, i, slot, name, how, have, goal, text, tier: tier || (how ? .5 : 0), shop: tier ? tier - 1 : -1 }));
   const CLOTH = Object.fromEntries(CLOTHES.map(p => [p.id, p])), BARE = { h: '', t: 't0', b: 'b0', s: 's0', x: '' };
   const owns = (s, id) => !!s.own[id] || CLOTH[id].tier === 0, nOwn = s => Object.keys(s.own).length, extras = s => CLOTHES.filter(p => p.tier === .5 && s.own[p.id]).length;
@@ -684,7 +690,7 @@ const G = (() => {
   // Kastarmen tränas på öppna fältet. Varje nivå ger en procent längre kast, och räknas i samma rundor som inkastade discar
   const ARM = [20, 60, 130, 240, 400, 620, 920, 1300], armNiva = s => ARM.filter(x => s.fap >= x).length, armMul = s => 1 + .01 * armNiva(s); // poäng som krävs per nivå
   // Gängets längsta kast på fältet: [meter, disc]. Räknade på hur långt var och en kastar i rivaler.js
-  const FALTREK = { liam: [80.9, 'x26'], william: [86.3, 'x30'], dady: [88.4, 'x25'], lars: [94.6, 'x0'], tommy: [104.2, 'x5'], theo: [109.7, 'x5'], tobias: [115.2, 'x0'], patrik: [120.6, 'x5'], robin: [123.9, 'x5'], hoch: [125.8, 'x5'], discking: [133.7, 'x5'], sebbe: [138.5, 'x5'], jonssons: [149.3, 'x18'] }, faltBest = s => Math.max(0, ...Object.values(s.fpb));
+  const FALTREK = { liam: [80.9, 'x26'], william: [86.3, 'x30'], wiggo: [96.4, 'x0'], dady: [88.4, 'x25'], lars: [94.6, 'x0'], tommy: [104.2, 'x5'], theo: [109.7, 'x5'], tobias: [115.2, 'x0'], patrik: [120.6, 'x5'], robin: [123.9, 'x5'], hoch: [125.8, 'x5'], discking: [133.7, 'x5'], sebbe: [138.5, 'x5'], jonssons: [149.3, 'x18'] }, faltBest = s => Math.max(0, ...Object.values(s.fpb));
   const slit = (s, id, rent) => { if (s.discs[id]) s.wear[id] = (s.wear[id] || 0) + (rent ? 5 : 2); }; // ett släpp i det gula på banan kastar in discen
   const DYE_COST = 3;
   const dyeFree = s => !s.dyes;
@@ -717,6 +723,7 @@ const G = (() => {
   const jumpOpen = s => s.side > 0 || s.maxKast >= 90;
   const jumpBas = s => (dust(s, 'resen') ? 1.5 : 1) * (5 + 2 * s.side + 2 * dust(s, 'extra') + Math.floor(Math.max(0, s.kast - jumpAt(s)) / 5) + Math.floor(starSum(s) / 10)), jumpGain = s => stoftFor(s, jumpBas(s));
   const WORLDS = ['', 'Spegelvärlden', 'Neonvärlden', 'Guldvärlden', 'Skuggvärlden'];
+  const mir = s => s.side % 2 === 1 && !s.seen.ratt; // varannan värld är spegelvänd, om man inte har bett om att få bilden rättvänd
   const worldName = n => WORLDS[n] || 'Värld ' + (n + 1);
   const SIDEX = 5, WCOST = 60;
   // Varje värld har en egen regel. Den gäller från och med den världen, så reglerna blir fler ju längre man kommer
@@ -823,7 +830,7 @@ const G = (() => {
     v: 1, chains: 0, run: 0, total: 0, kast: 0, maxKast: 0, crew: CREW.map(() => 0), ups: {},
     discs: {}, bag: { d: [], f: [], m: [], p: [] }, hand: '', wear: {}, dyed: {}, pok: 0, spent: 0, perks: {}, badges: {},
     taps: 0, perf: 0, aces: 0, streak: 0, bestStreak: 0, finds: 0, seasons: 0, time: 0, seasonTime: 0,
-    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1, v26: 1, v27: 1, v28: 1, v29: 1, v30: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
+    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1, v26: 1, v27: 1, v28: 1, v29: 1, v30: 1, v31: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
     steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {}, him: { p: {}, nu: '', f: 0, r: 0, tot: 0, n: 300, ap: 1, tk: 1, o: -1, v: 0, m: '' },
     rec: {}, rounds: 0, chal: 0, chalW: 0, roundDay: '', nick: '', shop: {}, mix: 0, back: 0, gave: 0, got: {},
     own: {}, fit: { ...BARE }, pin: {}, me: { ...ME0 }, birds: 0, races: 0, worst: 0, obs: 0, longOff: 0, rank: 0,
@@ -867,7 +874,7 @@ const G = (() => {
     }
     if (!s.discs[s.hand]) s.hand = Object.keys(s.discs)[0] || '';
     for (const id in s.own) if (!CLOTH[id]) delete s.own[id]; for (const k of PARTS) { const p = CLOTH[s.fit[k]]; if (!p || p.slot !== k || !owns(s, p.id)) s.fit[k] = BARE[k]; } s.me = cleanMe(s.me); if (!SHOPS[s.q.dress]) delete s.q.dress; if (!runOk(s.rund)) s.rund = {}; for (const id in s.mot) { const x = s.mot[id] || {}; s.mot[id] = { w: +x.w || 0, l: +x.l || 0, n: Math.min(3, +x.n || 0), ...(x.t > 0 ? { t: Math.floor(+x.t) } : 0) }; }
-    for (const id of BARN) { const n = (s.mot[id] || {}).n || 0; let k = s.vun[id] || 0; while (k < n && s.discs[VINST(id)[k].id]) k++; if (k) s.vun[id] = k; } // en telefon med en äldre utgåva känner inte Liam eller William och glömmer hur många discar man har vunnit av dem
+    for (const id of BARN) { const n = (s.mot[id] || {}).n || 0; let k = s.vun[id] || 0; while (k < n && s.discs[VINST(id)[k].id]) k++; if (k) s.vun[id] = k; } // en telefon med en äldre utgåva känner inte Liam, William eller Wiggo och glömmer hur många discar man har vunnit av dem
     if (raw.boss === undefined && ['patrik', 'robin', 'jonssons', 'tobias'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // den som redan hade öppnat sista bossen har honom kvar
     if (!s.seen.theo && ['patrik', 'robin', 'jonssons', 'tobias', 'dady', 'hoch', 'discking'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // samma sak för den som hade slagit alla innan Theo kom i version 13
     if (!s.seen.lars && ['patrik', 'robin', 'jonssons', 'tobias', 'dady', 'hoch', 'discking', 'theo'].every(id => (s.mot[id] || {}).n > 0)) s.boss = 1; // och innan Lars och Tommy kom i version 18
@@ -1107,7 +1114,7 @@ const G = (() => {
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
     RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
     SHOPS, PARTS, PART, CLOTHES, CLOTH, BARE, owns, nOwn, extras, topTier, cloth, wornSet, wornFrom, dressed, wearDress, wearRandom, newTitle, setHave, wearIt, wearSet, checkFit, nearest, TITLES, level, titleOf, lookOf, packLook, readLook, MEN,
-    WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, worldName, SIDEX, DUST, DUSTS, GRENAR, MITT, LANK, GRANN, FLEST: DUST.length - GRENAR.length, POL, POLKRAV, TIOX, tior, grenN, last, nas, vagen, vagPris, buyVag, lagt, farOm, omTrad, dust, buyDust, tanda, stoft, stoftFor, stoftX, fallGap, taFall, fallBorta, PROV, PROVA, PROVP, provar, provN, provSum, provOppen, PROVKRAV, sasStoft, provSyns, provMal, provStart, provAvbryt, provKoll, jump, rushX,
+    WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, mir, worldName, SIDEX, DUST, DUSTS, GRENAR, MITT, LANK, GRANN, FLEST: DUST.length - GRENAR.length, POL, POLKRAV, TIOX, tior, grenN, last, nas, vagen, vagPris, buyVag, lagt, farOm, omTrad, dust, buyDust, tanda, stoft, stoftFor, stoftX, fallGap, taFall, fallBorta, PROV, PROVA, PROVP, provar, provN, provSum, provOppen, PROVKRAV, sasStoft, provSyns, provMal, provStart, provAvbryt, provKoll, jump, rushX,
     fmt, fmtLen, fmtT, POKB };
 })();
 if (typeof module !== 'undefined') module.exports = G;

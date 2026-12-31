@@ -1,7 +1,7 @@
 // Bortom korgen – miniturneringen: två banor, nio hål på varje och sex spelare: du och fem ur gänget. Lägst sammanlagt slagtal vinner.
 // Kasten spelas i runda.js. Här finns kortet i fliken Tävla, lottningen, pausen mellan ronderna, särspelet och prisutdelningen.
 const Turnering = ctx => {
-  const { ALLA, ID } = Rivaler, { fmt } = G, rel = G.relTxt, IDS = t => ['me', ...(t.falt || Rivaler.GAMLA)], sum = a => a.reduce((x, y) => x + y, 0), mir = () => ctx.s.side % 2 === 1;
+  const { ALLA, ID } = Rivaler, { fmt } = G, rel = G.relTxt, IDS = t => ['me', ...(t.falt || Rivaler.GAMLA)], sum = a => a.reduce((x, y) => x + y, 0), mir = () => G.mir(ctx.s);
   const TAL = ['noll', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'], ORD = ['', 'etta', 'tvåa', 'trea', 'fyra', 'femma', 'sexa'];
   const slag = n => (TAL[n] || n) + ' slag', stor = x => x[0].toUpperCase() + x.slice(1), nr = n => n + (n < 3 ? ':a' : ':e'), och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || '';
   const namn = id => id === 'me' ? 'Du' : ID[id].name, kort = id => id === 'me' ? 'Du' : ID[id].short, utse = id => id === 'me' ? ctx.look5() : ID[id].look;

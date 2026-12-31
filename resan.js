@@ -151,7 +151,7 @@ const Resan = ctx => {
   // ---------- Någon ur gänget kommer förbi ----------
   const HEJ = {
     patrik: ['Patrik tar av sig glasögonen', 'Då ser det gula mycket bredare ut'], robin: ['Robin hade tur igen', 'En hel discväska låg mitt på stigen'], jonssons: ['Jonssons visar hur man får ut dem', 'Dina kast ger ×3'], tobias: ['Tobias räknar högt åt dig', 'Sviten går inte att bryta'], dady: ['Dady återställer ordningen', 'Sviten går inte att bryta'], hoch: ['Hoch drar ett kort ur ärmen', 'Fem gånger större chans på ace'],
-    discking: ['Discking håller i tröjan', 'Dina kast ger ×3'], sebbe: ['Sebbe nickar åt ditt upplägg', 'Dina kast ger ×3'], theo: ['Theo vill se en ace', 'Fem gånger större chans på ace'], lars: ['Lars ser åt vilket håll röken går', 'Medvind'], tommy: ['Tommy bjuder laget på en burk', 'Laget ger ×2'], liam: ['Liam hejar så det hörs', 'Fem steg till i sviten'], william: ['William springer förbi i full fart', 'Medvind'],
+    discking: ['Discking håller i tröjan', 'Dina kast ger ×3'], sebbe: ['Sebbe nickar åt ditt upplägg', 'Dina kast ger ×3'], theo: ['Theo vill se en ace', 'Fem gånger större chans på ace'], lars: ['Lars ser åt vilket håll röken går', 'Medvind'], tommy: ['Tommy bjuder laget på en burk', 'Laget ger ×2'], liam: ['Liam hejar så det hörs', 'Fem steg till i sviten'], william: ['William springer förbi i full fart', 'Medvind'], wiggo: ['Wiggo räcker ut tungan åt banan', 'Dina kast ger ×3'],
   };
   const gastbild = id => `<img src="${Figur.pic(Rivaler.ID[id].look, [-24, -100, 48], 160)}" alt="">`;
   const gast = () => { const a = G.gaster(ctx.s); return a.length && !(ctx.s.gast.t > 0) && Math.random() < .14 * (1 + G.dust(ctx.s, 'van')) ? a[Math.floor(Math.random() * a.length)] : ''; };

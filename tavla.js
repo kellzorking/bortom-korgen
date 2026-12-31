@@ -45,7 +45,7 @@ const Tavla = ctx => {
   };
 
   // ---------- Rundorna: välj bana och möt den som spelar där ----------
-  const { ID, ALLA, MOT } = Rivaler, rel = G.relTxt, top = () => G.locOf(ctx.s.maxKast), mir = () => ctx.s.side % 2 === 1, tur = () => ctx.tur(), och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || ''; let sel = null, size = 9;
+  const { ID, ALLA, MOT } = Rivaler, rel = G.relTxt, top = () => G.locOf(ctx.s.maxKast), mir = () => G.mir(ctx.s), tur = () => ctx.tur(), och = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a[a.length - 1] : a[0] || ''; let sel = null, size = 9;
   const laste = id => id === 'sebbe' && !Rivaler.bossOpen(ctx.s), forst = () => { const v = Rivaler.kvar(ctx.s); return v.length > 3 ? 'Slå alla andra först.' : `Slå ${och(v.map(q => q.short))} först.`; }; // forst: de som måste slås före sista bossen
   const falt = () => Rivaler.falt(1 + +G.dayKey().replace(/\D/g, '') % 1e6 * 37 + sel * 977 + ctx.s.r18n * 131); // de fem som är med på 18 hål. Nya fem för varje dag, bana och runda
   const niva = (n, nu) => `<span class="tv-n" role="img" aria-label="Slagen på ${n} av 3 nivåer">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : i === nu ? 'nu' : ''}"></i>`).join('')}</span>`;
@@ -69,7 +69,7 @@ const Tavla = ctx => {
       <p>${rec === undefined ? '' : `Ditt rekord är ${rel(rec)}. `}${ctx.van().rekrad(sel, size)}${nx < 5 ? `<b>${G.MEDAL[nx]}</b> kräver ${rel(G.GOAL[size][nx])} och ger ${G.medGive(size, nx).join(' och ')}.` : 'Du har alla fyra medaljerna här.'}</p>${acepott()}</div>`;
   };
 
-  // ---------- Gänget: de elva motståndarna, och Liam och William ----------
+  // ---------- Gänget: de elva motståndarna, och Liam, William och Wiggo ----------
   const staplar = r => `<div class="tv-s">${['Längd', 'Linje', 'Putt'].map((n, i) => `<span role="img" aria-label="${n} ${r.bar[i]} av 5">${n}<u>${[1, 2, 3, 4, 5].map(q => `<i class="${q <= r.bar[i] ? 'on' : ''}"></i>`).join('')}</u></span>`).join('')}</div>`;
   const hist = id => { const { w, l } = Rivaler.rec(ctx.s, id); return mot(id) + (w + l ? `, inbördes\u00a0${w}–${l}` : ''); }; // hela historien i en mening
   const inbordes = id => { const { w, l } = Rivaler.rec(ctx.s, id); return w + l ? `, ${w}–${l}` : ''; };

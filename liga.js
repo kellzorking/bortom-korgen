@@ -78,8 +78,8 @@ const Serie = (() => {
   const resa = (s, l, id) => { const a = (SNACK.resa[id] || []).filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem))); if (!a.length || s.nytt['vt' + id]) return; s.nytt['vt' + id] = 1; for (const [vem, rad] of a[Math.floor(Math.random() * a.length)]) sag(l, vem, rad); };
   // Du har träffat ett proffs på Världstouren, se SNACK.proffs. En gång per proffs
   const proffs = (s, l, id) => { const a = (SNACK.proffs[id] || []).filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem))); if (!a.length || s.nytt['pro' + id]) return; s.nytt['pro' + id] = 1; for (const [vem, rad] of a[Math.floor(Math.random() * a.length)]) sag(l, vem, rad); };
-  // Du har mött Liam eller William, se SNACK.liam och SNACK.william. Varje samtal högst en gång
-  const barn = (s, l, id, typ) => { const a = SNACK[id][typ].map((t, i) => [id.slice(0, 2) + typ + i, t]).filter(([k, t]) => !s.nytt[k] && t.every(([vem]) => vem === id || l.mot.includes(vem))); if (!a.length) return; const [k, t] = a[Math.floor(Math.random() * a.length)]; s.nytt[k] = 1; for (const [vem, rad] of t) sag(l, vem, rad); };
+  // Du har mött Liam, William eller Wiggo, se SNACK.liam, SNACK.william och SNACK.wiggo. Varje samtal högst en gång
+  const barn = (s, l, id, typ) => { const a = SNACK[id][typ].map((t, i) => [(id === 'wiggo' ? 'wg' : id.slice(0, 2)) + typ + i, t]).filter(([k, t]) => !s.nytt[k] && t.every(([vem]) => vem === id || l.mot.includes(vem))); if (!a.length) return; const [k, t] = a[Math.floor(Math.random() * a.length)]; s.nytt[k] = 1; for (const [vem, rad] of t) sag(l, vem, rad); };
   const nagon = (l, ej, r = Math.random) => { const a = l.mot.filter(id => !ej.includes(id)); return a[Math.floor(r() * a.length)]; };
   const utmana = (l, namn) => { if (l.o < l.mot.length) { const id = l.mot[l.o]; sag(l, id, valj(l, SNACK[id].ut), { k: namn(l.ks[l.o]) }); } };
   const borja = (l, namn) => { const a = nagon(l, [l.mot[0]]), b = nagon(l, [l.mot[0], a]); for (const id of [a, b]) sag(l, id, valj(l, SNACK[id].st)); utmana(l, namn); };
@@ -114,7 +114,7 @@ const Serie = (() => {
 })();
 
 const Liga = ctx => {
-  const { ID } = Rivaler, { fmt } = G, esc = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), rel = G.relTxt, { KLASS, slag, stor } = Serie, U = () => ctx.tur(), $ = id => document.getElementById(id), mir = () => ctx.s.side % 2 === 1, NB = '\u00a0';
+  const { ID } = Rivaler, { fmt } = G, esc = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), rel = G.relTxt, { KLASS, slag, stor } = Serie, U = () => ctx.tur(), $ = id => document.getElementById(id), mir = () => G.mir(ctx.s), NB = '\u00a0';
   const L = () => { const l = ctx.s.liga; if (!Serie.ok(l)) return null; if (l.o >= l.mot.length && !l.klar && !Serie.slOk(l)) Serie.slutspel(ctx.s, l, namn); return l; }, top = () => G.locOf(ctx.s.maxKast), kort = id => id === 'me' ? 'Du' : ID[id].short, utse = id => id === 'me' ? ctx.look5() : ID[id].look, nr = n => n + (n < 3 ? ':a' : ':e'), namn = k => ctx.locName(k); // är serien färdigspelad börjar slutspelet
   const pausad = () => { const x = ctx.s.rund, l = L(); if (!l || x.k === undefined || !x.tur || x.tur.liga !== l.nr) return null; const t = l.sl && l.sl.t; return x.tur.o === Serie.nu(l).steg && (x.tur.sar || 0) === (t ? t.s.length + 1 : 0) ? x : null; }, burk = n => `${n}${NB}${n === 1 ? 'färgburk' : 'färgburkar'}`;
   const ALLT = () => Object.keys(ID), lamna = () => { const K = ctx.K(); if (K.on) K.stop(); ctx.ligan(); };

@@ -57,9 +57,10 @@ const Konto = (() => {
     try { const r = await lagg(w, kvar); if (!k) return; k.dag = dag; lyckat(json, r[0].updateTime, m); }
     catch (e) { if (e.status === 409 || e.status === 404 || e.kod === 'FAILED_PRECONDITION') { klar = false; vantar = true; nasta = 0; } else throw e; }
   };
-  let sist = 0; const push = tvinga => {
+  let sist = 0, igen = false; const push = tvinga => {
     if (!k || !ctx) return; if (redo() && k.lista !== false && Date.now() > nasta) { if (Date.now() - toppT > (k.lista === undefined ? 6e4 : 9e5)) hamtaLista(); else if (k.lista && k.sig !== minRad().sig && (document.hidden || Date.now() - toppL > 2e4)) { toppL = Date.now(); laggRad().catch(() => { }); } } const nu = Date.now(), dolt = document.hidden; if (nu < nasta && !dolt) return; if (vantar || !klar) { if (!fraga && (vantar ? ctx.ledig() : nu - sist > 2e4)) { sist = nu; synka(); } return; }
-    const andrat = marke(ctx.s) !== k.m, tak = dolt ? (andrat ? 0 : 6e4) : andrat ? (tvinga ? 1e4 : 3e4) : 3e5; if (upptagen || nu - sist < tak) return; sist = nu;
+    const andrat = marke(ctx.s) !== k.m, tak = dolt ? (andrat ? 0 : 6e4) : andrat ? (tvinga ? 1e4 : 3e4) : 3e5; if (upptagen && dolt && andrat && !igen) { igen = true; upptagen.finally(() => { igen = false; if (document.hidden) push(); }); } // spelet läggs undan mitt i en sparning: skicka det sista också, så fort den är klar
+    if (upptagen || nu - sist < tak) return; sist = nu;
     upptagen = knuffa(dolt).catch(strul).finally(() => { upptagen = null; });
   };
   const kolla = () => { if (Date.now() - toppT > 12e4) toppT = 0; if (k && !fraga && Date.now() - sist > 3e4) { sist = Date.now(); nasta = 0; synka(); } }; // spelet kom fram igen, kanske efter en stund på en annan telefon
