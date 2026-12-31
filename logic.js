@@ -687,7 +687,7 @@ const G = (() => {
     v: 1, chains: 0, run: 0, total: 0, kast: 0, maxKast: 0, crew: CREW.map(() => 0), ups: {},
     discs: {}, bag: { d: [], f: [], m: [], p: [] }, hand: '', wear: {}, dyed: {}, pok: 0, spent: 0, perks: {}, badges: {},
     taps: 0, perf: 0, aces: 0, streak: 0, bestStreak: 0, finds: 0, seasons: 0, time: 0, seasonTime: 0,
-    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
+    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1, v26: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
     steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {},
     rec: {}, rounds: 0, chal: 0, chalW: 0, roundDay: '', nick: '', shop: {}, mix: 0, back: 0, gave: 0, got: {},
     own: {}, fit: { ...BARE }, pin: {}, me: { ...ME0 }, birds: 0, races: 0, worst: 0, obs: 0, longOff: 0, rank: 0,

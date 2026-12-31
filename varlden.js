@@ -7,6 +7,7 @@ const Varlden = ctx => {
   // ---------- Flaggor och stämplar ----------
   const FLAGG = {
     Norge: '<path fill="#c8202f" d="M0 0h22v16H0z"/><path fill="#fff" d="M6 0h4v16H6zM0 6h22v4H0z"/><path fill="#1d3f8f" d="M7 0h2v16H7zM0 7h22v2H0z"/>',
+    Sverige: '<path fill="#1c5fa8" d="M0 0h22v16H0z"/><path fill="#ffcd1f" d="M6.500 0h3v16h-3zM0 6.500h22v3H0z"/>',
     Finland: '<path fill="#fff" d="M0 0h22v16H0z"/><path fill="#17408f" d="M6 0h4.500v16H6zM0 5.700h22v4.600H0z"/>',
     USA: `<path fill="#fff" d="M0 0h22v16H0z"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path fill="#bf2b3a" d="M0 ${(i * 2.462).toFixed(2)}h22v1.231H0z"/>`).join('')}<path fill="#2b3f78" d="M0 0h10v8.600H0z"/>${[1.7, 4.3, 6.9].map(y => [1.6, 3.9, 6.2, 8.5].map(x => `<circle cx="${x}" cy="${y}" r=".62" fill="#fff"/>`).join('')).join('')}`,
   };
@@ -71,5 +72,5 @@ const Varlden = ctx => {
     const b = e.target.closest('[data-vt],[data-vtv]'); if (!b) return; const D = b.dataset;
     if (D.vtv) { const sc = b.parentNode.scrollLeft; sel = D.vtv; ctx.sfx('good'); ctx.redraw(); const n = document.querySelector('.vt-c'); if (n) { n._r = 1; n.scrollLeft = sc; } } else if (D.vt === 'pass') pass(); else if (D.vt === 'on') ctx.K().resume(); else if (D.vt === 'se') { const v = vald(); if (v) banan(v.id); }
   });
-  return { html, sig, paint, pass, banan, medaljer, stamplad, rad, stampel, flagga, still, get oppna() { return oppna().length; } };
+  return { html, sig, paint, pass, banan, valj: id => { sel = id; }, medaljer, stamplad, rad, stampel, flagga, still, get oppna() { return oppna().length; } };
 };
