@@ -19,6 +19,8 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `proffs.js` | Mötena med proffsen mellan hålen på Världstouren |
 | `resan.js` | Framstegen i själva kastspelet: korten, målen, resan över banorna, klubbhuset, säsongens avslutning och besöken |
 | `himlen.js` | Stjärnhimlen: trädet man köper för stjärnstoft, prövningarna, stjärnfallen och autopiloten |
+| `vagar.js`, `vagar.css` | Vägskälet: valet mellan tre världar, minnena och världarnas utseende |
+| `bygge.js` | Den egna banan: sidan, byggrutan, signaturhålen och koden man delar |
 | `nyar.js` | Nyårsrutan med fyrverkeri, och nyårsdiscen som man får med ett kodord |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
@@ -72,6 +74,18 @@ Banor, spelare på proffstouren, discar, tillverkare och butiker i spelet finns 
 Reglerna står i `logic.js` under `STIL`, `KORT` och `REGEL`, och allt man ser av dem i `resan.js`.
 
 `REGEL` är reglerna i världarna, och platsen i listan är världen de börjar i, räknat från noll. Vad varje regel gör står där den räknas, sök på `varld(s) >=` och `s.side >=`. Priserna i världarna räknas ut i `dyrt`. Ändras något där, räkna på många världar i rad: blir det bara lite för dyrt tar det stopp längre fram, och blir det lite för billigt går allt på några sekunder. Därför ger stoft mer stoft från värld 19, och hålet kommer närmare för varje timme från värld 7. Det håller tempot jämnt av sig självt.
+
+## Vägskälet
+
+Från det andra hoppet väljer man en av tre världar. Det finns sju sorter (`SORT` i `logic.js`), och varje sort har ett eget sätt att få nivåer i kastkraft: fynd, perfekta kast i rad, birdies i Tävla, tålamod, rea, säsonger eller ett lopp mot någon i gänget. Hoppet kräver lika mycket kastkraft som förut, men nivåerna man köper är `SKIFT` nivåer dyrare, så det går fortast på världens eget sätt. Man får högst `VTAK` nivåer av världen.
+
+En klarad värld ger ett minne: samma sätt fungerar lite grann i alla andra världar. Minnet har tre steg, efter en, tre och sex klarade världar av sorten (`MINNEN`). Allt sparas i `s.vg`. Lägg nya sorter sist och byt aldrig ett id.
+
+## Den egna banan
+
+Man bygger arton hål under Tävla, Banan. `Egen` i `banor.js` gör ett hål av sex tal: längd, form, två delar, ett frö och finslipningen. Samma tal ger alltid samma hål, så en hel bana ryms i en kort kod som börjar med `BB-`. Ändras `Egen.rita` ändras alltså allas banor. Lägg nya delar och signaturhål sist.
+
+Reglerna (material, byggtider, betyg, greenfee) står i `logic.js` under Din egen bana och sparas i `s.eg`. Rundorna använder samma spel som Världstouren med `vt: 'egen'`, och bär med sig banan i `eb`, så att ett bygge som blir klart inte ändrar något mitt i en runda.
 
 ## Stjärnhimlen
 

@@ -139,6 +139,86 @@ const Varld = (() => {
   const UTG = 2, FORE = { krokhol: ['343343443334333534', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 15]], maple: ['433333334344333344'], brewster: ['343433443343433343'] };
   const kortom = (id, del, card) => FORE[id] ? card.map((x, i) => { const j = i + (del === 2 ? 9 : 0); return Math.max(1, Math.min(12, x + ID[id].hal[j][0] - +FORE[id][0][j])); }) : card; // ett kort från utgåva 1: lika många över eller under par på varje hål
   const halom = (id, a) => !FORE[id] ? a : FORE[id][1] ? FORE[id][1].map(j => a[j]) : kortom(id, 0, a).map((x, i) => a[i] >= 1 ? x : 0); // bästa slagen på de arton hålen från utgåva 1
-  return { BANOR, UDDE, ID, DEL, hal, udde, par, langd, UTG, kortom, halom };
+  return { BANOR, UDDE, ID, DEL, hal, udde, par, langd, UTG, kortom, halom, slump };
+})();
+// Din egen bana: byggdelarna, signaturhålen, poängen och uträkningen av hålen. Det man ser finns i bygge.js, reglerna i logic.js under Din egen bana
+// Ett hål är [längd, form, del, del, frö, finslipat]. Talen ligger i sparningen och i koderna man delar, så lägg nya delar sist och flytta aldrig om
+const Egen = (() => {
+  const MAT = ['trä', 'sten', 'vatten', 'jord'];
+  const LANGD = [ // m: kortast och längst i meter
+    { namn: 'Kort', par: 3, m: [62, 84], pris: [0, 0, 0, 1] }, { namn: 'Mellan', par: 3, m: [92, 118], pris: [1, 0, 0, 1] },
+    { namn: 'Lång', par: 4, m: [168, 206], pris: [1, 0, 0, 2] }, { namn: 'Jättelång', par: 5, m: [262, 298], pris: [2, 0, 0, 3] }];
+  const FORM = ['Rak', 'Vänster', 'Höger', 'S-sväng'];
+  // fas: så känns delen när man spelar hålet. hitta: så får man ritningen, se DELAR i logic.js
+  const DEL = [null,
+    { id: 'skog', namn: 'Tät skog', fas: 'Smal gata mellan träden', pris: [2, 0, 0, 0] }, { id: 'vakt', namn: 'Vaktträdet', fas: 'Ett stort träd på gatan', pris: [1, 0, 0, 1] },
+    { id: 'damm', namn: 'Dammen', fas: 'Vatten på ena sidan', pris: [0, 0, 2, 1] }, { id: 'mur', namn: 'Stenmuren', fas: 'Bakom muren är det OB', pris: [0, 3, 0, 0] },
+    { id: 'kulle', namn: 'Uppförsbacken', fas: 'Hålet spelas längre än det är', pris: [0, 0, 0, 3] }, { id: 'blom', namn: 'Blomsterängen', fas: 'Publikens favorit', pris: [0, 0, 1, 1] },
+    { id: 'back', namn: 'Bäcken', fas: 'Rinner tvärs över gatan', pris: [0, 1, 2, 0] }, { id: 'port', namn: 'Porten', fas: 'Discen måste igenom', pris: [3, 0, 0, 0] },
+    { id: 'publik', namn: 'Läktaren', fas: 'Publik vid korgen och dubbel pott', pris: [2, 0, 0, 1] }, { id: 'utsikt', namn: 'Utsikten', fas: 'Nedför hela vägen', pris: [0, 1, 0, 2] },
+    { id: 'mando', namn: 'Mandoträdet', fas: 'Discen måste passera på rätt sida', pris: [1, 1, 0, 0] }, { id: 'vind', namn: 'Blåshålet', fas: 'Här blåser det alltid', pris: [1, 0, 0, 1] },
+    { id: 'klippa', namn: 'Klippgreenen', fas: 'Bakom korgen stupar det', pris: [0, 3, 0, 1] }, { id: 'halvo', namn: 'Halvön', fas: 'Vatten runt nästan hela korgen', pris: [0, 1, 3, 0] }];
+  const DI = Object.fromEntries(DEL.map((d, i) => d && [d.id, i]).filter(Boolean));
+  // Signaturhålen: två delar som passar ihop. Man får prova sig fram. Lägg nya sist
+  const SIGN = [
+    ['Nyckelhålet', 'skog', 'port', 'Trångt, mörkt och alldeles underbart.'], ['Näckens hål', 'damm', 'vakt', 'Någon spelar fiol där nere.'], ['Fyren', 'halvo', 'klippa', 'Syns från utkastet. Och från Danmark.'],
+    ['Stadsporten', 'mur', 'port', 'Stängs klockan tio.'], ['Toppen', 'kulle', 'klippa', 'Ta med matsäck.'], ['Dykaren', 'utsikt', 'halvo', 'Discen flyger i evighet. Sedan plaskar det.'],
+    ['Trollskogen', 'skog', 'back', 'Den som tappar en disc här får en gåta.'], ['Stora scenen', 'publik', 'halvo', 'Hela läktaren håller andan.'], ['Örnnästet', 'utsikt', 'vind', 'Kasta först, be sedan.'],
+    ['Trädgården', 'blom', 'back', 'Bina har företräde.'], ['Midsommarängen', 'vakt', 'blom', 'Trädet har krans hela året.'], ['Bergsstigen', 'kulle', 'skog', 'Benen bränner före armen.'],
+    ['Vallgraven', 'damm', 'mur', 'Draken ingår inte.'], ['Finalhålet', 'publik', 'port', 'Här avgörs det. Alltid.'], ['Antingen eller', 'mando', 'damm', 'Höger är fel. Vänster är blött.'],
+    ['Seglaren', 'vind', 'damm', 'En disc är också ett segel.'], ['Vakttornet', 'mur', 'vakt', 'Den som passerar ska betala i birdies.'], ['Berg och dal', 'kulle', 'utsikt', 'Först upp, sedan ner, sedan letar man.'],
+  ].map(([namn, a, b, text], i) => ({ i, namn, a: DI[a], b: DI[b], text }));
+  const sign = h => h ? SIGN.find(x => x.a === h[2] && x.b === h[3] || x.a === h[3] && x.b === h[2]) || null : null;
+  // Platserna: samma skog och horisont som på banorna i spelet
+  const LAGE = [['Skogen', 'uddetorp'], ['Sjön', 'krokhol'], ['Höstberget', 'maple'], ['Blåbergen', 'brewster'], ['Ängarna', 'alevita']], TID = [['Dag', 'day'], ['Skymning', 'dusk'], ['Natt', 'night']];
+
+  // ---------- Poängen ----------
+  // Ett hål ger högst 12: 2 för att det finns, 1,5 per del, 2 för ett signaturhål, 0,75 var om längden och formen är en annan än på hålet före, och 0,7 per finslipning. En del som finns på fler än tre hål tröttnar folk på
+  const MAX = 12, antalDel = H => { const n = {}; for (const h of H) if (h) for (const d of new Set([h[2], h[3]])) if (d) n[d] = (n[d] || 0) + 1; return n; };
+  const fore = (H, i) => { for (let j = i - 1; j >= 0; j--) if (H[j]) return H[j]; return null; };
+  const hp = (H, i, n = antalDel(H)) => { const h = H[i]; if (!h) return 0; const f = fore(H, i); let p = 2 + .7 * h[5]; for (const d of [h[2], h[3]]) if (d) p += n[d] > 3 ? 1.1 : 1.5; if (sign(h)) p += 2; if (!f || f[0] !== h[0]) p += .75; if (!f || f[1] !== h[1]) p += .75; return Math.min(MAX, p); };
+  const poang = H => { const n = antalDel(H); return Math.min(100, H.reduce((a, _, i) => a + hp(H, i, n), 0) / (18 * MAX) * 100); };
+  const betyg = (H, i) => 1 + 4 * hp(H, i) / MAX; // ett håls betyg, 1–5
+  const snitt = H => { const a = H.map((h, i) => h ? betyg(H, i) : 0).filter(Boolean); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  const BANTAL = 15000, plats = p => Math.max(1, Math.ceil(BANTAL ** (1 - p / 100))); // platsen på listan över världens banor
+  const tips = H => { const o = [], n = antalDel(H); for (let i = 1; i < 18; i++) { const h = H[i], f = H[i - 1]; if (h && f && h[0] === f[0] && h[1] === f[1]) o.push(`Hål ${i} och ${i + 1} är för lika. Byt längd eller form på ett av dem.`); } for (const d in n) if (n[d] > 3) o.push(`${DEL[d].namn} finns på ${n[d]} hål. Folk börjar tröttna.`); H.forEach((h, i) => { if (h && !h[2] && !h[3]) o.push(`Hål ${i + 1} är tomt. Bygg in något.`); else if (h && !(h[2] && h[3])) o.push(`Hål ${i + 1} har plats för en del till.`); }); return o; };
+
+  // ---------- Hålen ----------
+  const slump = n => { let h = Math.floor(n) % 2147483646 + 1; const f = () => (h = h * 16807 % 2147483647) / 2147483647; f(); f(); return f; }, r1 = x => Math.round(x * 10) / 10, platt = P => P.flatMap(([x, y]) => [r1(x), r1(y)]);
+  const rita = (h, tr0 = 1) => { // [par, meter, { … }] i samma form som banorna ovan
+    const [l, form, d1, d2, v] = h, B = LANGD[l], f = slump(v * 7919 + l * 1301 + form * 401 + d1 * 53 + d2 * 977 + 3), len = Math.round(B.m[0] + (B.m[1] - B.m[0]) * ((v * 7 + 3) % 16) / 15), har = id => d1 === DI[id] || d2 === DI[id];
+    // gatans mitt: en båge åt ena hållet, så att den svänger åt det andra, eller ett S. Sedan skalas den så att den blir så lång som hålet
+    const amp = form === 3 ? .1 : form ? .15 + f() * .05 : .012, sg = form === 1 ? 1 : form === 2 ? -1 : f() < .5 ? -1 : 1, mitt = form === 1 || form === 2 ? .5 + f() * .14 : .5, buk = t => form === 3 ? Math.sin(t * 2 * Math.PI) : t < mitt ? Math.sin(t / mitt * Math.PI / 2) : Math.cos((t - mitt) / (1 - mitt) * Math.PI / 2), n = 60;
+    let P = Array.from({ length: n + 1 }, (_, i) => [sg * amp * buk(i / n), i / n]), S = [0]; for (let i = 1; i <= n; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const k = len / S[n]; P = P.map(([x, y]) => [x * k, y * k]); S = S.map(x => x * k); P[n][0] = 0; const D = P[n][1];
+    const vid = (m, o = 0) => { let i = 1; while (i < n && S[i] < m) i++; const q = (Math.max(0, Math.min(len, m)) - S[i - 1]) / (S[i] - S[i - 1] || 1), [a, b] = P[i - 1], [c, d] = P[i], L = Math.hypot(c - a, d - b) || 1, ux = (c - a) / L, uy = (d - b) / L, over = m > len ? m - len : m < 0 ? m : 0; return [a + (c - a) * q + ux * over + uy * o, b + (d - b) * q + uy * over - ux * o]; }; // m meter längs gatan och o meter åt höger
+    const ob = l > 1 ? 30 : 26, w0 = har('skog') ? 4.7 : 6.6, v17 = Array.from({ length: 17 }, (_, i) => r1(Math.max(har('skog') ? 3.9 : 4.6, w0 + (i < 2 ? -1.6 + i * .8 : 0) + (i > 13 ? (i - 13) * .7 : 0) + (f() - .5) * 1.4))), h17 = v17.map(x => r1(Math.max(har('skog') ? 3.9 : 4.6, x + (f() - .5) * 1.2)));
+    const x = { p: platt(Array.from({ length: 9 }, (_, i) => P[Math.round(i * n / 8)])), ob, v: v17, h: h17, trad: [], sjo: [], sakm: [], rad: [], kul: [], tr: har('skog') ? 3 : tr0, sak: [['skylt', 1.5, -3.6]] };
+    const sid = f() < .5 ? -1 : 1, t = [], glant = (s, a, b, o) => { const k = s < 0 ? 'sv' : 'sh', w = s < 0 ? v17 : h17; x[k] = x[k] || w.slice(); for (let i = 0; i < 17; i++) if (i / 16 >= a && i / 16 <= b) x[k][i] = Math.max(x[k][i], o); }; // glant: skogen börjar o meter från mitten mellan a och b av hålet, så att det som står där syns
+    if (har('vakt')) { const m = len * (.53 + f() * .05), o = sid * (form ? 0 : 3.2) + f() - .5, [X, Y] = vid(m, o); x.trad.push([r1(X), r1(Y), 1.95, 15]); t.push('ett stort träd på gatan'); }
+    if (har('damm')) { const m = len * (l > 1 ? .4 : .46), rx = 7.5, ry = l > 1 ? 20 : 15, o = sid * (rx + .8); glant(sid, .1, .75, 18); x.sjo.push([platt(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.2832, q = 1 + .12 * Math.sin(a * 3 + v); return vid(m + Math.cos(a) * ry * q, o + Math.sin(a) * rx * q); })), 'nack']); t.push('en damm till ' + (sid < 0 ? 'vänster' : 'höger')); }
+    if (har('back')) { const m = len * (har('damm') ? .8 : har('port') ? .7 : .42), b = 1.8, O = [-1, -.72, -.44, -.2, 0, .2, .44, .72, 1].map(q => q * (ob + 4)), sl = o => m + 2.4 * Math.sin(o * .16 + v); x.sjo.push([platt([...O.map(o => vid(sl(o) - b, o)), ...[...O].reverse().map(o => vid(sl(o) + b, o))]), 'smal']); const q = vid(sl(sid * 9), sid * 9); x.sakm.push(['bro', r1(q[0]), r1(q[1]), { l: 6 }]); t.push('en bäck tvärs över'); }
+    if (har('halvo')) { const g = [0, D], [ax, ay] = vid(len - 14, 0), in0 = Math.atan2(ax, ay - D), ring = (r, a0, a1, n2) => Array.from({ length: n2 }, (_, i) => { const a = in0 + a0 + (a1 - a0) * i / (n2 - 1); return [g[0] + Math.sin(a) * r, g[1] + Math.cos(a) * r]; }); glant(-1, .7, 1, 19); glant(1, .7, 1, 19); x.sjo.push([platt([...ring(24, .85, 5.43, 13), ...ring(9.2, 5.3, .98, 13)]), '']); t.push('vatten runt korgen'); }
+    if (har('mur')) { const s = har('damm') ? -sid : sid, A = [.18, .32, .46, .6, .74, .88, 1.02], o = m => s * ((s < 0 ? v17 : h17)[Math.min(16, Math.round(m * 16))] + 2.6), M = A.map(a => vid(a * len, o(a))); glant(s, .1, .8, 15); x.mur = [platt(M)]; x.utom = [platt([...M, ...[...A].reverse().map(a => vid(a * len, s * (ob + 16)))])]; t.push('OB bakom muren till ' + (s < 0 ? 'vänster' : 'höger')); }
+    if (har('klippa')) { x.golv = 'berg'; const [ax, ay] = vid(len - 14, 0), ut = Math.atan2(-ax, D - ay), pt = (a, r) => [Math.sin(ut + a) * r, D + Math.cos(ut + a) * r]; (x.utom = x.utom || []).push(platt([...[-1.15, -.7, -.25, .25, .7, 1.15].map(a => pt(a, 8.4)), ...[1.15, .5, 0, -.5, -1.15].map(a => pt(a, 30))])); for (const [a, r, d] of [[-.95, 9.6, 1], [.9, 9.8, -1]]) { const [X, Y] = pt(a, r); x.sakm.push(['klippa', r1(X), r1(Y), { d }]); } t.push('ett stup bakom korgen'); }
+    if (har('kulle')) { x.up = har('utsikt') ? 0 : 1; x.kul.push([...vid(len * .55, -17), 11, 3.4].map(r1), [...vid(len * .74, 18), 12, 4].map(r1)); if (!har('utsikt')) x.hojd = [0, 0, r1(len * .2), .8, r1(len * .5), r1(3 + len * .012), r1(len * .8), r1(5 + len * .016), len, r1(5.6 + len * .016)]; t.push(har('utsikt') ? 'upp över krönet och ner igen' : 'uppför hela vägen'); }
+    if (har('utsikt')) { if (!har('kulle')) { x.up = -1; x.vy = 'dal'; x.hojd = [0, 0, r1(len * .15), -.6, r1(len * .5), r1(-4 - len * .02), r1(len * .8), r1(-6.4 - len * .03), len, r1(-7 - len * .03)]; t.push('nedför'); } else x.hojd = [0, 0, r1(len * .3), 2.6, r1(len * .46), 3, r1(len * .8), .2, len, -.6]; }
+    if (har('blom')) { for (let i = 0; i < (l > 1 ? 12 : 8); i++) { const s = i % 2 ? 1 : -1, m = len * (.1 + .86 * i / (l > 1 ? 12 : 8)), [X, Y] = vid(m, s * ((s < 0 ? v17 : h17)[Math.min(16, Math.round(m / len * 16))] - .6 + f() * 1.6)); x.sakm.push(['blommor', r1(X), r1(Y)]); } t.push('blommor längs hela gatan'); }
+    const port = har('port'), mando = har('mando'); x.plan = []; // linjerna som discen inte får passera
+    if (port) { const m = len * .48, o = 3.3; for (const s of [-1, 1]) { const a = vid(m, s * o), b = vid(m, s * (ob + 6)); x.plan.push(platt([a, b])); x.trad.push([r1(a[0]), r1(a[1]), .7, 13]); } const b = vid(m, -o), q = vid(m, o); x.sakm.push(['mando', r1(b[0]), r1(b[1]), { d: 1 }], ['mando', r1(q[0]), r1(q[1]), { d: -1 }]); x.dz = vid(m - 8, 0).map(r1); t.push('en port som discen måste igenom'); }
+    if (mando) { const m = len * (port ? .7 : har('back') ? .66 : .5), s = har('damm') ? sid : form === 1 ? -1 : form === 2 ? 1 : sid, a = vid(m, s * 1.6), b = vid(m, s * (ob + 6)); x.plan.push(platt([a, b])); x.trad.push([r1(a[0]), r1(a[1]), .8, 13]); x.sakm.push(['mando', r1(a[0]), r1(a[1]), { d: -s }]); if (!x.dz) x.dz = vid(m - 8, -s * 2).map(r1); t.push(`gå till ${s < 0 ? 'höger' : 'vänster'} om mandoträdet`); } if (!x.plan.length) delete x.plan;
+    if (har('vind')) { x.vx = 1; for (const s of [-1, 1]) { const [X, Y] = vid(len * .97, s * 8.5); x.sakm.push(['flagga', r1(X), r1(Y), { d: -1 }]); } x.sak.push(['flagga', 2, 3.4]); t.push('alltid blåsigt'); }
+    if (har('publik')) { const s = har('mur') && !har('damm') ? -sid : sid; for (const [m, o, n] of [[.9, 12, 6], [.74, 12.5, 4]]) { const [X, Y] = vid(len * m, s * o); x.sakm.push(['publik', r1(X), r1(Y), { n }]); } glant(s, .5, 1, 17); x.sig = 1; t.push('publik vid korgen'); }
+    const S0 = sign(h), lista = t.length > 1 ? t.slice(0, -1).join(', ') + ' och ' + t[t.length - 1] : t[0] || ''; x.t = (S0 ? S0.namn + '. ' : '') + (lista ? lista[0].toUpperCase() + lista.slice(1) + '.' : ['Rakt fram.', 'Svänger vänster.', 'Svänger höger.', 'Svänger två gånger.'][form]); if (S0) x.sig = 1;
+    for (const q of ['trad', 'sjo', 'sakm', 'rad', 'kul']) if (!x[q].length) delete x[q]; return [B.par, len, x];
+  };
+  // En hel bana, i samma form som i BANOR. b: { namn, lage, tid, h: arton hål eller null }. Platserna utan hål hoppas över, och nr är hålens riktiga nummer
+  const minne = new Map(), bana = b => {
+    const nyckel = JSON.stringify([b.namn, b.lage, b.tid, b.h.map(h => h && h.slice(0, 5))]); if (minne.has(nyckel)) return minne.get(nyckel); const [, vy] = LAGE[b.lage] || LAGE[0], F = Varld.ID[vy], ph = (TID[b.tid] || TID[0])[1], nr = b.h.map((h, i) => h ? i : -1).filter(i => i >= 0);
+    const B = { id: 'egen', egen: 1, namn: b.namn || 'Min bana', ort: 'Din egen bana', land: '', k: 1, vind: .6, tr: 1, aff: 0, monster: ['pine', 'Granskog'], black: '#1f6f8f', black2: '#58a8c4', sc: { ...F.sc, tid: { ...F.sc.tid, ph } }, hal: nr.map(i => rita(b.h[i])), nr }; if (minne.size > 12) minne.clear(); minne.set(nyckel, B); return B;
+  };
+  const hal = (b, seed = 1) => { const B = bana(b), f = slump(seed * 131 + 4711); return B.hal.map(([par, len, x], j) => { const w = f(), d = f(), i = B.nr[j], base = Array(10).fill(.5); base[0] = .22 + (i * 37 % 56) / 100; base[1] = .22 + (i * 23 % 56) / 100; base[9] = .22 + f() * .56; return { i, par, len, wind: x.vx ? 6 + Math.round(w * 5) : Math.min(12, Math.round(w * w * 9 * B.vind)), dir: d < .5 ? -1 : 1, base, b: [0, 0], up: x.up || 0, tr: x.tr, g: 1, mk: B.k, is: 0, haz: [], sig: !!x.sig, q: '', x }; }); };
+  const okHal = h => Array.isArray(h) && h.length === 6 && h.every(x => Number.isInteger(x) && x >= 0) && h[0] < LANGD.length && h[1] < FORM.length && h[2] < DEL.length && h[3] < DEL.length && !(h[2] && h[2] === h[3]) && h[4] < 16 && h[5] <= 5;
+  const pris = h => [0, 1, 2, 3].map(k => LANGD[h[0]].pris[k] + [h[2], h[3]].reduce((a, d) => a + (d ? DEL[d].pris[k] : 0), 0));
+  return { MAT, LANGD, FORM, DEL, DI, SIGN, LAGE, TID, MAX, sign, hp, poang, betyg, snitt, plats, tips, antalDel, rita, bana, hal, okHal, pris };
 })();
 if (typeof module !== 'undefined') module.exports = Varld;

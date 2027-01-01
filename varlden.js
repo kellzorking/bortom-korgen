@@ -35,7 +35,7 @@ const Varlden = ctx => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || ctx.K().on) return; const nk = [id, i, w, h].join(), g0 = bilder.get(nk); if (cv._k === nk) return; cv._k = nk; if (g0) { cv.width = g0.width; cv.height = g0.height; cv.getContext('2d').drawImage(g0, 0, 0); return; }
     const b = ID[id]; Banvy.still(cv, b.k, false, { h: Varld.hal(id, 0, 1)[i], sc: b.sc }); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); if (bilder.size > 24) bilder.delete(bilder.keys().next().value); bilder.set(nk, c);
   };
-  const affisch = b => b.aff, paint = () => { const cv = document.querySelector('.vt-a canvas'); if (cv && cv.offsetWidth) { still(cv, cv.dataset.vtb, affisch(ID[cv.dataset.vtb])); const q = document.querySelector('.vt-c [aria-pressed=true]'), sc = q && q.parentNode; if (sc && !sc._r) { sc._r = 1; const a = q.getBoundingClientRect(), z = sc.getBoundingClientRect(); if (a.left < z.left || a.right > z.right) sc.scrollLeft += a.left - z.left - 16; } } };
+  const affisch = b => b.aff, paint = () => { const cv = document.querySelector('.vt-a canvas[data-vtb]'); if (cv && cv.offsetWidth) { still(cv, cv.dataset.vtb, affisch(ID[cv.dataset.vtb])); const q = document.querySelector('.vt-c [aria-pressed=true]'), sc = q && q.parentNode; if (sc && !sc._r) { sc._r = 1; const a = q.getBoundingClientRect(), z = sc.getBoundingClientRect(); if (a.left < z.left || a.right > z.right) sc.scrollLeft += a.left - z.left - 16; } } };
 
   // ---------- Passet ----------
   const pass = () => {
