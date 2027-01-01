@@ -68,6 +68,7 @@
 /* caddien */
 .sp-cad{position:absolute;left:10px;right:10px;bottom:36px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
 .sp-cad p{display:flex;align-items:center;gap:8px;min-height:32px;padding:5px 13px 5px 11px;border-radius:12px;background:var(--mork);box-shadow:var(--glas);font-weight:700;font-size:15px;line-height:1.2;max-width:100%}
+#spel.putt .sp-cad{justify-content:flex-end}
 .sp-cad.flytt{padding-right:52px}
 .sp-cad p:empty{visibility:hidden}
 .sp-cad p::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#7be08a}

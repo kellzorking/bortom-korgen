@@ -34,7 +34,7 @@ const Webb = (() => {
   const start = c => { ctx = c; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
     if (sw && /^https?:$/.test(location.protocol)) { sw.addEventListener('controllerchange', () => { if (byter) location.reload(); }); sw.register('sw.js').then(r => { reg = r; folj(r.waiting || r.installing); r.addEventListener('updatefound', () => folj(r.installing)); }).catch(() => { });
       document.addEventListener('visibilitychange', () => { if (document.hidden) byt(); else if (reg && Date.now() - kollad > 6e5) { kollad = Date.now(); reg.update().catch(() => { }); } }); }
-    try { const f = localStorage.getItem(VERSION), v = meta(); if (v && f !== v) { localStorage.setItem(VERSION, v); if (f || fanns) visa(`Spelet är uppdaterat till version ${v.split('-')[0]} ✓`, null, 12000); } } catch { }
+    try { const f = localStorage.getItem(VERSION), v = meta(); if (v && f !== v) { localStorage.setItem(VERSION, v); if (f || fanns) visa(`Uppdaterat till version ${v.split('-')[0]} ✓`, null, 7000); } } catch { }
     valkommen(); };
   return { app, start, ruta, version: () => version() };
 })();

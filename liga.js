@@ -8,7 +8,7 @@ const Serie = (() => {
   const ny = (s, kl, sd = 1 + Math.floor(Math.random() * 1e9)) => {
     const f = Kast.slump(sd), top = Rivaler.top(s), alla = blanda(ALLA.map(r => r.id).filter(id => !TOPP.includes(id)), f); if ((alla.length + TOPP.length) % 2 < 1) alla.pop(); const mot = [...alla, 'discking', 'sebbe'], o = s.liga || {}; // udda antal motståndare ger jämnt antal i serien. Discking kommer näst sist och sista bossen sist
     const ks = mot.map(id => { const hem = ID[id].home.filter(k => k <= top), a = hem.length ? hem : Array.from({ length: top + 1 }, (_, k) => k); return a[Math.floor(f() * a.length)]; });
-    return { nr: (o.nr || 0) + 1, kl, sd, mot, ks, ud: 1, o: 0, res: [], v: null, wo: 0, sv: 0, chat: (Array.isArray(o.chat) ? o.chat : []).slice(-10), ny: 0, klar: 0 };
+    return { nr: (o.nr || 0) + 1, kl, sd, mot, ks, ud: 1, o: 0, res: [], v: null, wo: 0, sv: 0, chat: (Array.isArray(o.chat) ? o.chat : []).slice(-10), minns: minne(o).join(''), ny: 0, klar: 0 };
   };
   const ok = l => !!l && l.nr >= 1 && l.kl >= 1 && l.kl <= 4 && l.sd > 0 && Array.isArray(l.mot) && l.mot.length % 2 === 1 && l.mot.every(id => ID[id]) && Array.isArray(l.ks) && l.ks.length === l.mot.length && l.ks.every(k => G.LOCS[k]) && Array.isArray(l.res) && l.res.length === l.o && l.o <= l.mot.length && l.res.every(a => Array.isArray(a) && a.length === (l.mot.length + 1) / 2) && Array.isArray(l.chat) && l.chat.every(Array.isArray);
   // Alla möter alla en gång: du står still och de andra går runt
@@ -66,8 +66,13 @@ const Serie = (() => {
 
   // ---------- Gängchatten ----------
   const TAL = ['noll', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'], slag = n => (TAL[n] || n) + ' slag', stor = x => x[0].toUpperCase() + x.slice(1);
-  const valj = (l, a, r = Math.random) => { const sagt = l.chat.map(x => x[2]), fri = a.filter(x => !sagt.includes(x)), b = fri.length ? fri : a; return b[Math.floor(r() * b.length)]; }; // helst något som inte har sagts nyss
-  const sag = (l, id, rad, { x, y, n, k } = {}) => { const txt = rad.replace(/\{x\}/g, x ? ID[x].short : '').replace(/\{y\}/g, y ? ID[y].short : '').replace(/\{n\}/g, slag(n)).replace(/\{N\}/g, stor(slag(n || 1))).replace(/\{bana\}/g, k === undefined ? '' : k); l.chat.push([id, stor(txt), rad]); if (l.chat.length > 60) l.chat.splice(0, l.chat.length - 60); l.ny++; };
+  // Gänget minns vad de har sagt, också från serierna innan. l.minns: fyra tecken per rad, den senaste sist. Man får höra allt innan något kommer igen
+  const MINNS = 600, mark = t => { let h = 7; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) >>> 0; return h.toString(36).padStart(4, '0').slice(-4); }, minne = l => (typeof l.minns === 'string' ? l.minns : (l.chat || []).map(x => mark(String(x[2]))).join('')).match(/.{4}/g) || [];
+  const en = (a, r = Math.random) => a[Math.floor(r() * a.length)];
+  const valj = (l, a, r = Math.random) => { const M = minne(l), nar = x => M.lastIndexOf(mark(x)), fri = a.filter(x => nar(x) < 0); return en(fri.length ? fri : [...a].sort((x, y) => nar(x) - nar(y)).slice(0, Math.ceil(a.length / 2)), r); }; // är allt redan sagt blir det något av det som var längst sedan
+  const samtal = (l, A, ej = []) => { const M = minne(l); return en((A || []).filter(t => !M.includes(mark(t[0][1])) && t.every(([v]) => l.mot.includes(v) && !ej.includes(v)))); }; // ett helt samtal som inte har varit på länge, eller inget alls
+  const ALLTID = ['Ordningen återställd.']; // Dadys valspråk får komma hur ofta som helst
+  const sag = (l, id, rad, { x, y, n, k } = {}) => { const txt = rad.replace(/\{x\}/g, x ? ID[x].short : '').replace(/\{y\}/g, y ? ID[y].short : '').replace(/\{n\}/g, slag(n)).replace(/\{N\}/g, stor(slag(n || 1))).replace(/\{bana\}/g, k === undefined ? '' : k); l.chat.push([id, stor(txt), rad]); if (!ALLTID.includes(rad)) { const m = mark(rad), M = minne(l).filter(x => x !== m); M.push(m); l.minns = M.slice(-MINNS).join(''); } if (l.chat.length > 60) l.chat.splice(0, l.chat.length - 60); l.ny++; };
   // Dagens riktiga nyhet, se SNACK.nytt. Det som hör till ett datum går först. Resten kommer högst varannan dag, först det första i listan och sedan vad som helst. s.nytt: { d: dagen det senaste samtalet kom, [id]: 1 för dem som har varit }. Fjärde talet i raden: 1 för samtalets första rad, 2 för resten
   const nyhet = (s, l, dag = G.dayKey()) => {
     if (s.nytt.d === dag) return ''; const a = SNACK.nytt.filter(([id, fr, ti, t]) => !s.nytt[id] && fr <= dag && dag <= ti && t.every(([vem]) => l.mot.includes(vem))); if (!a.length) return '';
@@ -87,18 +92,28 @@ const Serie = (() => {
   // Omgången är klar: den du mötte, någon som såg på, dagens match bland de andra och den som leder. Sist den som väntar härnäst
   const prata = (l, namn, wo) => {
     const o = l.o - 1, P = par(l, o), [mig, han] = l.res[o][0], h = P[0][1], n = Math.abs(mig - han), k = namn(l.ks[o]), T = tabell(l), var0 = o ? tabell(l, o)[0].id : '', P2 = SNACK.par, sagt = new Set([h]);
-    if (wo) sag(l, h, valj(l, SNACK.wo), { k }); else sag(l, h, valj(l, SNACK[h][han < mig ? 'vd' : han > mig ? 'fd' : 'ld']), { n, k });
-    const egen = !wo && mig !== han && P2[mig < han ? 'me>' + h : h + '>me']; if (egen) { const [id, t] = valj2(l, egen); sag(l, id, t); sagt.add(id); } else if (!wo && mig !== han) { const id = nagon(l, [h]); sag(l, id, valj(l, SNACK[id][mig < han ? 'dv' : 'df']), { x: h }); sagt.add(id); }
-    const andra = P.slice(1).map(([a, b], i) => { const [x, y] = l.res[o][i + 1]; return x <= y ? { v: a, f: b, n: y - x } : { v: b, f: a, n: x - y }; }), lika = m => P2[m.v + '=' + m.f] || P2[m.f + '=' + m.v], sp = andra.find(m => m.n ? P2[m.v + '>' + m.f] : lika(m)), m = sp || andra.filter(q => q.n).sort((a, b) => b.n - a.n)[0];
-    if (sp) for (const [id, t] of m.n ? P2[m.v + '>' + m.f] : lika(m)) sag(l, id, t); else if (m) { sag(l, m.v, valj(l, SNACK[m.v].va), { x: m.f, n: m.n }); if (Math.random() < .7) sag(l, m.f, valj(l, SNACK[m.f].fa), { x: m.v, n: m.n }); }
-    if (Math.random() < .55) kommentar(l, [{ v: mig < han ? '' : h, f: mig < han ? h : '', n }, ...andra], wo);
+    if (wo) sag(l, h, valj(l, SNACK.wo), { k }); else { const stil = n === 1 ? 'k' : n > 4 ? 's' : '', typ = han < mig ? 'v' : 'f'; sag(l, h, valj(l, SNACK[h][n ? stil && Math.random() < .7 ? typ + stil : typ + 'd' : 'ld']), { n, k }); } // en egen rad när det skiljer ett slag, eller fem och fler
+    const egen = !wo && mig !== han && P2[mig < han ? 'me>' + h : h + '>me']; if (egen && Math.random() < .7) { const [id, t] = valj2(l, egen); sag(l, id, t); sagt.add(id); } else if (!wo && mig !== han) { const id = nagon(l, [h]); sag(l, id, valj(l, SNACK[id][mig < han ? 'dv' : 'df']), { x: h }); sagt.add(id); }
+    const andra = P.slice(1).map(([a, b], i) => { const [x, y] = l.res[o][i + 1]; return x <= y ? { v: a, f: b, n: y - x } : { v: b, f: a, n: x - y }; }), par2 = m => (m.n ? [m.v + '>' + m.f] : [m.v + '=' + m.f, m.f + '=' + m.v]).flatMap(x => [...(P2[x] ? [P2[x]] : []), ...(SNACK.par2[x] || [])]), sp = samtal(l, andra.flatMap(par2)), m = andra.filter(q => q.n).sort((a, b) => b.n - a.n)[0];
+    if (sp) prat(l, sp); else if (m) { sag(l, m.v, valj(l, SNACK[m.v].va), { x: m.f, n: m.n }); if (Math.random() < .7) sag(l, m.f, valj(l, SNACK[m.f].fa), { x: m.v, n: m.n }); }
+    if (!sarskilt(l, andra, wo)) { const M = [{ v: mig < han ? '' : h, f: mig < han ? h : '', n }, ...andra]; if (Math.random() < .5 || !kommentar(l, M, wo)) prat(l, samtal(l, SNACK.vardag)); } else if (Math.random() < .35) prat(l, samtal(l, SNACK.vardag)); l.hand = '';
     if (l.o < l.mot.length && T[0].id !== var0) { if (T[0].me) { const id = nagon(l, [...sagt]); sag(l, id, valj(l, SNACK[id].dl)); } else sag(l, T[0].id, valj(l, SNACK[T[0].id].le)); } utmana(l, namn);
   };
-  // Någon som såg på lägger sig i. Bara samtal som inte har varit uppe nyss
-  const kommentar = (l, M, wo) => { const K = SNACK.kom, sagt = l.chat.map(x => x[2]), med = M.flatMap(m => [m.v, m.f]).filter(Boolean), a = [...(wo ? [] : M.flatMap(m => m.n ? [...(K.seger[m.v] || []), ...(K.forlust[m.f] || [])] : [])), ...med.flatMap(id => K.tempo[id] || [])].filter(t => !t.some(x => sagt.includes(x[1]))); if (a.length) for (const [id, t] of a[Math.floor(Math.random() * a.length)]) sag(l, id, t); };
+  const prat = (l, t, o) => { if (t) for (const [id, rad] of t) sag(l, id, rad, o); return !!t; };
+  // Hur många matcher i rad någon har vunnit, eller förlorat (minus)
+  const rakt = (l, id) => { let n = 0; for (let o = l.o - 1; o >= 0; o--) { const i = par(l, o).findIndex(p => p.includes(id)), [a, b] = l.res[o][i], d = par(l, o)[i][0] === id ? b - a : a - b; if (!d || n && Math.sign(n) !== Math.sign(d)) break; n += Math.sign(d); } return n; };
+  // Något särskilt har hänt: en ace eller ett rent kort i din match, flera vinster eller förluster i rad, en stor seger, eller så är serien halvvägs eller nästan slut. Högst en sak per omgång, den viktigaste
+  const sarskilt = (l, andra, wo) => {
+    const F = SNACK.form, r = Math.random, jag = rakt(l, 'me'), rad = l.mot.map(id => [id, rakt(l, id)]).filter(x => Math.abs(x[1]) > 2).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0], st = andra.filter(m => m.n > 5).sort((a, b) => b.n - a.n)[0];
+    if (!wo && l.hand && (l.hand === 'ace' || r() < .7) && prat(l, samtal(l, F[l.hand]))) return true; if (l.o === Math.round(l.mot.length / 2) && prat(l, samtal(l, F.halv)) || l.o === l.mot.length - 1 && prat(l, samtal(l, F.sista))) return true;
+    if (!wo && Math.abs(jag) > 2 && r() < .6 && prat(l, samtal(l, F[jag > 0 ? 'mevinst' : 'meforl']))) return true; if (st && r() < .5 && prat(l, samtal(l, F.stor, [st.v, st.f]), { x: st.v, y: st.f, n: st.n })) return true;
+    return !!rad && r() < .5 && prat(l, samtal(l, F[rad[1] > 0 ? 'vinst' : 'forl'], [rad[0]]), { x: rad[0] });
+  };
+  // Någon som såg på lägger sig i. Bara samtal som inte har varit uppe på länge
+  const kommentar = (l, M, wo) => { const K = SNACK.kom, med = M.flatMap(m => [m.v, m.f]).filter(Boolean); return prat(l, samtal(l, [...(wo ? [] : M.flatMap(m => m.n ? [...(K.seger[m.v] || []), ...(K.forlust[m.f] || [])] : [])), ...med.flatMap(id => K.tempo[id] || [])])); };
   // Slutspelet i chatten. d är omgången som väntar: 1 när serien är färdigspelad, 2 inför finalen och 3 när allt är klart
   const pratSl = (l, namn, wo = 0) => {
-    const { d, ord, r, he } = l.sl, q = nu(l), sa = (id, typ, o) => sag(l, id, valj(l, SNACK[id][typ]), o), en = a => a[Math.floor(Math.random() * a.length)];
+    const { d, ord, r, he } = l.sl, q = nu(l), sa = (id, typ, o) => sag(l, id, valj(l, SNACK[id][typ]), o);
     if (d === 1) { sa(en(ord.filter(id => id !== 'me' && id !== q.id)), 'sl'); const ej = en(l.mot.filter(id => !ord.includes(id))); sa(ej, 'ej'); if (!q.id) { const [id, t] = valj2(l, SNACK.trost.filter(x => x[0] !== ej)); sag(l, id, t); } }
     else slPar(l, d - 1).map((p, i) => [p, r[d - 2][i], i]).sort(([a], [b]) => a.includes('me') - b.includes('me')).forEach(([p, [a, b, w, s], i]) => {
       const v = p[w], f = p[1 - w], n = s ? 0 : Math.abs(a - b), h = v === 'me' ? f : v; if (p.includes('me')) return wo ? sag(l, h, valj(l, SNACK.wo), { k: namn(l.sl.k[d - 2][i]) }) : sa(h, v === 'me' ? 'fd' : 'vd');
@@ -144,7 +159,7 @@ const Liga = ctx => {
   const done = (R, r) => {
     const s = ctx.s, l = L(), q = l && Serie.nu(l); s.rund = {}; if (!l || !R.tur || R.tur.liga !== l.nr || R.tur.o !== q.steg || l.v || !q.id) return lamna(); const m = R.mates[0], card = [...m.card]; while (card.length < R.holes.length) card.push(Rivaler.play(R, { ...m, card }, card.length).n);
     const jag = G.roundRel(R.card, R.holes), han = G.roundRel(card, R.holes), reta = R.tur.reta, t = l.sl && l.sl.t;
-    if (!l.sl) { const pots = jag < han ? Serie.VINST[reta ? 1 : 0] : jag === han ? Serie.VINST[2] : 0; l.v = [jag, han]; s.pots += pots; if (jag < han && reta) s.ligr++; s.steps++; ctx.save(); return resultat(l, r, m.id, jag, han, pots, reta, jag < han); }
+    if (!l.sl) { const pots = jag < han ? Serie.VINST[reta ? 1 : 0] : jag === han ? Serie.VINST[2] : 0; l.v = [jag, han]; l.hand = R.card.includes(1) ? 'ace' : R.card.every((n, i) => n <= R.holes[i].par) ? 'ren' : ''; s.pots += pots; if (jag < han && reta) s.ligr++; s.steps++; ctx.save(); return resultat(l, r, m.id, jag, han, pots, reta, jag < han); }
     let v = [jag, han, jag < han ? 1 : 0, 0]; if (R.tur.sar) { if (!t) return lamna(); const [a, b] = [R.card[0], card[0]], n = t.s.push([a, b]); if (a === b && n < 3) { ctx.save(); return sarspel(l); } v = [t.j, t.h, a < b || a === b && q.hog ? 1 : 0, n]; } else if (jag === han) { l.sl.t = { j: jag, h: han, s: [] }; s.steps++; ctx.save(); return sarspel(l, r); }
     const pots = v[2] ? Serie.VINST[reta ? 1 : 0] : 0; l.v = v; s.pots += pots; if (v[2] && reta) s.ligr++; if (v[2] && v[3]) s.ligs++; s.steps++; ctx.save(); resultat(l, r, q.id, v[0], v[1], pots, reta, !!v[2], v[3]);
 

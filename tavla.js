@@ -94,7 +94,11 @@ const Tavla = ctx => {
     const nx = G.RIVALS.findIndex((_, k) => k < G.KOMPISAR && !G.rivalOpen(s, k)); if (nx > 0) h += `<div class="row lock"><div class="pic riv">${ctx.rival(nx)}</div><div><h3>Någon väntar</h3><p>Nå ${ctx.locName(nx)} för att få se vem.</p></div></div>`; return h;
   };
   // Fem delar i stället för en lång sida. Knapparna ligger kvar överst när man rullar
-  const VYER = { spela: ['Spela', () => uppdrag() + ctx.vt().html() + tur().html() + ctx.pk().html() + ctx.ft().html() + rundor()], liga: ['Ligan', () => ctx.lig().html()], gang: ['Gänget', () => ctx.van().html() + ganget()], bana: ['Banan', () => ctx.by().html()], duell: ['Dueller', () => dueller()] }; let vy = 'spela'; const till = v => { vy = v; };
+  // Under Spela ligger det man startade senast först. Ordningen ändras bara när man öppnar sidan, aldrig medan man läser den
+  const DELAR = { vt: () => ctx.vt().html(), tur: () => tur().html(), pk: () => ctx.pk().html(), ft: () => ctx.ft().html(), rund: () => rundor() }; let overst = ''; const ordna = () => { overst = DELAR[ctx.s.seen.sek] ? ctx.s.seen.sek : ''; };
+  const spela = () => Object.keys(DELAR).sort((a, b) => (b === overst) - (a === overst)).map(k => `<div class="sek" data-sek="${k}">${DELAR[k]()}</div>`).join('');
+  document.addEventListener('click', e => { const g = e.target.closest('.sek .go,.sek [data-fk]'); if (g) ctx.s.seen.sek = g.closest('.sek').dataset.sek; }, true);
+  const VYER = { spela: ['Spela', () => uppdrag() + spela()], liga: ['Ligan', () => ctx.lig().html()], gang: ['Gänget', () => ctx.van().html() + ganget()], bana: ['Banan', () => ctx.by().html()], duell: ['Dueller', () => dueller()] }; let vy = 'spela'; const till = v => { vy = v; ordna(); };
   const html = () => `<div class="flik"><div class="seg wide fem" role="group" aria-label="Vad vill du se">${Object.entries(VYER).map(([k, [n]]) => `<button type="button" data-vy="${k}" class="${k === 'duell' && canWin() || k === 'liga' && ctx.lig().prick || k === 'bana' && ctx.by().prick() || k === 'gang' && k !== vy && ctx.van().prick ? 'dot' : ''}" aria-pressed="${k === vy}">${n}</button>`).join('')}</div></div>${VYER[vy][1]()}`;
   const paint = () => {
     const s = ctx.s, put = (el, t) => { if (el && el.textContent !== t) el.textContent = t; }; tur().paint(); ctx.vt().paint(); ctx.lig().paint(); if (vy === 'gang') ctx.van().paint(); if (vy === 'bana') ctx.by().paint(); put($('pots'), visUpp ? `${s.pots} ${s.pots === 1 ? 'färgburk' : 'färgburkar'}` : String(s.pots)); if (s.q.day) G.questsOf(s.q.day).forEach((x, i) => { const d = s.q.done[x.q.id], have = d ? x.n : Math.min(x.n, G.questHave(s, x)); put($('q-t' + i), d ? 'Klart' : `${fmt(have)} av ${x.n}`); const m = $('q-m' + i); if (m) m.style.width = have / x.n * 100 + '%'; });
@@ -105,8 +109,8 @@ const Tavla = ctx => {
   const canWin = () => { const s = ctx.s; return G.RIVALS.some((_, k) => G.rivalOpen(s, k) && !s.stars[k]); };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vy],[data-duel],[data-bana],[data-hal],[data-tv],[data-utm],[data-vem]'); if (!b) return; const D = b.dataset, s = ctx.s;
-    if (D.vy) { vy = D.vy; ctx.sfx('good'); ctx.redraw(); $('panel').scrollTop = 0; } else if (D.duel) intro(+D.duel); else if (D.bana) keep(() => { sel = +D.bana; }); else if (D.hal) keep(() => { size = +D.hal; }); else if (D.utm) utmana(D.utm); else if (D.vem) visa(D.vem);
+    if (D.vy) { vy = D.vy; ordna(); ctx.sfx('good'); ctx.redraw(); $('panel').scrollTop = 0; } else if (D.duel) intro(+D.duel); else if (D.bana) keep(() => { sel = +D.bana; }); else if (D.hal) keep(() => { size = +D.hal; }); else if (D.utm) utmana(D.utm); else if (D.vem) visa(D.vem);
     else if (D.tv === 'upp') { visUpp = !visUpp; ctx.sfx('good'); ctx.redraw(); } else if (D.tv === 'on') ctx.K().resume(); else if (D.tv === 'in') ctx.K().accept(); else if (D.tv === 'solo') tur().fri(() => ctx.play({ k: sel, n: size, falt: size === 18 ? falt() : undefined })); else if (D.tv === 'mot') tur().fri(() => { const id = Rivaler.at(s, sel); ctx.play({ k: sel, n: 9, rv: id, lvl: Rivaler.level(s, id) }); });
   });
-  return { html, paint, sig, till, toss, stop, start, visa, pris, canWin, get on() { return !!D; }, get state() { return D; } };
+  return { html, paint, sig, till, ordna, toss, stop, start, visa, pris, canWin, get on() { return !!D; }, get state() { return D; } };
 };

@@ -19,8 +19,8 @@ const G = (() => {
     { id: 'galaxy', name: 'Ale Vita', town: 'Nol', place: 'Vintergatans mitt', rank: 1, at: 26000 * LY, text: 'Etta i hela världen 2026, så det är klart att allt kretsar kring den.' },
   ];
   // ---------- Siffror på svenska ----------
-  const SUF = ['', 'k', 'M', 'Md', 'B', 'Bd', 'T', 'Td', 'Kv', 'Kvd', 'Kvi', 'Kvid'];
-  const SUFN = ['', 'tusen', 'miljoner', 'miljarder', 'biljoner', 'biljarder', 'triljoner', 'triljarder', 'kvadriljoner', 'kvadriljarder', 'kvintiljoner', 'kvintiljarder'];
+  const SUF = ['', 'k', 'M', 'Md', 'B', 'Bd', 'T', 'Td', 'Kv', 'Kvd', 'Kvi', 'Kvid', 'Sx', 'Sxd', 'Sp', 'Spd', 'Ok', 'Okd', 'No', 'Nod', 'De', 'Ded'];
+  const SUFN = ['', 'tusen', 'miljoner', 'miljarder', 'biljoner', 'biljarder', 'triljoner', 'triljarder', 'kvadriljoner', 'kvadriljarder', 'kvintiljoner', 'kvintiljarder', 'sextiljoner', 'sextiljarder', 'septiljoner', 'septiljarder', 'oktiljoner', 'oktiljarder', 'noniljoner', 'noniljarder', 'deciljoner', 'deciljarder'];
   const dec = (x, d) => x.toFixed(d).replace('.', ',');
   const NB = '\u00a0', sp = n => String(n).replace(/\B(?=(\d{3})+$)/g, NB); // hårt mellanslag, så att tal och enhet aldrig hamnar på olika rader
   const fmt = x => {
@@ -35,14 +35,17 @@ const G = (() => {
     const r = x => x < 10 ? dec(x, 1).replace(',0', '') : x < 1e4 ? sp(Math.round(x)) : null;
     if (m < 1000) return r(m) + NB + 'm';
     if (m < 1e9) return (m < 1e7 ? r(m / 1000) : sp(Math.round(m / 1000))) + NB + 'km';
-    if (m < 1e12) return r(m / 1e9) + NB + 'miljoner km';
-    if (m < LY / 10) return (m < 1e15 ? r(m / 1e12) : sp(Math.round(m / 1e12))) + NB + 'miljarder km';
+    const o = (x, ord, slut) => { const v = r(x); return v + NB + (v === '1' ? ord.replace(/er$/, '') : ord) + slut; }; // 1 miljon, 2 miljoner
+    if (m < 1e12) return o(m / 1e9, 'miljoner', ' km');
+    if (m < LY / 10) return m < 1e15 ? o(m / 1e12, 'miljarder', ' km') : sp(Math.round(m / 1e12)) + NB + 'miljarder km';
     const y = m / LY;
     if (y < 1e6) return (y < 1e4 ? r(y) : sp(Math.round(y))) + NB + 'ljusår';
-    if (y < 1e9) return r(y / 1e6) + NB + 'miljoner ljusår';
-    if (y < 1e13) return r(y / 1e9) + NB + 'miljarder ljusår';
+    if (y < 1e9) return o(y / 1e6, 'miljoner', ' ljusår');
+    if (y < 1e13) return o(y / 1e9, 'miljarder', ' ljusår');
+    const e = Math.floor(Math.log10(y) / 3 + 1e-9); if (e < SUFN.length) return o(y / 1000 ** e, SUFN[e], ' ljusår');
     return dec(y / 10 ** Math.floor(Math.log10(y)), 1) + 'e' + Math.floor(Math.log10(y)) + ' ljusår';
   };
+  const fmtLenK = m => fmtLen(m).replace(/(\S+(?:er|on|ard)) (?=km|ljusår)/, (x, o) => { const i = SUFN.findIndex(y => y && (y === o || y.replace(/er$/, '') === o)); return i > 0 ? SUF[i] + ' ' : x; }); // kort: 183 Md ljusår
   const fmtT = t => {
     t = Math.max(0, Math.round(t));
     if (t < 60) return t + NB + 's';
@@ -944,7 +947,7 @@ const G = (() => {
     for (const k in s) if (typeof raw[k] === typeof s[k] && raw[k] !== null) s[k] = raw[k];
     if (raw.buy === 'max') s.buy = 'max'; if (raw.steps === undefined) s.steps = s.taps;
     s.crew = CREW.map((_, i) => Math.max(0, Math.floor(+(raw.crew || [])[i] || 0)));
-    for (const k of ['chains', 'run', 'total', 'pok', 'spent']) if (!isFinite(s[k]) || s[k] < 0) s[k] = 0;
+    for (const k of ['chains', 'run', 'total', 'pok', 'spent']) if (!isFinite(s[k]) || s[k] < 0) s[k] = 0; for (const k of ['streak', 'bestStreak']) s[k] = Math.max(0, Math.floor(s[k]) || 0);
     for (const k of ['ups', 'discs', 'wear', 'dyed', 'perks', 'badges', 'seen', 'stars', 'q', 'secrets', 'dusts', 'him', 'rec', 'shop', 'got', 'own', 'fit', 'pin', 'me', 'r9', 'r18', 'm9', 'm18', 'sig', 'rund', 'mot', 'vun', 'tur', 'turf', 'liga', 'fpb', 'vkort', 'vnat', 'pro', 'nytt', 'vr', 'vh', 'vm']) s[k] = { ...s[k] }; if (!(raw.vutg >= 2)) { for (const id in s.vh) if (Array.isArray(s.vh[id]) && s.vh[id].length === 18) s.vh[id] = Varld.halom(id, s.vh[id]); s.rund = rundom(s.rund); if (s.seen.v20) s.seen.vflytt = 1; } s.vutg = Varld.UTG; for (const id in s.vh) if (!Array.isArray(s.vh[id]) || s.vh[id].length !== 18) delete s.vh[id]; else s.vh[id] = s.vh[id].map(x => x >= 1 && x <= 12 ? Math.floor(x) : 0); for (const id in s.vun) if (!VINST(id).length || !(s.vun[id] >= 1)) delete s.vun[id]; else s.vun[id] = Math.min(3, Math.floor(s.vun[id])); s.ap = s.ap >= POTT[0] ? Math.min(POTT[2], Math.round(s.ap)) : POTT[0];
     if (s.seen.xd && typeof s.seen.xd === 'object') for (const id in s.seen.xd) if (DISC[id] && DISC[id].i >= XD) s.discs[id] = Math.max(+s.discs[id] || 0, Math.floor(+s.seen.xd[id]) || 0); // se minnsNya
     for (const id in s.discs) if (!DISC[id] || !(s.discs[id] >= 1)) delete s.discs[id];
@@ -1154,6 +1157,9 @@ const G = (() => {
     s.spent += p.cost(n); s.perks[id] = n + 1; s.steps++; return true;
   };
 
+  // Allt i klubben man har råd med just nu, det billigaste först
+  const perkPlan = s => { const n = { ...s.perks }, plan = []; let left = s.pok - s.spent; for (;;) { const p = PERKS.filter(x => (n[x.id] || 0) < x.max).sort((a, b) => a.cost(n[a.id] || 0) - b.cost(n[b.id] || 0))[0]; if (!p || p.cost(n[p.id] || 0) > left) return plan; left -= p.cost(n[p.id] || 0); n[p.id] = (n[p.id] || 0) + 1; plan.push(p.id); } };
+
   const checkBadges = s => { const got = []; for (const b of BADGES) if (!s.badges[b.id] && b.ok(s)) { s.badges[b.id] = 1; got.push(b); } return got; };
 
   // ett steg av spelet, dt i sekunder
@@ -1211,7 +1217,7 @@ const G = (() => {
   return { GAST, GTID, gaster, gastar, taGast, kraft, vinstLag, vinstKast, vinstPryl, vinstKort, banTid, hittat, BRA, nastaDubbling, nastaMast, malen, STIL, STILAR, FOKUS, MAST, KORT, mastare, kort, antalKort, fokus, radFri, valbara, taKort, somForra, stilPoang, VIND, vinden, vindTid, REGEL, regler, dubblingar, sorter, aceX, pokX, lagCps, minnsNya, LOCS, CREW, UPS, UP, RAR, DISCS, DISC, VANL, VINST, vunSum, spelarOm, taVinst, taAlla, POTT, aceVinst, maker, BRANDS, SLOTS, SLOT, COPIES, PLAST, BAGS, PRICE, PERKS, PERK, BADGES, PER_LOC, GOOD, SUF, SUFN,
     fresh, load, perk, locOf, lengthAt, kastCost, kastN, nextGoal, crewCost, crewMax, crewOpen, nextMile, mileCount, crewEach, crewCps, cps, globalMul, crewMul,
     tapBase, rushMul, earn, zone, perfMul, streakMul, aceP, offRate, offHours, doThrow, buyCrew, buyKast, upOpen, upCost, buyUp,
-    findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, checkBadges, tick, offline,
+    findGap, takeFind, discLevel, discPct, pctAt, giveDisc, rollDisc, nDiscs, bagTier, bagNext, slotSum, inBag, bagPut, bagOut, packBest, isBest, brandDiscs, brandHave, setCount, returnDisc, pokGain, pokNextAt, seasonOpen, newSeason, buyPerk, perkPlan, checkBadges, tick, offline,
     PRO, PRODISC, NYDISC, taNyar, proN, borta, egnaDiscar, nyttMote, proKlar, proKraft, proLe, proTar, proLamnar, proSkriver, signerad, proDisc, allaDiscar,
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
     RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
@@ -1219,6 +1225,6 @@ const G = (() => {
     WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, nastaRegel, varldX, narmare, jumpFull, mir, worldName, SIDEX, DUST, DUSTS, GRENAR, MITT, LANK, GRANN, FLEST: DUST.length - GRENAR.length, POL, POLKRAV, TIOX, tior, grenN, last, nas, vagen, vagPris, buyVag, lagt, farOm, omTrad, dust, buyDust, tanda, stoft, stoftFor, stoftX, fallGap, taFall, fallBorta, PROV, PROVA, PROVP, provar, provN, provSum, provOppen, PROVKRAV, sasStoft, provSyns, provMal, provStart, provAvbryt, provKoll, jump, rushX,
     SKIFT, VTAK, egna, REA, KAPPT, MINNEN, SORT, SORTA, typ, fria, besokt, minne, minnen, sjalv, reaNu, skift, reaK, handelser, hander, vagval, hemMat, gavan, valjHar, kappX, kappLage, vagKoll, poang,
     RITN, BYGGT, FINT, DAGMAX, GTAK, egOppen, byggda, ritning, banP, funna, banX, egStart, lag3, jobb, nastaHal, egPris, egTid, rad4, egBygg, egTick, egByt, folk, fee, taFee, minBana, packBana, readBana, banKod, taBana, taMat,
-    fmt, fmtLen, fmtT, POKB };
+    fmt, fmtLen, fmtLenK, fmtT, POKB };
 })();
 if (typeof module !== 'undefined') module.exports = G;
