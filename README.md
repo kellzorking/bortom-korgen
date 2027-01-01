@@ -71,6 +71,8 @@ Banor, spelare på proffstouren, discar, tillverkare och butiker i spelet finns 
 
 Reglerna står i `logic.js` under `STIL`, `KORT` och `REGEL`, och allt man ser av dem i `resan.js`.
 
+`REGEL` är reglerna i världarna, och platsen i listan är världen de börjar i, räknat från noll. Vad varje regel gör står där den räknas, sök på `varld(s) >=` och `s.side >=`. Priserna i världarna räknas ut i `dyrt`. Ändras något där, räkna på många världar i rad: blir det bara lite för dyrt tar det stopp längre fram, och blir det lite för billigt går allt på några sekunder. Därför ger stoft mer stoft från värld 19, och hålet kommer närmare för varje timme från värld 7. Det håller tempot jämnt av sig självt.
+
 ## Stjärnhimlen
 
 Stjärnstoft får man för hopp, säsonger som avslutas när mätaren är full, stjärnfall och prövningar. Allt går genom `stoft()` i `logic.js`. Trädet står där under Stjärnhimlen: `MITT` är de sex första och Polstjärnan, `GRENAR` är de fyra grenarna och `LANK` är strecken mellan stjärnorna. En stjärna går att köpa när en granne är tänd. `mot` betyder att man bara kan ha en av två. Nivåerna sparas i `s.dusts` och resten i `s.him`, så byt aldrig ett id. Prövningarna står under `PROV`. Det man ser finns i `himlen.js`.

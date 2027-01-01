@@ -67,20 +67,24 @@ const Resan = ctx => {
   let slagT = 0; const slag = (fore, efter = G.kraft(ctx.s)) => { const x = efter / fore; if (!(fore > 0) || !(x >= 1.150) || !isFinite(x) || ctx.K().on) return; let e = $('slag'); if (!e) { e = document.createElement('b'); e.id = 'slag'; e.setAttribute('aria-hidden', 'true'); $('bank').after(e); } e.textContent = gg(x >= 10 ? Math.round(x) : Math.round(x * 100) / 100); e.className = ''; void e.offsetWidth; e.className = x >= 1.900 ? 'pa stor' : 'pa'; clearTimeout(slagT); slagT = setTimeout(() => { e.className = ''; }, 1500); if (x >= 1.900) { Scene.cheer(.05); Scene.burst(.26, .16, 26, ['#ffd33d', '#fff', '#ff4b94'], 150); } };
 
   // ---------- Målen ----------
+  // Reglerna i världen man är i, de nyaste först. Är de fler än tre ligger resten under en rad man trycker på
+  const regler = () => { const p = a => a.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join(''), r = G.regler(ctx.s).reverse(); return `<div class="regler">${p(r.slice(0, 3))}${r.length > 3 ? `<details><summary>${r.length - 3} ${r.length === 4 ? 'regel' : 'regler'} till</summary>${p(r.slice(3))}</details>` : ''}</div>`; };
+  const kommer = () => { const x = G.nastaRegel(ctx.s); return x.ny ? `Nästa nya regel kommer i värld ${x.n + 1}.` : `I värld ${x.n + 1} ger allt ×5 till.`; };
+  const nara = () => { const s = ctx.s; return s.side < 6 || s.kast >= G.jumpAt(s) || G.jumpAt(s) <= 95 ? '' : `Hålet kommer en nivå närmare om ${Math.ceil((3600 - s.him.vt % 3600) / 60)}${NB}min`; };
   const malText = g => { // [rubrik, text, vad man trycker på]
     const s = ctx.s; switch (g.id) {
       case 'kort': return [`Välj ${kortTxt(g.n)}`, 'Ligger och väntar på dig', 'kort'];
       case 'prov': { const p = G.PROVA[g.v]; return [`Prövning: ${p.name}`, `${p.regel}. Kastkraft ${s.kast} av ${g.n}`, 'prov']; }
       case 'stjarna': { const p = G.DUSTS[g.v]; return [`${G.dust(s, g.v) ? 'Nästa nivå av' : 'Tänd'} ${p.name}`, `${p.text}. ${fmt(s.dust)} av ${fmt(g.n)} stoft`, 'himlen']; }
       case 'bana': return [ctx.locName(g.k), `${antal(g.n, 'nivå', 'nivåer')} kastkraft till. Allt ger dubbelt, ${G.CREW[g.k].name.toLowerCase()} går att värva och du väljer ett kort`, 'team'];
-      case 'hopp': return g.klart ? ['Hoppa in i svarta hålet', 'En ny värld väntar på andra sidan', 'season'] : ['Svarta hålet', `${antal(g.n, 'nivå', 'nivåer')} kastkraft till, sedan kan du hoppa in`, 'team'];
+      case 'hopp': return g.klart ? ['Hoppa in i svarta hålet', 'En ny värld väntar på andra sidan', 'season'] : ['Svarta hålet', `${antal(g.n, 'nivå', 'nivåer')} kastkraft till, sedan kan du hoppa in${nara() ? `. ${nara()}` : ''}`, 'team'];
       case 'dubbel': return [`${G.CREW[g.k].name} ×2`, `${g.kvar} till i laget, så kastar alla av den sorten dubbelt så mycket`, 'team'];
       case 'oppna': return ['Avsluta en säsong', `Går från ${ctx.locName(3)}. Då får du pokaler som ger mer på allt, för alltid`, ''];
       case 'pokal': return g.klart ? ['Dags att avsluta säsongen', `${antal(g.g, 'pokal', 'pokaler')} väntar, och allt ger ${gg(g.x)} nästa säsong`, 'season'] : ['Säsongens pokaler', g.g ? `${g.g} hittills, som ger ${gg(g.x)} på allt. Vid ×1,5 är det ett bra läge att avsluta` : 'Fortsätt tjäna kedjor, så kommer den första', 'season'];
       case 'dag': return ['Dagens uppdrag', `${g.n} av 3 klara. Alla tre ger en disc`, 'duel'];
       case 'ny': return [`${ctx.locName(g.k)}, för första gången`, s.maxKast > s.kast ? `Ditt rekord är ${fmtLen(G.lengthAt(s.maxKast))}. ${s.maxKast - s.kast} nivåer dit` : 'Du är på väg längre än någonsin', 'team'];
       case 'mast': return [`Mästarkort: ${KORT[g.r][g.st][0]}`, `${g.kvar} poäng till som ${kap(g.st)}${g.nu ? `, och den här säsongen har gett ${g.nu}` : ''}. Gäller sedan alltid`, 'alla'];
-      case 'varld': return s.side ? [G.worldName(s.side + 1), `Ny regel: ${G.REGEL[Math.min(5, s.side + 1)][0]}. ${g.n ? `${antal(g.n, 'nivå', 'nivåer')} kastkraft till` : 'Du kan hoppa nu'}`, 'season'] : ['Något i mitten drar', `Kastkraft ${G.jumpAt(s)}. Ingen vet vad som finns bortom ${ctx.locName(9)}`, ''];
+      case 'varld': return s.side ? [G.worldName(s.side + 1), `${G.REGEL[s.side + 1] ? `Ny regel: ${G.REGEL[s.side + 1][0]}. ` : ''}${g.n ? `${antal(g.n, 'nivå', 'nivåer')} kastkraft till` : 'Du kan hoppa nu'}`, 'season'] : ['Något i mitten drar', `Kastkraft ${G.jumpAt(s)}. Ingen vet vad som finns bortom ${ctx.locName(9)}`, ''];
       case 'plagg': { const p = G.CLOTH[g.c]; return [p.name, `${p.how}${p.goal > 1 && !(p.slot === 's' && p.shop >= 0) ? `. ${fmt(Math.min(p.goal, Math.floor(p.have(s, new Date()))))} av ${fmt(p.goal)}` : ''}`, 'me']; }
     } return ['', '', ''];
   };
@@ -101,7 +105,7 @@ const Resan = ctx => {
   const langt = () => { const s = ctx.s, r = []; r.push(['Ditt första kast', '9 m, 5 kedjor'], ['Ett perfekt kast nu', `${fmtLen(G.lengthAt(s.kast)).replace(/ (?=\D)/, NB)}, ${fmt(G.tapBase(s) * G.perfMul(s))}`]); const t = s.tider[3]; if (t) r.push([`Snabbast till ${ctx.locName(3)}`, klocka(t)]); if (s.pok) r.push(['Pokalerna ger', gg(1 + .05 * s.pok) + ' på allt']); const m = STILAR.reduce((a, st) => a + G.mastare(s, st), 0); if (m || s.seasons) r.push(['Mästarkort', `${m} av ${RADER * 3}`]); if (s.side) r.push(['Världar', String(s.side + 1)]); r.push(['Discar', G.nDiscs(s)], ['Plagg', G.nOwn(s)], ['Märken', Object.keys(s.badges).length], ['Allt du har samlat ger', gg(G.globalMul({ ...s, kast: 0, ups: {} }))]); return r; };
   const resan = () => {
     const s = ctx.s, m = G.malen(s); let mot = '';
-    ctx.show(`<div class="sheet resa"><div class="top"><h2>${s.side ? G.worldName(s.side) : 'Resan'}</h2><button class="x" data-close type="button" aria-label="Stäng">✕</button></div>${karta()}${s.side ? `<div class="regler">${G.regler(s).map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}</div>` : ''}
+    ctx.show(`<div class="sheet resa"><div class="top"><h2>${s.side ? G.worldName(s.side) : 'Resan'}</h2><button class="x" data-close type="button" aria-label="Stäng">✕</button></div>${karta()}${s.side ? regler() : ''}
       ${[['Nu', m.nu], ['Den här säsongen', m.sasong], ['Längre fram', m.langt]].filter(x => x[1].length).map(([n, a]) => `<section><h3>${n}</h3>${a.map(malRad).join('')}</section>`).join('')}
       <section><h3>Så långt har du kommit</h3><dl class="stat">${langt().map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section></div>`, x => { x.querySelector('.resa').addEventListener('click', e => { const b = e.target.closest('[data-till]'); if (b && b.dataset.till) { mot = b.dataset.till; ctx.close(); } }); }, () => { if (mot) till(mot); });
   };
@@ -162,5 +166,5 @@ const Resan = ctx => {
     let e = $('nasta'); if (!e) { e = document.createElement('button'); e.id = 'nasta'; e.type = 'button'; e.innerHTML = '<i></i><span></span><b aria-hidden="true">›</b>'; $('goal').append(e); $('goal').addEventListener('click', () => { const m = e._m || {}; if (m.klart || m.till) till(m.till); else resan(); }); } const m = rad(); e._m = m; e.classList.toggle('klart', !!m.klart); if (e.children[1].textContent !== m.t) e.children[1].textContent = m.t; e.firstChild.style.setProperty('--p', (m.p || 0).toFixed(3)); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-kort]'); if (!b) return; const k = b.dataset.kort; if (k === 'valj') valj(); else { if (k !== 'alla') vald = k; visa(); } });
 
-  return { valj, visa, hand, slag, resan, klubb, slut, mastarkort, nyhet, hund, vind, gast, taGast, gastbild, malrad, rakna, malen: () => G.malen(ctx.s), malText, ikon, gg, proc, klocka, till };
+  return { regler, kommer, nara, valj, visa, hand, slag, resan, klubb, slut, mastarkort, nyhet, hund, vind, gast, taGast, gastbild, malrad, rakna, malen: () => G.malen(ctx.s), malText, ikon, gg, proc, klocka, till };
 };

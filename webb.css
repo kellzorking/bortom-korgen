@@ -10,6 +10,8 @@
 #app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #hud{padding-top:calc(12px + var(--topp))}
 #streak{top:calc(64px + var(--topp))}
+#vind{top:calc(10px + var(--topp))}
+#gast{top:calc(86px + var(--topp))}
 #toasts{top:calc(98px + var(--topp))}
 #tabs{padding-bottom:calc(6px + var(--bott)*.7)}
 #spel .sp{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}

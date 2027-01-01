@@ -70,7 +70,7 @@ const G = (() => {
     { name: 'Svarta hålet', text: 'Missar aldrig. Allt hamnar i korgen till slut.', cost: 4.7e20, prod: 1.9e8 },
   ];
   const GROW = 1.15;
-  const MILES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000];
+  const MILES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, ...Array.from({ length: 40 }, (_, i) => 1100 + 100 * i)];
 
   // kastkraft
   const KAST0 = 9, KASTG = 1.53, KASTQ = .0226;
@@ -719,16 +719,31 @@ const G = (() => {
   const findSecret = (s, k) => { if (s.secrets[k]) return { again: true, got: earn(s, Math.max(cps(s) * 45, tapBase(s) * 20)) }; s.secrets[k] = 1; s.pots += 2; s.steps++; return { again: false, ...SECRETS[k] }; };
 
   // ---------- Andra sidan: hoppet genom svarta hålet ----------
-  const jumpAt = s => 95 + 5 * s.side - dust(s, 'genv');
+  const jumpFull = s => 95 + 5 * s.side - dust(s, 'genv'), narmare = s => s.side >= 6 ? Math.floor(s.him.vt / 3600) : 0; // hålet kommer en nivå närmare för varje timme man är i världen, så att ingen fastnar
+  const jumpAt = s => Math.max(Math.min(95, jumpFull(s)), jumpFull(s) - narmare(s));
   const jumpOpen = s => s.side > 0 || s.maxKast >= 90;
-  const jumpBas = s => (dust(s, 'resen') ? 1.5 : 1) * (5 + 2 * s.side + 2 * dust(s, 'extra') + Math.floor(Math.max(0, s.kast - jumpAt(s)) / 5) + Math.floor(starSum(s) / 10)), jumpGain = s => stoftFor(s, jumpBas(s));
+  const ranta = (s, x) => s.side >= 18 ? x * s.him.tot / stoftX(s) : 0; // Stoft föder stoft: en andel av allt man har samlat
+  const jumpBas = s => ranta(s, .05) + (dust(s, 'resen') ? 1.5 : 1) * (5 + 2 * s.side + 2 * dust(s, 'extra') + Math.floor(Math.max(0, s.kast - jumpFull(s)) / 5) + Math.floor(starSum(s) / 10)), jumpGain = s => stoftFor(s, jumpBas(s));
   const WORLDS = ['', 'Spegelvärlden', 'Neonvärlden', 'Guldvärlden', 'Skuggvärlden'];
+  WORLDS[24] = 'Bortom korgen';
   const mir = s => s.side % 2 === 1 && !s.seen.ratt; // varannan värld är spegelvänd, om man inte har bett om att få bilden rättvänd
   const worldName = n => WORLDS[n] || 'Värld ' + (n + 1);
-  const SIDEX = 5, WCOST = 60;
+  const SIDEX = 5, WCOST = 60, varldX = n => SIDEX ** n * 4 ** Math.max(0, n - 4) * (n >= 24 ? 5 ** (1 + Math.floor((n - 24) / 5)) : 1); // så mycket ger allt i värld n
   // Varje värld har en egen regel. Den gäller från och med den världen, så reglerna blir fler ju längre man kommer
   const REGEL = [null, ['Grannungarnas värld', 'Varje Grannunge gör hela laget en halv procent starkare.'], ['Vinden vänder', 'Alla fynd ger medvind också.'], ['Allt som glimmar', 'Säsongerna ger dubbelt så många pokaler.'], ['Din skugga kastar med', 'Skuggan sätter ett bra kast i sekunden, även när du är borta.'], ['Ingen botten', 'Härifrån ger varje ny värld ×20 i stället för ×5.']];
-  const regler = s => REGEL.slice(1, s.side + 1);
+  // Längre bort kommer de nya reglerna glesare. Platsen i listan är världen de börjar i, räknat från noll
+  REGEL[6] = ['Hålet kommer närmare', 'För varje timme i en värld kräver hoppet en nivå mindre kastkraft. Det räknas även när du är borta.'];
+  REGEL[7] = ['Två skuggor', 'Skuggan kastar två bra kast i sekunden i stället för ett.'];
+  REGEL[9] = ['Grannungarna växer upp', 'Varje Grannunge gör laget en halv procent till starkare.'];
+  REGEL[11] = ['Pokaler i fickan', 'Hoppet tar alltid med sig 10 % av pokalerna till nästa värld.'];
+  REGEL[13] = ['Långa vindar', 'Medvinden blåser dubbelt så länge.'];
+  REGEL[16] = ['Fritt fall', 'Härifrån stiger priserna mycket långsammare för varje ny värld.'];
+  REGEL[18] = ['Stoft föder stoft', 'Hopp, säsonger med full mätare och stjärnfall ger mer stjärnstoft ju mer du har samlat.'];
+  REGEL[20] = ['Trångt i hyllan', 'Säsongerna ger dubbelt så många pokaler en gång till.'];
+  REGEL[22] = ['Stjärnljus', 'Varje tänd stjärna på himlen gör allt 2 % starkare.'];
+  REGEL[24] = ['Bortom korgen', 'Allt ger ×5, och ×5 till för var femte värld härifrån.'];
+  const regler = s => REGEL.slice(1, s.side + 1).filter(Boolean);
+  const nastaRegel = s => { let n = s.side + 1; while (n < REGEL.length && !REGEL[n]) n++; return { n: REGEL[n] ? n : 29 + 5 * Math.floor((s.side - 24) / 5), ny: !!REGEL[n] }; }; // världen där nästa nya regel börjar, och efter den sista nästa stora lyft
   // ---------- Stjärnhimlen: trädet av allt man köper för stjärnstoft ----------
   // De sex i mitten går alltid att köpa. En stjärna i en gren går att nå när en granne är tänd (LANK). GRENAR: ut från mitten, två stjärnor per steg
   // [id, namn, nivåer, första priset, text]. Priset växer med 60 % av det första för varje nivå. Nivåerna ligger i s.dusts, så byt aldrig ett id
@@ -799,8 +814,8 @@ const G = (() => {
   const stoftX = s => 1 + .25 * dust(s, 'kik'), stoftFor = (s, n) => Math.floor(n * stoftX(s) + s.him.r + 1e-9);
   const stoft = (s, n) => { const x = n * stoftX(s) + s.him.r, g = Math.floor(x + 1e-9); s.him.r = Math.max(0, x - g); s.dust += g; s.him.tot += g; s.steps++; return g; };
   const FALLT = [540, 1080], fallGap = (s, rnd = Math.random) => (FALLT[0] + rnd() * (FALLT[1] - FALLT[0])) / (1 + .5 * dust(s, 'nos')); // sekunder med spelet öppet mellan två stjärnfall
-  const taFall = (s, rnd = Math.random) => { s.him.f++; if (dust(s, 'skur')) s.rush = Math.max(s.rush, 60); return stoft(s, dust(s, 'regn') && rnd() < .25 * dust(s, 'regn') ? 3 : 1); };
-  const fallBorta = (s, sec) => { const n = dust(s, 'vakt') ? Math.min(4, Math.floor(sec / 10800)) : 0; if (n) s.him.f += n; return n ? stoft(s, n) : 0; };
+  const taFall = (s, rnd = Math.random) => { s.him.f++; if (dust(s, 'skur')) s.rush = Math.max(s.rush, 60); return stoft(s, (1 + ranta(s, .004)) * (dust(s, 'regn') && rnd() < .25 * dust(s, 'regn') ? 3 : 1)); };
+  const fallBorta = (s, sec) => { const n = dust(s, 'vakt') ? Math.min(4, Math.floor(sec / 10800)) : 0; if (n) s.him.f += n; return n ? stoft(s, n * (1 + ranta(s, .004))) : 0; };
 
   // ---------- Prövningarna: en säsong med en egen regel ----------
   // mal: kastkraften som krävs på nivå 1–5, satt efter hur långt man kommer med ungefär 5, 14, 25, 35 och 50 stjärnor. s.him.nu är prövningen som pågår och s.him.p nivåerna man har klarat. Den spelas i den första världen, utan pokaler och klubbhus. När den är klar eller avbruten börjar en ny säsong
@@ -819,8 +834,8 @@ const G = (() => {
   const provAvbryt = s => { if (!s.him.nu) return false; borjaOm(s); s.steps++; return true; };
   const provKoll = s => { const id = s.him.nu; if (!id || s.kast < provMal(s)) return null; const n = s.him.p[id] = provN(s, id) + 1; borjaOm(s); return { id, n, stoft: stoft(s, PROVP[n - 1]) }; };
   const jump = s => { // allt börjar om utom samlingar, stjärnor och hemligheter
-    if (s.kast < jumpAt(s) || s.him.nu) return 0; const g = stoft(s, jumpBas(s)); s.side++; s.steps++;
-    s.him.nu = ''; s.pok = Math.floor(s.pok * .05 * dust(s, 'arv')); s.spent = 0; s.perks = dust(s, 'mem') ? { auto: 1, coach: 1 } : {}; s.chains = 0; s.run = 0; s.ups = {}; s.streak = 0; s.rush = 0; s.kast = 0; s.seasonTime = 0; s.crew = CREW.map(() => 0); nySasong(s); starthjalp(s); return g;
+    if (s.kast < jumpAt(s) || s.him.nu) return 0; const g = stoft(s, jumpBas(s)); s.side++; s.steps++; s.him.vt = 0;
+    s.him.nu = ''; s.pok = Math.floor(s.pok * (.05 * dust(s, 'arv') + (s.side > 11 ? .1 : 0))); s.spent = 0; s.perks = dust(s, 'mem') ? { auto: 1, coach: 1 } : {}; s.chains = 0; s.run = 0; s.ups = {}; s.streak = 0; s.rush = 0; s.kast = 0; s.seasonTime = 0; s.crew = CREW.map(() => 0); nySasong(s); starthjalp(s); return g;
   };
 
   // ---------- Tillstånd ----------
@@ -830,8 +845,8 @@ const G = (() => {
     v: 1, chains: 0, run: 0, total: 0, kast: 0, maxKast: 0, crew: CREW.map(() => 0), ups: {},
     discs: {}, bag: { d: [], f: [], m: [], p: [] }, hand: '', wear: {}, dyed: {}, pok: 0, spent: 0, perks: {}, badges: {},
     taps: 0, perf: 0, aces: 0, streak: 0, bestStreak: 0, finds: 0, seasons: 0, time: 0, seasonTime: 0,
-    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1, v26: 1, v27: 1, v28: 1, v29: 1, v30: 1, v31: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
-    steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {}, him: { p: {}, nu: '', f: 0, r: 0, tot: 0, n: 300, ap: 1, tk: 1, o: -1, v: 0, m: '' },
+    rush: 0, nextFind: 45, caddie: 0, last: 0, buy: 1, snd: 1, seen: { udde: 1, v22: 1, v23: 1, v24: 1, v25: 1, v26: 1, v27: 1, v28: 1, v29: 1, v30: 1, v31: 1, v33: 1 }, autoCrew: 1, autoKast: 1, bestRun: 0, resets: 0,
+    steps: 0, hired: 0, lifts: 0, stars: {}, wins: 0, q: {}, questDays: 0, pots: 0, dyes: 0, secrets: {}, side: 0, dust: 0, dusts: {}, him: { p: {}, nu: '', f: 0, r: 0, tot: 0, n: 300, ap: 1, tk: 1, o: -1, v: 0, vt: 0, m: '' },
     rec: {}, rounds: 0, chal: 0, chalW: 0, roundDay: '', nick: '', shop: {}, mix: 0, back: 0, gave: 0, got: {},
     own: {}, fit: { ...BARE }, pin: {}, me: { ...ME0 }, birds: 0, races: 0, worst: 0, obs: 0, longOff: 0, rank: 0,
     r9: {}, r18: {}, m9: {}, m18: {}, sig: {}, rund: {}, r18n: 0, tw: 0, clean: 0, hot: 0, fikor: 0, fhn: 0, fhb: 0,
@@ -858,9 +873,9 @@ const G = (() => {
     for (const id in s.discs) if (!DISC[id] || !(s.discs[id] >= 1)) delete s.discs[id];
     for (const id in s.pro) { const p = s.pro[id], n = p && Math.floor(+p.n) || 0; if (!PRO[id] || !p || !(n > 0 && n < 1e6)) delete s.pro[id]; else s.pro[id] = { n, ...(p.b ? { b: 1 } : 0), ...(p.sg && typeof p.sg === 'object' ? { sg: Object.fromEntries(Object.keys(p.sg).filter(d => DISC[d]).map(d => [d, 1])) } : 0) }; }
     for (const k of ['kst', 'slp', 'flyt']) s[k] = fresh()[k].map((_, i) => { const x = +(Array.isArray(raw[k]) ? raw[k] : [])[i]; return isFinite(x) && x > 0 ? x : 0; }); if (![0, 1, 2].includes(s.sikt)) s.sikt = 1; if (!(s.lag >= 8 && s.lag <= 70)) s.lag = 28;
-    { const h = raw.him && typeof raw.him === 'object' ? raw.him : raw.seen && raw.seen.hi && typeof raw.seen.hi === 'object' ? raw.seen.hi : null, tal = (x, m = 1e9) => isFinite(+x) && +x > 0 ? Math.min(m, +x) : 0; // stjärnhimlen. p: klarade nivåer i prövningarna, nu: prövningen som pågår, f: fångade stjärnfall, r: bråkdelar av stoft, tot: allt stoft man har fått, n: sekunder till nästa stjärnfall, ap och tk: autopiloten och taktiktavlan på eller av, m: stjärnan man har siktat på, o: världen där man senast började om trädet, v: sekunder sedan man kastade själv, g: gåvan när himlen kom
+    { const h = raw.him && typeof raw.him === 'object' ? raw.him : raw.seen && raw.seen.hi && typeof raw.seen.hi === 'object' ? raw.seen.hi : null, tal = (x, m = 1e9) => isFinite(+x) && +x > 0 ? Math.min(m, +x) : 0; // stjärnhimlen. p: klarade nivåer i prövningarna, nu: prövningen som pågår, f: fångade stjärnfall, r: bråkdelar av stoft, tot: allt stoft man har fått, n: sekunder till nästa stjärnfall, ap och tk: autopiloten och taktiktavlan på eller av, m: stjärnan man har siktat på, o: världen där man senast började om trädet, v: sekunder sedan man kastade själv, vt: sekunder i världen man är i, även borta (den som satt fast längst ut före utgåva 22 får fem timmar tillgodo), g: gåvan när himlen kom
       if (!h) { const n = s.side * (s.side + 2); s.him = { ...fresh().him, tot: n, ...(n ? { g: n } : 0) }; s.dust += n; } // hoppen man redan har gjort ger lika mycket som de ger i dag
-      else { const p = h.p && typeof h.p === 'object' ? h.p : {}; s.him = { p: Object.fromEntries(PROV.map(x => [x.id, Math.floor(tal(p[x.id], PROVP.length))]).filter(x => x[1])), nu: PROVA[h.nu] ? h.nu : '', f: Math.floor(tal(h.f)), r: tal(h.r, .999), tot: Math.floor(tal(h.tot)), n: tal(h.n, 3600), ap: h.ap ? 1 : 0, tk: h.tk ? 1 : 0, o: h.o >= 0 ? Math.floor(tal(h.o)) : -1, v: 0, m: DUSTS[h.m] ? h.m : '', ...(h.g ? { g: Math.floor(tal(h.g)) } : 0) }; }
+      else { const p = h.p && typeof h.p === 'object' ? h.p : {}; s.him = { p: Object.fromEntries(PROV.map(x => [x.id, Math.floor(tal(p[x.id], PROVP.length))]).filter(x => x[1])), nu: PROVA[h.nu] ? h.nu : '', f: Math.floor(tal(h.f)), r: tal(h.r, .999), tot: Math.floor(tal(h.tot, 1e15)), n: tal(h.n, 3600), ap: h.ap ? 1 : 0, tk: h.tk ? 1 : 0, o: h.o >= 0 ? Math.floor(tal(h.o)) : -1, v: 0, vt: h.vt === undefined && s.side >= 16 ? 18000 : tal(h.vt, 1e8), m: DUSTS[h.m] ? h.m : '', ...(h.g ? { g: Math.floor(tal(h.g)) } : 0) }; }
       for (const id in s.dusts) { const n = Math.floor(tal(s.dusts[id], DUSTS[id] ? DUSTS[id].max : 1e4)); if (n) s.dusts[id] = Math.min(n, 1e4); else delete s.dusts[id]; } if (!(s.dust >= 0 && isFinite(s.dust))) s.dust = 0; s.dust = Math.floor(s.dust); }
     { const f = raw.fkn === undefined && raw.seen && Array.isArray(raw.seen.fk) ? raw.seen.fk : [s.fkn, s.fkb, s.fkt, s.fkw, s.fkd], hel = (x, m) => isFinite(+x) && +x > 0 ? Math.min(m, Math.floor(+x)) : 0, d = f[4] && typeof f[4] === 'object' ? f[4] : {}; // Fältkampen, se kampen.js. fkn: spelade, fkb: bästa poängen, fkt: dagar, fkw: vinster mot var och en, fkd: dagens kamp
       [s.fkn, s.fkb, s.fkt] = [hel(f[0], 1e7), hel(f[1], 1000), hel(f[2], 1e6)]; s.fkw = Object.fromEntries(Object.entries(f[3] && typeof f[3] === 'object' ? f[3] : {}).filter(([id, n]) => FALTREK[id] && hel(n, 1e6)).map(([id, n]) => [id, hel(n, 1e6)])); s.fkd = typeof d.dag === 'string' && Array.isArray(d.p) && d.p.length <= 9 && d.p.every(x => typeof x === 'number' && x >= 0 && x <= 100) ? { dag: d.dag.slice(0, 10), p: [...d.p], ...(d.klar ? { klar: 1 } : 0) } : {}; }
@@ -897,7 +912,12 @@ const G = (() => {
     return a * (b / a) ** f;
   }
   const varld = s => s.him.nu ? 0 : s.side; // prövningarna spelas i den första världen, så att de är lika svåra var man än är
-  const dear = s => s && varld(s) ? WCOST ** varld(s) : 1; // allt är dyrare för varje ny värld
+  // Allt är dyrare för varje ny värld, 60 gånger i början. Hoppet kräver fem nivåer till varje gång, och de blir allt dyrare, så med fast prisökning tar det till slut stopp.
+  // Från Fritt fall räknas ökningen därför ut: 20 (så mycket mer ger världen) gånger a + b / värld (så mycket starkare hinner man bli) delat med det som de fem nivåerna kostar extra
+  const FALL = { fran: 16, a: -5, b: 1500 }, DYR = [1];
+  const fem = n => { const x = l => l * Math.log(KASTG) + l * l / 20 * Math.log(1 + KASTQ), l = 95 + 5 * n; return Math.exp(x(l) - x(l - 5)); };
+  const dyrt = n => { for (let i = DYR.length; i <= n; i++) DYR[i] = DYR[i - 1] * (i < FALL.fran ? WCOST : Math.min(WCOST, 20 * Math.max(6, FALL.a + FALL.b / i) / fem(i))); return DYR[n]; };
+  const dear = s => s && varld(s) ? dyrt(varld(s)) : 1;
   const rabatt = s => s ? .1 ** dust(s, 'rea') * .5 ** provN(s, 'dyr') * (provar(s, 'dyr') ? 1000 : 1) : 1;
   const price = s => dear(s) * rabatt(s) * (s && wornSet(s) === 0 ? .95 : 1); // hel stass från Lidl: 5 % billigare lag och kastkraft
   const kastCost = (l, s) => price(s) * (s ? (kort(s, 'a', 9) ? .5 : 1) * (kort(s, 'l', 7) ? 1.3 : 1) : 1) * KAST0 * KASTG ** l * (1 + KASTQ) ** (l * l / 20);
@@ -945,7 +965,7 @@ const G = (() => {
     m *= (1 + .03 * motSum(s)) * (1 + .05 * Math.min(10, s.turw)) * (1 + .05 * Math.min(10, s.ligw)); // slagna nivåer mot motståndarna, vunna miniturneringar och vunna serier i Gängligan
     m *= 1 + .05 * secretCount(s);
     m *= (1 + .01 * extras(s)) * (wornSet(s) === 5 ? 1.15 : 1) * (dressed(s) ? 1.1 : 1);
-    m *= SIDEX ** varld(s) * 4 ** Math.max(0, varld(s) - 4);
+    m *= varldX(varld(s)) * (varld(s) >= 22 ? 1 + .02 * tanda(s) : 1);
     m *= 2 ** dust(s, 'pol') * TIOX ** tior(s) * (1 + .005 * dust(s, 'saml') * nDiscs(s)) * (s.sakt >= 0 && s.sakt < 300 ? 2 ** dust(s, 'riv') : 1) * (1 + .05 * dust(s, 'uth') * Math.min(20, Math.max(0, s.sakt) / 60)) * (s.rush > 0 ? 1 : (1 + .5 * dust(s, 'bris')) * (dust(s, 'lugn') ? 3 : 1) * (provar(s, 'vind') ? .05 : 1)); // stjärnhimlen
     if (kort(s, 's', 2)) m *= 1 + .02 * Math.min(25, s.sfynd); if (kort(s, 's', 6)) m *= 1 + .005 * nDiscs(s); m *= fokus(s, 's');
     return m;
@@ -953,15 +973,15 @@ const G = (() => {
   const nyast = s => { let k = CREW.length - 1; while (k > 0 && !s.crew[k]) k--; return k; };
   const crewEach = (s, k) => { const u = 3 * (1 + .15 * dust(s, 'utb')); return CREW[k].prod * 2 ** mileCount(s.crew[k]) * (s.ups['c' + k + 'a'] ? u : 1) * (s.ups['c' + k + 'b'] ? u : 1) * (dust(s, 'stjl') && k > nyast(s) - 3 ? 5 : 1); };
   const dubblingar = s => sum(s.crew.map(mileCount)), sorter = s => s.crew.filter(n => n >= 50).length;
-  const laget = s => (kort(s, 'l', 1) ? 1.3 : 1) * (kort(s, 'l', 2) ? 1 + .02 * dubblingar(s) : 1) * (kort(s, 'l', 6) ? 1 + .05 * sorter(s) : 1) * (kort(s, 'l', 7) ? 1.6 : 1) * (kort(s, 'l', 8) ? 1 + .02 * Math.min(60, s.seasonTime / 60) : 1) * (kort(s, 'l', 9) ? 1.5 : 1) * (kort(s, 'a', 5) ? 1 + .03 * Math.min(20, s.streak) : 1) * (gastar(s, 'lag') ? 2 : 1) * fokus(s, 'l') * (1 + .005 * ((varld(s) ? 1 : 0) + provN(s, 'barn')) * s.crew[0]) * (1 + .01 * dust(s, 'folk') * dubblingar(s)) * (1 + .1 * dust(s, 'sprid') * sorter(s)) * (1 + .02 * dust(s, 'varm') * Math.min(20, s.streak)) * (s.him.nu ? 1 : 1 + .02 * dust(s, 'hus') * perk(s, 'house')) * (dust(s, 'gemen') ? 1 + .01 * s.crew[0] : 1) * (s.him.v > 60 ? 1.5 ** dust(s, 'vila') : 1) * 1.4 ** dust(s, 'evL') * 1.5 ** provN(s, 'fick') * (provar(s, 'tee') ? 0 : 1);
+  const laget = s => (kort(s, 'l', 1) ? 1.3 : 1) * (kort(s, 'l', 2) ? 1 + .02 * dubblingar(s) : 1) * (kort(s, 'l', 6) ? 1 + .05 * sorter(s) : 1) * (kort(s, 'l', 7) ? 1.6 : 1) * (kort(s, 'l', 8) ? 1 + .02 * Math.min(60, s.seasonTime / 60) : 1) * (kort(s, 'l', 9) ? 1.5 : 1) * (kort(s, 'a', 5) ? 1 + .03 * Math.min(20, s.streak) : 1) * (gastar(s, 'lag') ? 2 : 1) * fokus(s, 'l') * (1 + .005 * ((varld(s) ? 1 : 0) + (varld(s) >= 9 ? 1 : 0) + provN(s, 'barn')) * s.crew[0]) * (1 + .01 * dust(s, 'folk') * dubblingar(s)) * (1 + .1 * dust(s, 'sprid') * sorter(s)) * (1 + .02 * dust(s, 'varm') * Math.min(20, s.streak)) * (s.him.nu ? 1 : 1 + .02 * dust(s, 'hus') * perk(s, 'house')) * (dust(s, 'gemen') ? 1 + .01 * s.crew[0] : 1) * (s.him.v > 60 ? 1.5 ** dust(s, 'vila') : 1) * 1.4 ** dust(s, 'evL') * 1.5 ** provN(s, 'fick') * (provar(s, 'tee') ? 0 : 1);
   const crewMul = s => slotMul(s, 'd') * (1 + cloth(s, 's')) * (s.him.nu ? 1 : 1.5 ** perk(s, 'house')) * 3 ** dust(s, 'fold') * laget(s);
   const crewCps = (s, k) => s.crew[k] * crewEach(s, k) * (stjarna(s) === k ? stjX(s) : 1) * globalMul(s) * crewMul(s);
   const stjX = s => (kort(s, 'l', 5) ? 1.5 : 1) * (1 + dust(s, 'kapt'));
   const stjarna = s => { let b = -1, m = 0; if (stjX(s) > 1) for (let k = 0; k < CREW.length; k++) { const x = s.crew[k] * crewEach(s, k); if (x > m) { m = x; b = k; } } return b; }; // de som ger mest i laget, när kortet Stjärnspelare gäller eller Kaptenen lyser
   const lagCps = s => { let t = 0, m = 0; for (let k = 0; k < CREW.length; k++) { const x = s.crew[k] * crewEach(s, k); t += x; if (x > m) m = x; } t += m * (stjX(s) - 1); return t * globalMul(s) * crewMul(s); };
-  const cps = s => { const l = lagCps(s); return varld(s) < 4 ? l : l + (dust(s, 'skug') ? perfMul(s) : 2) * tapBase(s, l); }; // skuggan i den femte världen kastar ett bra kast i sekunden
+  const cps = s => { const l = lagCps(s); return varld(s) < 4 ? l : l + (dust(s, 'skug') ? perfMul(s) : 2) * (varld(s) >= 7 ? 2 : 1) * tapBase(s, l); }; // skuggan i den femte världen kastar ett bra kast i sekunden
   const rushX = s => (dust(s, 'gale') ? 10 : 5) * (kort(s, 's', 8) ? 1.5 : 1) * (1 + .5 * provN(s, 'vind')) * (dust(s, 'orkan') ? 2.5 : 1) * 1.3 ** dust(s, 'evS');
-  const vindTid = s => (s.ups.ring ? 2 : 1) * (kort(s, 's', 4) ? 1.5 : 1) * (1 + cloth(s, 'x')) * (wornSet(s) === 3 ? 1.5 : 1) * (1 + .4 * dust(s, 'vindt'));
+  const vindTid = s => (s.ups.ring ? 2 : 1) * (varld(s) >= 13 ? 2 : 1) * (kort(s, 's', 4) ? 1.5 : 1) * (1 + cloth(s, 'x')) * (wornSet(s) === 3 ? 1.5 : 1) * (1 + .4 * dust(s, 'vindt'));
   const rushMul = s => s.rush > 0 ? rushX(s) : 1;
   const tapBase = (s, l = lagCps(s)) => (1.19 ** s.kast * globalMul(s) + l * ((s.ups.grip ? .01 : 0) + (s.ups.mars ? .03 : 0) + (kort(s, 'l', 4) ? .05 : 0))) * (kort(s, 'a', 4) ? 2 : 1) * (gastar(s, 'arm') ? 3 : 1) * fokus(s, 'a') * slotMul(s, 'p') * (1 + .25 * wornLevel(s)) * (1 + cloth(s, 't')) * (wornSet(s) === 4 ? 1.4 : 1) * ((dust(s, 'twin') ? 2 : 1) + dust(s, 'trip')) * 1.5 ** (dust(s, 'jarn') + dust(s, 'evA')) * (1 + .01 * dust(s, 'lang') * s.kast) * (dust(s, 'kanon') ? 8 : 1) * 2 ** provN(s, 'tee') * (provar(s, 'fick') ? 0 : 1);
   const zone = s => .13 * (s.ups.towel ? 1.3 : 1) * (s.ups.lens ? 1.4 : 1) * (1 + .2 * dust(s, 'mag')) * (kort(s, 'a', 1) ? 1.4 : 1) * (gastar(s, 'zon') ? 1.8 : 1); // gula zonens bredd, andel av mätaren
@@ -972,7 +992,7 @@ const G = (() => {
   const offRate = s => dust(s, 'sun') || kort(s, 'l', 3) ? 1 : s.ups.lamp ? .75 : .5;
   const offHours = s => Math.max(dust(s, 'sun') ? 24 : 0, 8 + 4 * perk(s, 'night')) + (wornSet(s) === 1 ? 4 : 0) + (kort(s, 'l', 3) ? 6 : 0);
 
-  const earn = (s, x) => { s.chains += x; s.run += x; s.total += x; if (s.run > s.bestRun) s.bestRun = s.run; return x; };
+  const TAK = 1e300, earn = (s, x) => { for (const k of ['chains', 'run', 'total']) s[k] = Math.min(TAK, s[k] + x); if (s.run > s.bestRun) s.bestRun = s.run; return x; };
 
   // q: 0 = OB, 1 = bra, 2 = perfekt
   const doThrow = (s, q, rnd = Math.random, own = true) => {
@@ -1034,7 +1054,7 @@ const G = (() => {
 
   // ---------- Säsong ----------
   const POK0 = 3e6, POKE = .14, POKB = .05;
-  const pokM = s => (s.side >= 3 ? 2 : 1) * (1 + .25 * dust(s, 'pok') + .1 * dust(s, 'evT')) * (dust(s, 'evig') ? 2 : 1), pokGain = s => s.him.nu ? 0 : Math.floor((s.run / (POK0 * dear(s))) ** POKE * pokM(s) + 1e-9);
+  const pokM = s => (s.side >= 3 ? 2 : 1) * (s.side >= 20 ? 2 : 1) * (1 + .25 * dust(s, 'pok') + .1 * dust(s, 'evT')) * (dust(s, 'evig') ? 2 : 1), pokGain = s => s.him.nu ? 0 : Math.min(1e200, Math.floor((s.run / (POK0 * dear(s))) ** POKE * pokM(s) + 1e-9));
   const pokNextAt = s => POK0 * dear(s) * ((pokGain(s) + 1) / pokM(s)) ** (1 / POKE);
   const seasonOpen = s => s.seasons > 0 || s.maxKast >= 30;
   const nySasong = s => { s.tforr = { ...s.tforr, ...s.takt }; s.takt = {}; s.sfynd = 0; s.sakt = 0; s.vind = 0; };
@@ -1042,7 +1062,7 @@ const G = (() => {
   // Allt som hör till säsongen nollställs, och sedan läggs det som följer med tillbaka
   const borjaOm = s => { nySasong(s); s.him.nu = ''; s.seasonTime = 0; s.chains = 0; s.run = 0; s.ups = {}; s.streak = 0; s.rush = 0; s.kast = 0; s.crew = CREW.map(() => 0); starthjalp(s); };
   const starthjalp = s => { s.kast = 8 * perk(s, 'start') + 10 * dust(s, 'morg'); s.crew = CREW.map((_, k) => (k < 2 * perk(s, 'gang') ? 10 : 0) + (k < 5 ? 10 * dust(s, 'bank') : 0)); if (dust(s, 'cad')) s.ups.caddie = 1; const n = 2 * provN(s, 'tom'); for (let k = 0; k < Math.min(CREW.length, n); k++) for (const id of ['c' + k + 'a', 'c' + k + 'b', 'g' + k, special[k][0]]) s.ups[id] = 1; };
-  const sasStoft = s => s.side ? 1 + Math.floor(s.side / 3) : 0; // för en säsong som avslutas när mätaren är full
+  const sasStoft = s => s.side ? 1 + Math.floor(s.side / 3) + ranta(s, .02) : 0; // för en säsong som avslutas när mätaren är full
   const newSeason = s => {
     const g = pokGain(s); if (g < 1) return 0;
     s.sist = { n: s.seasons + 1, kast: s.kast, tid: Math.max(0, Math.round(s.sakt)), pok: g, lag: sum(s.crew), fynd: s.sfynd }; const p = stilPoang(s), lek = dust(s, 'lek') ? 2 : 1; for (const st of STILAR) s.stil[st] += p[st] * lek; s.sist.stoft = s.side && pokX(s, g) >= BRA ? stoft(s, sasStoft(s)) : 0; borjaOm(s);
@@ -1058,7 +1078,7 @@ const G = (() => {
 
   // ett steg av spelet, dt i sekunder
   const tick = (s, dt, ev) => {
-    s.him.v += dt; s.time += dt; s.seasonTime += dt; if (s.sakt >= 0) s.sakt += dt; if (s.vind > 0) s.vind = Math.max(0, s.vind - dt); if (s.gast.t > 0) s.gast.t = Math.max(0, s.gast.t - dt);
+    s.him.v += dt; s.him.vt += dt; s.time += dt; s.seasonTime += dt; if (s.sakt >= 0) s.sakt += dt; if (s.vind > 0) s.vind = Math.max(0, s.vind - dt); if (s.gast.t > 0) s.gast.t = Math.max(0, s.gast.t - dt);
     const r = Math.min(dt, s.rush); earn(s, cps(s) * (dt + r * (rushX(s) - 1))); s.rush = Math.max(0, s.rush - dt);
     if (s.ups.caddie) { s.caddie += dt; const ct = dust(s, 'cad') ? 2 : 4; while (s.caddie >= ct) { s.caddie -= ct; const t = doThrow(s, 1, Math.random, false); ev && ev('caddie', t); } }
     if (s.perks.coach && s.autoKast) { let n = 0; const iv = dust(s, 'tran'); while (n++ < (iv ? 25 : 5) && kastCost(s.kast, s) < s.chains * (iv ? 1 : .5)) { buyKast(s); ev && ev('kast'); } }
@@ -1067,7 +1087,7 @@ const G = (() => {
     if (s.perks.auto && s.autoCrew) for (let k = CREW.length - 1; k >= 0; k--) { const iv = dust(s, 'snabb'); let n = 0; while (n++ < (iv ? 10 : 1) && crewOpen(s, k) && crewCost(s, k) < s.chains * (iv ? .5 : .12)) buyCrew(s, k, 1); }
   };
   const offline = (s, sec) => { // tid borta → intjänat
-    s.rush = 0; if (sec > 60) s.him.v = Math.max(s.him.v, sec); const sk = s.sakt; if (sec > 300 && sk >= 0) s.sakt = Math.max(sk, 300); // Rivstarten räcker bara i fem minuter, även när man är borta
+    s.rush = 0; s.him.vt += Math.min(sec, 86400); if (sec > 60) s.him.v = Math.max(s.him.v, sec); const sk = s.sakt; if (sec > 300 && sk >= 0) s.sakt = Math.max(sk, 300); // Rivstarten räcker bara i fem minuter, även när man är borta
     const t = Math.min(sec, offHours(s) * 3600), got = cps(s) * t * offRate(s) * slotMul(s, 'f'); s.sakt = sk;
     const fall = fallBorta(s, sec); earn(s, got); s.rush = 0; s.longOff = Math.max(s.longOff, sec); s.time += t; s.seasonTime += t; return { t, sec, got, fall };
   };
@@ -1104,7 +1124,7 @@ const G = (() => {
   };
 
   for (const list of [LOCS, CREW, UPS, PERKS, DUST, BADGES, SHOPS, CLOTHES, RIVALS, SECRETS, FIKA]) for (const o of list) for (const k of ['text', 'how', 'perk']) if (typeof o[k] === 'string') o[k] = o[k].replace(/(\d) (?=[\d%×])/g, '$1' + NB); // 5 % hålls ihop även i texterna
-  for (const a of [...REGEL.slice(1), ...KORT.slice(1).flatMap(r => Object.values(r))]) a[1] = a[1].replace(/(\d) (?=[\d%×])/g, '$1' + NB);
+  for (const a of [...REGEL.filter(Boolean), ...KORT.slice(1).flatMap(r => Object.values(r))]) a[1] = a[1].replace(/(\d) (?=[\d%×])/g, '$1' + NB);
 
   return { GAST, GTID, gaster, gastar, taGast, kraft, vinstLag, vinstKast, vinstPryl, vinstKort, banTid, hittat, BRA, nastaDubbling, nastaMast, malen, STIL, STILAR, FOKUS, MAST, KORT, mastare, kort, antalKort, fokus, radFri, valbara, taKort, somForra, stilPoang, VIND, vinden, vindTid, REGEL, regler, dubblingar, sorter, aceX, pokX, lagCps, minnsNya, LOCS, CREW, UPS, UP, RAR, DISCS, DISC, VANL, VINST, vunSum, spelarOm, taVinst, taAlla, POTT, aceVinst, maker, BRANDS, SLOTS, SLOT, COPIES, PLAST, BAGS, PRICE, PERKS, PERK, BADGES, PER_LOC, GOOD, SUF, SUFN,
     fresh, load, perk, locOf, lengthAt, kastCost, kastN, nextGoal, crewCost, crewMax, crewOpen, nextMile, mileCount, crewEach, crewCps, cps, globalMul, crewMul,
@@ -1114,7 +1134,7 @@ const G = (() => {
     BANA, KNEP, STA, SIKT, nyV, gamla, ritad, roundHoles, roundHole, reach, rackFor, roundRel, relTxt, recCount, recBest, sigCount, finishRound, PAY, hotMul, payUnit, FIKA, fikaOf, eatFika, standing, motW, motSum, sumW, sumL, MEDAL, GOAL, PRIZE, medal, medFor, medCount, medGive, golds, STAMPS, stampOk, holesOf, vtOpen, vtSpel, vtStamp, vtStamps, vtMed, vtMedSum, VTX, VTPOTS, packRun, openRun, newRun, packRound, readRound, packGift, readGift, minut, nyttId, mittKort, kortSig, packKort, readKort, readKorten, vanner, rensaKort, welcome4, BACK, canGive, giveAway, takeGift, shopOf, shopSold, buyDisc,
     RIVALS, KOMPISAR, DUEL_THROWS, PTS, starSum, rivalOpen, rivalThrow, duelZone, winDuel, dayKey, questsOf, newDay, questHave, checkQuests,
     SHOPS, PARTS, PART, CLOTHES, CLOTH, BARE, owns, nOwn, extras, topTier, cloth, wornSet, wornFrom, dressed, wearDress, wearRandom, newTitle, setHave, wearIt, wearSet, checkFit, nearest, TITLES, level, titleOf, lookOf, packLook, readLook, MEN,
-    WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, mir, worldName, SIDEX, DUST, DUSTS, GRENAR, MITT, LANK, GRANN, FLEST: DUST.length - GRENAR.length, POL, POLKRAV, TIOX, tior, grenN, last, nas, vagen, vagPris, buyVag, lagt, farOm, omTrad, dust, buyDust, tanda, stoft, stoftFor, stoftX, fallGap, taFall, fallBorta, PROV, PROVA, PROVP, provar, provN, provSum, provOppen, PROVKRAV, sasStoft, provSyns, provMal, provStart, provAvbryt, provKoll, jump, rushX,
+    WORN, wornLevel, vana, slit, ARM, armNiva, armMul, FALTREK, LOAN, DYE_COST, dyeFree, setDye, SECRETS, secretCount, findSecret, jumpAt, jumpOpen, jumpGain, nastaRegel, varldX, narmare, jumpFull, mir, worldName, SIDEX, DUST, DUSTS, GRENAR, MITT, LANK, GRANN, FLEST: DUST.length - GRENAR.length, POL, POLKRAV, TIOX, tior, grenN, last, nas, vagen, vagPris, buyVag, lagt, farOm, omTrad, dust, buyDust, tanda, stoft, stoftFor, stoftX, fallGap, taFall, fallBorta, PROV, PROVA, PROVP, provar, provN, provSum, provOppen, PROVKRAV, sasStoft, provSyns, provMal, provStart, provAvbryt, provKoll, jump, rushX,
     fmt, fmtLen, fmtT, POKB };
 })();
 if (typeof module !== 'undefined') module.exports = G;
