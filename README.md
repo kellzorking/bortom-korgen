@@ -21,7 +21,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `himlen.js` | Stjärnhimlen: trädet man köper för stjärnstoft, prövningarna, stjärnfallen och autopiloten |
 | `vagar.js`, `vagar.css` | Vägskälet: valet mellan tre världar, minnena och världarnas utseende |
 | `bygge.js` | Den egna banan: sidan, byggrutan, signaturhålen och koden man delar |
-| `vecka.js` | Veckans bana: veckans nio hål, formatet som kasten sparas i, kortet under Tävla och att gå ut med kompisarna |
+| `vecka.js` | Veckans bana: veckans nio hål, formatet som kasten sparas i, kortet under Tävla och att spela med kompisarna |
 | `nyar.js` | Nyårsrutan med fyrverkeri, och nyårsdiscen som man får med ett kodord |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
@@ -47,7 +47,7 @@ Den som har konto kan gå med på topplistan under Tävla, Gänget. Då läggs e
 
 ## Veckans bana
 
-Varje måndag får alla samma nio hål, samma vind och samma fem lånediscar. De tre första rundorna räknas och den bästa gäller. Den som har spelat syns för vännerna på topplistan, och de kan gå ut med den rundan: vännens riktiga kast spelas upp i samma ordning som på riktigt, längst från korgen först. Man kan också bara titta på en väns runda.
+Varje måndag får alla samma nio hål, samma vind och samma fem lånediscar. De tre första rundorna räknas och den bästa gäller. Den som har spelat syns för vännerna på topplistan, och de kan spela med den rundan: vännens riktiga kast spelas upp i samma ordning som på riktigt, längst från korgen först. Man kan också bara titta på en väns runda.
 
 - `Vecka` i `vecka.js` är reglerna och formatet, `Veckan` är det man ser. Vecka 1 började måndagen den 28 december 2026.
 - Ett kast sparas som var det slutade och hur det kastades. `Kast.igen` räknar fram en flykt som landar där. Hela rundan blir omkring hundra tecken och ligger sist i fältet `vt` på topplistan som `v:<kod>`. Fältet rymmer 399 tecken, och äldre versioner hoppar över koden.

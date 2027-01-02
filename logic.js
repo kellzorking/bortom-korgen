@@ -220,7 +220,7 @@ const G = (() => {
   // Wiggos tre: taktik, instinkt och en lagkapten, som i fotboll
   vinsten('wiggo', 196, [['Tactic', 'M', 'p', 4, 2, 0, 3, 'Går dit den ska, för det är bestämt i omklädningsrummet.'], ['Instinct', 'M', 'f', 7, 5, 0, 2, 'Kastas utan att tänka. Det passar tonåringar.'], ['Captain', 'T', 'd', 13, 5, -2, 2, 'Bär bindeln och tar alla straffar.']]);
   const DISC = Object.fromEntries(DISCS.map(d => [d.id, d])), VANL = DISCS.filter(d => !d.av && !d.pro), VINST = id => DISCS.filter(d => d.av === id); // VANL: discarna som går att hitta och köpa. VINST: motståndarens tre, i nivåordning
-  const MAKARE = { 'PA-3': 'Prodigy', Triceratops: 'Dino Discs', Diplodocus: 'Dino Discs', Tyrannosaurus: 'Dino Discs', Popcorn: 'Clash Discs', Soda: 'Clash Discs', Vanilla: 'Clash Discs', Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
+  const MAKARE = { 'PA-3': 'Prodigy', Triceratops: 'Dino Discs', Diplodocus: 'Dino Discs', Tyrannosaurus: 'Dino Discs', Popcorn: 'Clash Discs', Soda: 'Clash Discs', Vanilla: 'Clash Discs', Trail: 'MVP', Control: 'MVP', Reactor: 'MVP', Glitch: 'MVP', Stag: 'Westside Discs', Tursas: 'Westside Discs', Harp: 'Westside Discs', King: 'Westside Discs', Prince: 'Westside Discs', Hatchet: 'Westside Discs' }, maker = d => d.nyar ? 'Nyårsdisc 2027' : d.pro ? 'Finns i ett exemplar' : MAKARE[d.name] || { A: 'Axiom', T: 'Dynamic Discs' }[d.brand] || BRANDS[d.brand]; // de som delar på en rad bland tillverkarna
   const COPIES = [1, 2, 4, 8, 16, 32]; // exemplar som krävs för nivå 1..6
   const PLAST = ['basplast', 'premiumplast', 'genomskinlig plast', 'virvlad plast', 'glitterplast', 'en signatur']; // vad discen får på nivå 1..6
   const SLOTS = ['d', 'f', 'm', 'p'];
@@ -422,7 +422,7 @@ const G = (() => {
     ['Spaden i jorden', 'Bygg ditt första hål', s => byggda(s) >= 1], ['Halvvägs hem', 'Bygg nio hål på din egen bana', s => byggda(s) >= 9], ['Banarkitekten', 'Bygg alla arton hål', s => byggda(s) >= 18],
     ['Egen signatur', 'Hitta fem signaturhål', s => funna(s) >= 5], ['Mästerritaren', 'Hitta alla signaturhål', s => funna(s) >= Egen.SIGN.length], ['Bland de hundra bästa', 'Ta din bana till plats 100 i världen', s => byggda(s) > 0 && Egen.plats(banP(s)) <= 100], ['Världens bästa bana', 'Ta din bana till plats 1 i världen', s => byggda(s) > 0 && Egen.plats(banP(s)) <= 1],
     // tillagda i version 35
-    ['Måndagsbanan', 'Spela Veckans bana', s => s.vecka.sp >= 1], ['I samma boll', 'Gå ut med tre kompisar på Veckans bana', s => s.vecka.m >= 3], ['Veckostammis', 'Spela Veckans bana fem olika veckor', s => s.vecka.sp >= 5], ['Veckans krona', 'Vinn Veckans bana', s => s.vecka.seg >= 1],
+    ['Måndagsbanan', 'Spela Veckans bana', s => s.vecka.sp >= 1], ['Fullt gäng', 'Spela med tre kompisar på Veckans bana', s => s.vecka.m >= 3], ['Veckostammis', 'Spela Veckans bana fem olika veckor', s => s.vecka.sp >= 5], ['Veckans krona', 'Vinn Veckans bana', s => s.vecka.seg >= 1],
   ].map(([name, text, ok], i) => ({ id: 'b' + i, name, text, ok }));
 
   // ---------- Garderoben: varje plagg är belöningen för en prestation ----------
