@@ -633,6 +633,25 @@ const SNACK = {
     ],
   },
   // Det som har hänt på riktigt på Veckans bana, se vecka.js. {v}: kompisens namn, {r}: resultatet. om: gick om dig, ny: veckans första runda, ut: gick ut med dig, upp: förbättrade sig, leder: du tog ledningen, boll: du gick ut med flera, bra, tungt och spelat: din runda, jagvann och vann: veckan är slut
+  // Från och med vecka 2, när banan har arton hål och man packar sin egen väska. Samma form som vecka här nedanför
+  vecka18: {
+    spelat: [
+      [['patrik', 'Jag packade fem discar. Fyra av dem är visst samma.'], ['robin', 'Vilken då?'], ['patrik', 'Den runda.']],
+      [['dady', 'Min väska är packad efter noggrann analys.'], ['tobias', 'Du tryckte på Överraska mig.'], ['dady', 'Analysen gick fort.']],
+      [['robin', 'Arton hål på en gång? Utan paus?'], ['me', 'Det är fika efter nio.'], ['robin', 'Då går jag till nian.']],
+      [['tommy', 'ARTON HÅL! VILKEN UPPVÄRMNING!'], ['me', 'Det var hela rundan.'], ['tommy', 'INTE OM DU FRÅGAR BURKEN!']],
+      [['sebbe', 'Ingen caddie som pekar den här gången.'], ['tobias', 'Jag saknar honom redan.'], ['sebbe', 'Han saknar dig med.']],
+      [['theo', 'Jag tog kanelbulle i fikat. Sen tog jag en till.'], ['discking', 'Man får bara välja en.'], ['theo', 'Jag valde samma två gånger.']],
+    ],
+    bra: [
+      [['discking', '{r} på arton hål. Det är inte tur, det är en packlista.'], ['robin', 'Lägg ut listan.']],
+      [['dady', '{r}. Och du packade själv?'], ['me', 'Helt själv.'], ['dady', 'Vi skyller på väskan ändå.']],
+    ],
+    tungt: [
+      [['lars', 'Jag gick också på fel sida om mandot.'], ['me', 'Också?'], ['lars', 'Jag antog att vi var flera.']],
+      [['tobias', '{r}. Fel discar i väskan?'], ['me', 'Rätt discar. Fel träd.'], ['tobias', 'Träden byter de på måndag.']],
+    ],
+  },
   vecka: {
     om: [
       [['tobias', '{v} gick på {r} och är nu före dig på Veckans bana.'], ['dady', 'Jag säger det försiktigt: oj.']],
@@ -709,12 +728,10 @@ const SNACK = {
     spelat: [
       [['tobias', 'Du har spelat Veckans bana, ser jag. {r}.'], ['dady', 'Stabilt. Som en brygga.']],
       [['hoch', '{r} på Veckans bana. Vilken av discarna var bäst?'], ['me', 'Den som satt i korgen.'], ['hoch', 'De brukar vara bra, de.']],
-      [['robin', 'Nio hål på en gång? Utan paus?'], ['me', 'Det är så man brukar göra.'], ['robin', 'Vilka då?']],
       [['lars', 'Var det någon bra bänk på Veckans bana?'], ['me', 'Jag tittade på korgarna.'], ['lars', 'Där ser man. Folk är olika.']],
       [['patrik', 'Jag ska också spela Veckans bana. Var ligger den?'], ['tobias', 'Du står på den.'], ['patrik', 'Vilken service!']],
       [['discking', '{r}. Det finns mer i den banan.'], ['me', 'Var då?'], ['discking', 'I närheten av korgarna.']],
       [['theo', 'Jag har räknat! Du fick {r}!'], ['dady', 'Räknade du i huvudet?'], ['theo', 'Nej, i TELEFONEN!']],
-      [['tommy', 'NIO HÅL! VILKEN UPPVÄRMNING!'], ['me', 'Det var hela rundan.'], ['tommy', 'INTE OM DU FRÅGAR BURKEN!']],
     ],
     jagvann: [
       [['jonssons', 'DU VANN VECKAN! ALLA UPP OCH STÅ!'], ['robin', 'Jag reser mig i tankarna.'], ['dady', 'Kronan klär dig.']],

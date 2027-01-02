@@ -21,7 +21,7 @@ Vanlig HTML, CSS och JavaScript utan byggsteg och utan beroenden. Allt sparas p�
 | `himlen.js` | Stjärnhimlen: trädet man köper för stjärnstoft, prövningarna, stjärnfallen och autopiloten |
 | `vagar.js`, `vagar.css` | Vägskälet: valet mellan tre världar, minnena och världarnas utseende |
 | `bygge.js` | Den egna banan: sidan, byggrutan, signaturhålen och koden man delar |
-| `vecka.js` | Veckans bana: veckans nio hål, formatet som kasten sparas i, kortet under Tävla och att spela med kompisarna |
+| `vecka.js` | Veckans bana: veckans arton hål, formatet som kasten sparas i, kortet under Tävla och att spela med kompisarna |
 | `nyar.js` | Nyårsrutan med fyrverkeri, och nyårsdiscen som man får med ett kodord |
 | `rivaler.js`, `turnering.js`, `liga.js`, `snack.js`, `puttkung.js`, `faltet.js`, `kampen.js` | Motståndarna och tävlingarna |
 | `webb.js`, `webb.css`, `app.webmanifest`, `sw.js` | Det som gör sidan till en app |
@@ -47,11 +47,12 @@ Den som har konto kan gå med på topplistan under Tävla, Gänget. Då läggs e
 
 ## Veckans bana
 
-Varje måndag får alla samma nio hål, samma vind och samma fem lånediscar. De tre första rundorna räknas och den bästa gäller. Den som har spelat syns för vännerna på topplistan, och de kan spela med den rundan: vännens riktiga kast spelas upp i samma ordning som på riktigt, längst från korgen först. Man kan också bara titta på en väns runda.
+Varje måndag får alla samma arton hål och samma vind, och packar fem av veckans tio lånediscar. Caddien har inga förslag här, så att alla inte kastar likadant. De tre första rundorna räknas och den bästa gäller. Den som har spelat syns för vännerna på topplistan, och de kan spela med den rundan: vännens riktiga kast spelas upp i samma ordning som på riktigt, längst från korgen först. Man kan också bara titta på en väns runda.
 
 - `Vecka` i `vecka.js` är reglerna och formatet, `Veckan` är det man ser. Vecka 1 började måndagen den 28 december 2026.
-- Ett kast sparas som var det slutade och hur det kastades. `Kast.igen` räknar fram en flykt som landar där. Hela rundan blir omkring hundra tecken och ligger sist i fältet `vt` på topplistan som `v:<kod>`. Fältet rymmer 399 tecken, och äldre versioner hoppar över koden.
-- Listorna med platser, frön och discar i `vecka.js` får bara fyllas på i slutet. Ändras något annat byter den pågående veckan hål, och då går vännernas rundor inte att läsa.
+- Ett kast sparas som var det slutade och hur det kastades. `Kast.igen` räknar fram en flykt som landar där. Hela rundan blir omkring tvåhundra tecken och ligger sist i fältet `vt` på topplistan som `v:<kod>`. Fältet rymmer 399 tecken, och äldre versioner hoppar över koden.
+- Vecka 1 hade nio hål, fem discar som alla delade och formatet version 1. Från vecka 2 är det arton hål och version 2. Hålen ritas av `Egen.rita`, alltså banbyggets delar, med längder och bredder från `rita18`.
+- Listorna med platser, frön och discar i `vecka.js` får bara fyllas på i slutet, och `rita18` och `Egen.rita` får inte ändras för veckor som har börjat. Ändras något annat byter den pågående veckan hål, och då går vännernas rundor inte att läsa.
 - Veckan i sparningen ligger i `vecka`, vännernas koder i `vv` och ens eget resultat förra veckan i `vecka.f`. Vinnaren räknas fram ur vännernas koder och bär kronan i en vecka.
 - Det finns ingen server som kontrollerar resultaten. Koden har en kontrollsumma och korten måste stämma med kasten, men den skyddar mot fel och inte mot fusk.
 
