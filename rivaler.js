@@ -59,6 +59,7 @@ const Rivaler = (() => {
     // Den som aldrig gör bogey: hålet kastas om i det tysta tills det blir par, eller birdie de gånger han får en. Går det inte alls spelar han det utan ett enda fel
     const vill = Kast.slump(fro + 5)() < P[m.lvl]; let b = null; for (let j = 0; j < 22; j++) { const q = kast(j, j < 14 ? w : { ...w, sp: w.sp / 4, sa: w.sa / 4, pu: 0 }); if (!b || q.n > h.par && q.n < b.n || q.n <= h.par && (b.n > h.par || !vill && q.n > b.n)) b = q; if (b.n === h.par || vill && b.n < h.par || j >= 14 && b.n <= h.par) break; } return b;
   };
-  return { ALLA, BARN, MOT, ID, LVL, GAMLA, who, at, rec, level, beaten, kvar, bossOpen, homeFor, falt, grupp, top, mate, play, rel, humor, gladje, socker, fuskar, trott, gnaller, min, ser, TOPP: Object.keys(LIGA) };
+  const gast = x => { Object.defineProperty(ID, x.id, { configurable: true, writable: true, enumerable: false, value: VAR({ nick: '', stil: '', text: '', bar: [3, 3, 3], rack: [], hands: [0], kraft: 1, sp: .03, sa: .04, pu: .024, home: [], ...x, short: x.name, gast: 1 }) }); return ID[x.id]; }; // en kompis från topplistan som är med på Veckans bana. Kasten är kompisens egna och räknas inte här
+  return { gast, ALLA, BARN, MOT, ID, LVL, GAMLA, who, at, rec, level, beaten, kvar, bossOpen, homeFor, falt, grupp, top, mate, play, rel, humor, gladje, socker, fuskar, trott, gnaller, min, ser, TOPP: Object.keys(LIGA) };
 })();
 if (typeof module !== 'undefined') module.exports = Rivaler;

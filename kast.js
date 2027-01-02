@@ -121,6 +121,12 @@ const Kast = (() => {
     let end = pts[pts.length - 1]; if (hit < 0 && !inn && sl) { const a = pts[pts.length - 2], q2 = Math.max(.01, hyp(end[0] - a[0], end[1] - a[1])), dx = (end[0] - a[0]) / q2, dy = (end[1] - a[1]) / q2; for (let i = 1; i <= 6; i++) { const m = sl * i / 6, P = [end[0] + dx * m, end[1] + dy * m, 0]; pts.push(P); if (!C.L.tom && hyp(P[0], P[1] - B) < kedja) { inn = true; break; } } end = pts[pts.length - 1]; }
     const m = hyp(end[0], end[1] - B); if (!inn && hit < 0 && m < lock && !rull && !C.L.tom) inn = true; return { pts, end: [end[0], end[1]], hit, inn, m, free, s, us, n: near(C.L, end[0], end[1]) };
   };
+  // Ett kast som redan är gjort ritas om från sitt slut: samma kurva som i fly, vriden och skalad så att den börjar hos kastaren och slutar där discen slutade. us: andelen av flykten innan den tog i ett träd. Då syns rätt kast även om flykten räknas annorlunda i en senare utgåva
+  const igen = (C, q, to, { us = 1, inn = false } = {}) => {
+    const v = unit(C, to), w = blow(C, v), W = inn ? .95 : clamp(us, .05, 1), X = curve(C, q, clamp(v.d / W / full(C, { ...q, to }, v), .3, 1.1), w), ex = W, ey = X(W), E = hyp(ex, ey), s = v.d / E, c = ex / E, n = ey / E, H = (.045 + (q.an ? .012 : 0)) * s / Math.sqrt(C.g), pts = [[C.pos[0], C.pos[1], 1.3]], N = Math.max(3, Math.round(STEP * W));
+    for (let i = 1; i <= N; i++) { const u = W * i / N, w1 = Math.min(1, u / MARKEN), a = s * (u * c + X(u) * n), l = s * (X(u) * c - u * n); pts.push([C.pos[0] + v.x * a + v.y * l, C.pos[1] + v.y * a - v.x * l, u < MARKEN ? 1.3 * (1 - w1) + 4 * H * w1 * (1 - w1) : .3 * Math.sin(Math.PI * (u - MARKEN) / (1 - MARKEN))]); }
+    const e = pts[N]; e[0] = to[0]; e[1] = to[1]; if (inn) e[2] = .9; return pts;
+  };
   const inHaz = (L, x, y) => L.haz.find(z => z.P ? inom(z, x, y) : z.band ? y > z.a && y < z.b : hyp((x - z.x) / z.rx, (y - z.y) / z.ry) < 1 && !(z.on && hyp(x - z.x, y - z.y) < z.on)) || null, over = (L, n, a = 0) => L.karta ? L.murar.some(M => kantd(M, n.x, n.y, 0) < 7) && ute(L, n) : !!L.mur && L.mur.some(([s, d, m = 0]) => n.m >= m && n.off * s > d - a) || !!L.tv && n.m < L.tv, ute = (L, n, a = 0) => utan(L, n, a) || risk(L, n.x, n.y, a), utan = (L, n, a = 0) => n.d > L.ob - a || (L.karta ? !!L.inne && !L.inne.some(Y => inom(Y, n.x, n.y, -a)) || L.utom.some(Y => inom(Y, n.x, n.y, a)) : over(L, n, a)), risk = (L, x, y, a = 0) => !!L.hz && inom(L.hz[0], x, y, a) && !inom(L.hz[1], x, y, -a); // utan: utanför gränsen eller bortom en stenmur, risk: i hazard, ute: något av dem
   // Var på flykten discen passerar en linje som är förbjuden. Ger numret på punkten, eller 0
   const brott = (L, pts) => { for (let i = 1; i < pts.length; i++) for (const [a, b, c, d, H = 0] of L.plan) { const [x, y, z] = pts[i - 1], X = pts[i][0] - x, Y = pts[i][1] - y, vx = c - a, vy = d - b, D = X * vy - Y * vx; if (Math.abs(D) < 1e-9) continue; const t = ((a - x) * vy - (b - y) * vx) / D, u = ((a - x) * Y - (b - y) * X) / D; if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && z + (pts[i][2] - z) * t >= H) return i; } return 0; };
@@ -250,6 +256,6 @@ const Kast = (() => {
     return { n: R.strokes, shots: out };
   };
 
-  return { layout, spot, near, ctx, left, putting, langputt, wind, reach, vinkel, full, fly, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
+  return { layout, spot, near, ctx, left, putting, langputt, wind, reach, vinkel, full, fly, igen, plan, shoot, lands, studs, putt, oro, balans, sink, best, first, fri, aim, svaj, sving, zoner, omrade, grepp, tee, book, bookPutt, rival, knep, TRIX, inHaz, ute, over, bred, utkant, inom, blott, kantd, kurva, torr, par2, curve, slump, gauss, TID, FART, MARK, PUTT, MARKEN, RX, RY, worth, V };
 })();
 if (typeof module !== 'undefined') module.exports = Kast;

@@ -9,7 +9,7 @@ const Lista = (() => {
     { id: 'rek', namn: 'Banrekord', v: (k, L) => L.filter(x => hallare(L, x.b).includes(k)).length, sort: 'banor där man har bästa rekordet' },
     { id: 'kron', namn: 'Kronor', v: k => k.kron, sort: 'vunna puttkronor' },
     { id: 'vt', namn: 'Världstouren', v: (k, L) => Varld.BANOR.filter(b => vhallare(L, b.id).includes(k)).length, sort: 'världsbanor där man har bästa rekordet' }, // bara när vännernas rekord har kommit via nätet
-    { id: 'falt', namn: 'Längsta kast', v: k => k.m, sort: 'meter på öppna fältet' },
+    { id: 'falt', namn: 'Längsta kast', v: k => G.nyarLang(k) ? 0 : k.m, sort: 'meter på öppna fältet' },
   ];
   const BANOR = G.LOCS.map((_, b) => ({ b })), bast = (K, b) => { const a = K.map(k => k.r9[b]).filter(x => x !== undefined); return a.length ? Math.min(...a) : undefined; }, hallare = (K, b) => { const m = bast(K, b); return m === undefined ? [] : K.filter(k => k.r9[b] === m); };
   const vbast = (K, id) => { const a = K.map(k => (k.vt || {})[id]).filter(x => x !== undefined); return a.length ? Math.min(...a) : undefined; }, vhallare = (K, id) => { const m = vbast(K, id); return m === undefined ? [] : K.filter(k => (k.vt || {})[id] === m); };
@@ -19,16 +19,17 @@ const Lista = (() => {
   const total = K => { const p = new Map(K.map(k => [k, 0])); for (const g of grenar(K)) for (const x of gren(g, K)) p.set(x.k, p.get(x.k) + x.p); const a = K.map(k => ({ k, v: p.get(k) })); return a.map(x => ({ ...x, pl: 1 + a.filter(y => y.v > x.v).length })).sort((x, y) => y.v - x.v || (y.k.me ? 1 : 0) - (x.k.me ? 1 : 0) || x.k.name.localeCompare(y.k.name)); };
   // Rekorden på alla arton hålen på Världstouren, som text på nätet: krokhol:-3;maple:2
   const mittVt = s => Object.fromEntries(Varld.BANOR.filter(b => s.vr[b.id + 0] !== undefined).map(b => [b.id, s.vr[b.id + 0]])), packVt = o => Object.entries(o).map(([id, x]) => id + ':' + x).join(';'), lasVt = t => Object.fromEntries(String(t || '').split(';').map(x => x.split(':')).filter(([id, x]) => Varld.ID[id] && /^-?\d{1,3}$/.test(x)).map(([id, x]) => [id, +x]));
+  const veckaUr = t => (/(?:^|;)v:([\u4e00-\u8dff]{2,400})(?:;|$)/.exec(String(t || '')) || [])[1] || ''; // rundan på Veckans bana, se vecka.js. Äldre utgåvor hoppar över den
   const alla = s => [{ ...G.mittKort(s), vt: mittVt(s) }, ...G.vanner(s).map(k => s.vnat[k.id] === undefined ? k : { ...k, vt: lasVt(s.vnat[k.id]) })];
   // Hela listan från nätet. Den som inte är med längre försvinner, den man har dolt förblir dold. Räknas inte som något spelaren har gjort. Svarar med det som har hänt sedan sist
   const natet = (s, rader) => {
-    const fore = alla(s), kort = new Map(), hant = []; for (const r of rader) { const m = /BT-[0-9A-Z]{8,200}/.exec(r.kort), k = m && G.readKort(m[0]); if (k && k.id !== s.pid && !(kort.has(k.id) && kort.get(k.id).k.tid >= k.tid)) kort.set(k.id, { k, kod: m[0], vt: packVt(lasVt(r.vt)) }); }
-    for (const id in s.vnat) if (!kort.has(+id) && s.vkort[id] !== 'x') delete s.vkort[id]; s.vnat = {}; for (const [id, x] of kort) { s.vnat[id] = x.vt; const c = s.vkort[id], h = c && c !== 'x' && G.readKort(c); if (c !== 'x' && !(h && h.tid > x.k.tid)) s.vkort[id] = x.kod; } G.rensaKort(s);
+    const fore = alla(s), kort = new Map(), hant = []; for (const r of rader) { const m = /BT-[0-9A-Z]{8,200}/.exec(r.kort), k = m && G.readKort(m[0]); if (k && k.id !== s.pid && !(kort.has(k.id) && kort.get(k.id).k.tid >= k.tid)) kort.set(k.id, { k, kod: m[0], vt: packVt(lasVt(r.vt)), ve: veckaUr(r.vt) }); }
+    for (const id in s.vnat) if (!kort.has(+id) && s.vkort[id] !== 'x') delete s.vkort[id]; s.vnat = {}; const vv = s.vv; s.vv = {}; for (const [id, x] of kort) { s.vnat[id] = x.vt; if (x.ve) s.vv[id] = x.ve; const c = s.vkort[id], h = c && c !== 'x' && G.readKort(c); if (c !== 'x' && !(h && h.tid > x.k.tid)) s.vkort[id] = x.kod; } G.rensaKort(s);
     const nu = alla(s), jag0 = fore[0], jag = nu[0]; if (fore.length > 1) {
       G.LOCS.forEach((_, b) => { const h = hallare(nu, b); if (hallare(fore, b).includes(jag0) && h.length && !h.includes(jag) && fore.some(k => k.id === h[0].id)) hant.push({ typ: 'rek', k: h[0], b, v: bast(nu, b) }); });
       for (const { id } of Varld.BANOR) { const h = vhallare(nu, id); if (vhallare(fore, id).includes(jag0) && h.length && !h.includes(jag) && fore.some(k => k.id === h[0].id && k.vt)) hant.push({ typ: 'vt', k: h[0], b: id, v: vbast(nu, id) }); }
       for (const k of nu.slice(1)) { const f = fore.find(x => x.id === k.id); if (f) for (const g of GREN) if (g.id !== 'rek' && g.id !== 'vt') { const a = g.v(f), c = g.v(k), m = g.v(jag); if (c > m && a <= g.v(jag0)) hant.push({ typ: 'gren', k, g, v: c, jag: m }); } } }
-    return { hant, nya: nu.slice(1).filter(k => !fore.some(f => f.id === k.id)), av: nu.length };
+    return { hant, nya: nu.slice(1).filter(k => !fore.some(f => f.id === k.id)), av: nu.length, vecka: Vecka.hant(s, vv) };
   };
   // Läser alla kort i ett meddelande. Det nyaste av varje vinner. Den som man har tagit bort kommer bara tillbaka när kortet är avsändarens eget, alltså det första
   const las = (s, txt) => { const nya = [], upp = []; let egna = 0; const a = G.readKorten(txt), sista = new Map(); a.forEach((x, i) => { if (x.k.id === s.pid) { egna++; return; } const h = sista.get(x.k.id); if (!h || x.k.tid > h.k.tid) sista.set(x.k.id, { ...x, forst: i === 0 || !!(h && h.forst) }); }); for (const x of sista.values()) { const c = s.vkort[x.k.id]; if (c === 'x') { if (x.forst) nya.push(x); } else if (!c) nya.push(x); else if (G.readKort(c).tid < x.k.tid) upp.push(x); } return { nya, upp, egna, antal: a.length }; };
@@ -37,7 +38,7 @@ const Lista = (() => {
     for (const k of nu) { if (!ids.has(k.id)) continue; const f = var2.get(k.id); if (!f) continue; for (const g of GREN) { const jag0 = varde(g, fore[0], fore), jag1 = varde(g, nu[0], nu), a = varde(g, f, fore), b = varde(g, k, nu); if (b > jag1 && a <= jag0) handt.push({ k, g, v: b, jag: jag1 }); } }
     return { ...r, handt, plats: total(nu).find(x => x.k.me).pl, av: nu.length };
   };
-  return { GREN, grenar, gren, total, alla, las, ta, natet, mittVt, packVt, bast, hallare, vbast, vhallare, varde };
+  return { GREN, grenar, gren, total, alla, las, ta, natet, mittVt, packVt, veckaUr, bast, hallare, vbast, vhallare, varde };
 })();
 
 const Vanner = ctx => {
@@ -57,7 +58,7 @@ const Vanner = ctx => {
   const tabell = K => {
     if (val !== 'tot' && !Lista.grenar(K).some(x => x.id === val)) val = 'tot';
     if (val === 'tot') return `<div class="tu-t vk-t">${Lista.total(K).map(x => rad(x, `${x.v}${NB}p`)).join('')}</div><p class="vk-n">Bäst i en gren ger 3 poäng, tvåan får 2 och trean 1.</p>`;
-    const g = Lista.GREN.find(x => x.id === val), a = Lista.gren(g, K); return `<div class="tu-t vk-t">${a.map(x => rad(x, visaV(g, x.v), g.id === 'falt' && x.k.m ? G.DISC[x.k.disc].name : '')).join('')}</div>${g.id === 'rek' ? banrekord(K) : g.id === 'vt' ? varldsrekord(K) : ''}<p class="vk-n">${g.sort[0].toUpperCase() + g.sort.slice(1)}${g.id === 'rek' ? ', 9 hål' : g.id === 'vt' ? ', 18 hål' : ''}.</p>`;
+    const g = Lista.GREN.find(x => x.id === val), a = Lista.gren(g, K); return `<div class="tu-t vk-t">${a.map(x => rad(x, visaV(g, x.v), g.id === 'falt' && x.v ? G.DISC[x.k.disc].name : '')).join('')}</div>${g.id === 'rek' ? banrekord(K) : g.id === 'vt' ? varldsrekord(K) : ''}<p class="vk-n">${g.sort[0].toUpperCase() + g.sort.slice(1)}${g.id === 'rek' ? ', 9 hål' : g.id === 'vt' ? ', 18 hål' : ''}.</p>`;
   };
   const nytt = () => { const s = ctx.s; return vanner().length && s.vdel && s.vdel !== G.kortSig(s); }; // man har blivit bättre sedan man delade sist
   // Det som har hänt på listan sedan man tittade sist

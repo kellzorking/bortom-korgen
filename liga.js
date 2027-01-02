@@ -85,6 +85,8 @@ const Serie = (() => {
   const proffs = (s, l, id) => { const a = (SNACK.proffs[id] || []).filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem))); if (!a.length || s.nytt['pro' + id]) return; s.nytt['pro' + id] = 1; for (const [vem, rad] of a[Math.floor(Math.random() * a.length)]) sag(l, vem, rad); };
   // Du har mött Liam, William eller Wiggo, se SNACK.liam, SNACK.william och SNACK.wiggo. Varje samtal högst en gång
   const barn = (s, l, id, typ) => { const a = SNACK[id][typ].map((t, i) => [(id === 'wiggo' ? 'wg' : id.slice(0, 2)) + typ + i, t]).filter(([k, t]) => !s.nytt[k] && t.every(([vem]) => vem === id || l.mot.includes(vem))); if (!a.length) return; const [k, t] = a[Math.floor(Math.random() * a.length)]; s.nytt[k] = 1; for (const [vem, rad] of t) sag(l, vem, rad); };
+  // Något har hänt på riktigt på Veckans bana, se SNACK.vecka. Alla samtal kommer en gång innan något kommer igen. Heter kompisen som någon i gänget pratar någon annan
+  const vecka = (l, typ, { v = '', r = '' } = {}) => { const M = minne(l), nar = t => M.lastIndexOf(mark(t[0][1])), a = SNACK.vecka[typ].filter(t => t.every(([vem]) => vem === 'me' || l.mot.includes(vem) && ID[vem].short.toLowerCase() !== v.toLowerCase())); if (!a.length) return; const fri = a.filter(t => nar(t) < 0), t = en(fri.length ? fri : a.sort((x, y) => nar(x) - nar(y)).slice(0, Math.ceil(a.length / 2))); for (const [vem, rad] of t) { sag(l, vem, rad); const x = l.chat[l.chat.length - 1]; x[1] = x[1].replaceAll('{v}', v).replaceAll('{r}', r); } };
   const nagon = (l, ej, r = Math.random) => { const a = l.mot.filter(id => !ej.includes(id)); return a[Math.floor(r() * a.length)]; };
   const utmana = (l, namn) => { if (l.o < l.mot.length) { const id = l.mot[l.o]; sag(l, id, valj(l, SNACK[id].ut), { k: namn(l.ks[l.o]) }); } };
   const borja = (l, namn) => { const a = nagon(l, [l.mot[0]]), b = nagon(l, [l.mot[0], a]); for (const id of [a, b]) sag(l, id, valj(l, SNACK[id].st)); utmana(l, namn); };
@@ -125,7 +127,7 @@ const Serie = (() => {
   const valjBana = (l, k, namn) => { const d = l.sl.d, i = slPar(l).findIndex(p => p.includes('me')), t = `Jag väljer ${namn(k)}.`, x = l.chat.find(x => x[2] === 'bana' + d); l.sl.k[d - 1][i] = k; if (x) x[1] = t; else { l.chat.push(['me', t, 'bana' + d]); l.ny++; } }; // byter man sig ändras raden i chatten
   const valj2 = (l, a) => { const t = valj(l, a.map(x => x[1])); return a.find(x => x[1] === t); };
   const slutsnack = l => { const [g] = placering(l); if (g !== 'me') sag(l, g, valj(l, SNACK[g].gu)); else for (const [id, t] of blanda(SNACK.guld, Math.random).slice(0, 3)) sag(l, id, t); };
-  return { KLASS, ny, ok, par, nu, runda, fro, ms, mate, hash, ovriga, tabell, pris, VINST, give, borja, svara, prata, slutsnack, slag, stor, SL, ETTA, HEJA, slPar, slOk, slutspel, ovrigaSl, klarSl, placering, heja, valjBana, bokfor, mina, nyhet, resa, proffs, barn };
+  return { KLASS, ny, ok, par, nu, runda, fro, ms, mate, hash, ovriga, tabell, pris, VINST, give, borja, svara, prata, slutsnack, slag, stor, SL, ETTA, HEJA, slPar, slOk, slutspel, ovrigaSl, klarSl, placering, heja, valjBana, bokfor, mina, nyhet, resa, proffs, barn, vecka };
 })();
 
 const Liga = ctx => {
@@ -253,6 +255,7 @@ const Liga = ctx => {
   const resa = id => { const l = L(); if (l && !l.klar) { Serie.resa(ctx.s, l, id); ctx.save(); } };
   const proffs = id => { const l = L(); if (l && !l.klar) { Serie.proffs(ctx.s, l, id); ctx.save(); } };
   const barn = (id, typ) => { const l = L(); if (l && !l.klar) { Serie.barn(ctx.s, l, id, typ); ctx.save(); } };
-  return { html, sig, paint, done, wo, nyhet, resa, proffs, barn, get prick() { const l = L(); return top() > 0 && (!ctx.s.seen.liga || !!l && l.ny > 0); }, get pausad() { return !!pausad(); }, get dag() { const l = L(); return l ? l.o + 1 : 0; }, get mot() { const l = L(), id = l && Serie.nu(l).id; return id ? kort(id) : ''; } };
+  const vecka = (typ, o) => { const l = L(); if (l && !l.klar) { Serie.vecka(l, typ, o); ctx.save(); } };
+  return { html, sig, paint, done, wo, nyhet, resa, proffs, barn, vecka, get prick() { const l = L(); return top() > 0 && (!ctx.s.seen.liga || !!l && l.ny > 0); }, get pausad() { return !!pausad(); }, get dag() { const l = L(); return l ? l.o + 1 : 0; }, get mot() { const l = L(), id = l && Serie.nu(l).id; return id ? kort(id) : ''; } };
 };
 if (typeof module !== 'undefined') module.exports = Serie;

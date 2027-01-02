@@ -55,9 +55,9 @@ const Turnering = ctx => {
 
   // En pausad runda försvinner när en ny börjar, så fråga först. Hör den till turneringen lämnar man den också
   const fri = f => {
-    const s = ctx.s, x = s.rund, t = x.k !== undefined && x.tur; if (x.k === undefined || !t && x.h < 1) return f();
+    const s = ctx.s, x = s.rund, t = x.k !== undefined && x.tur; if (x.k === undefined || !t && x.h < 1 && !x.vn) return f();
     if (t && t.liga) { const l = ctx.lig(), m = l.mot; if (!l.pausad) { s.rund = {}; return f(); } return ruta(`<div class="col tu-q"><h2>Lämna matchen?</h2><p>Du är mitt i Gängligan mot ${m}, på hål ${x.h + 1} på ${ctx.locName(x.k)}. Börjar du något annat vinner ${m} på walkover.</p><button class="go wide" type="button" data-close>Spela klart först</button><button class="go alt wide" type="button" data-v="ny">Ge bort matchen</button></div>`, v => { if (v !== 'ny') return; l.wo(); f(); }); }
-    ruta(`<div class="col tu-q"><h2>${t ? 'Lämna turneringen?' : 'Börja en ny runda?'}</h2><p>${t ? `Du är mitt i miniturneringen, på hål ${x.h + 1} på ${ctx.locName(x.k)}. Börjar du något annat är den slut.` : `Du har en pausad runda på ${ctx.K().plats(x)}, hål ${x.h + 1} av ${x.n}. Den försvinner om du börjar en ny.`}</p><button class="go wide" type="button" data-close>${t ? 'Spela klart först' : 'Behåll den'}</button><button class="go alt wide" type="button" data-v="ny">${t ? 'Lämna turneringen' : 'Börja ny runda'}</button></div>`, v => { if (v !== 'ny') return; if (t) s.tur = {}; s.rund = {}; ctx.save(); f(); });
+    ruta(`<div class="col tu-q"><h2>${t ? 'Lämna turneringen?' : 'Börja en ny runda?'}</h2><p>${t ? `Du är mitt i miniturneringen, på hål ${x.h + 1} på ${ctx.locName(x.k)}. Börjar du något annat är den slut.` : `Du har en pausad runda på ${ctx.K().plats(x)}, hål ${x.h + 1} av ${x.n}. ${x.vn ? 'Den är en av veckans tre rundor, och försvinner' : 'Den försvinner'} om du börjar en ny.`}</p><button class="go wide" type="button" data-close>${t ? 'Spela klart först' : 'Behåll den'}</button><button class="go alt wide" type="button" data-v="ny">${t ? 'Lämna turneringen' : 'Börja ny runda'}</button></div>`, v => { if (v !== 'ny') return; if (t) s.tur = {}; s.rund = {}; ctx.save(); f(); });
   };
 
   // ---------- Lottningen ----------
